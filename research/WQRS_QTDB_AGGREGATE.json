@@ -1,0 +1,47 @@
+{
+  "scope": "three_qtdb_records_selected_expert_qrs_onsets_research_only",
+  "records": 3,
+  "tolerance_seconds": 0.15,
+  "qtdb_annotation": "q1c expert 1 second pass",
+  "baseline_source": "manually annotated onsets directly preceding beat symbols",
+  "source_commit": "de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1",
+  "binary_sha256": "a484e895068ad7b1e9c6705c738f4ad8a3e9232483a122eb39784863c0590fb3",
+  "python_wfdb_version": "4.3.0",
+  "processed_calibration_assumption": "dimensionless normalized amplitude treated numerically as mV, gain 1000 ADU/mV; not validated",
+  "processed_signal": "whole 15-minute channel min-max normalized and baseline interleaved, not paper 10-second normalization",
+  "limitations": [
+    "no false positive rate or PPV: annotations are sparse",
+    "QTDB is not the target Chapman ECG dataset",
+    "250Hz reference input, not 500Hz Chapman",
+    "calibration unresolved",
+    "no final detector acceptance criterion",
+    "comparison uses selected expert onset/beat pairs only",
+    "no R-wave detection validated"
+  ],
+  "modes": {
+    "raw_250": {
+      "reference_onsets": 145,
+      "matched_within_tolerance": 145,
+      "match_fraction": 1.0,
+      "signed_error_ms_median": 7.999999999924512,
+      "absolute_error_ms_median": 8.000000000038199,
+      "absolute_error_ms_p90": 19.99999999998181
+    },
+    "processed_500": {
+      "reference_onsets": 145,
+      "matched_within_tolerance": 145,
+      "match_fraction": 1.0,
+      "signed_error_ms_median": 8.000000000038199,
+      "absolute_error_ms_median": 11.999999999943611,
+      "absolute_error_ms_p90": 19.99999999998181
+    },
+    "processed_resample_120": {
+      "reference_onsets": 145,
+      "matched_within_tolerance": 142,
+      "match_fraction": 0.9793103448275862,
+      "signed_error_ms_median": 8.000000000038199,
+      "absolute_error_ms_median": 9.333333333415794,
+      "absolute_error_ms_p90": 21.566666666547015
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "scope": "QTDB_nonoverlapping_10s_windows_research_only",
+  "records": 3,
+  "windows": 19,
+  "tolerance_seconds": 0.15,
+  "source_commit": "de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1",
+  "binary_sha256": "a484e895068ad7b1e9c6705c738f4ad8a3e9232483a122eb39784863c0590fb3",
+  "annotation": "QTDB q1c expert 1 second pass",
+  "reference_input_fs": 250,
+  "upsampled_input_fs": 500,
+  "processed_point_rate": 1000,
+  "limitations": [
+    "selected expert onsets only; PPV and false-positive rate not calculated",
+    "QTDB is not the Chapman dataset",
+    "250-to-500 Hz upsampling is not equivalent to native 500 Hz",
+    "normalized amplitude calibration is arbitrary",
+    "window selection depends on annotated beats",
+    "no acceptance threshold was prespecified",
+    "no R-wave validation"
+  ],
+  "modes": [
+    {
+      "normalized_numeric_mV_scale": 0.25,
+      "internal_resample_120_hz": false,
+      "annotated_onsets": 130,
+      "matched_onsets": 121,
+      "match_fraction": 0.9307692307692308,
+      "absolute_error_ms_median": 28.00000000004399,
+      "absolute_error_ms_p90": 42.000000000052665
+    },
+    {
+      "normalized_numeric_mV_scale": 0.25,
+      "internal_resample_120_hz": true,
+      "annotated_onsets": 130,
+      "matched_onsets": 7,
+      "match_fraction": 0.05384615384615385,
+      "absolute_error_ms_median": 13.666666666645177,
+      "absolute_error_ms_p90": 20.46666666670767
+    },
+    {
+      "normalized_numeric_mV_scale": 1.0,
+      "internal_resample_120_hz": false,
+      "annotated_onsets": 130,
+      "matched_onsets": 130,
+      "match_fraction": 1.0,
+      "absolute_error_ms_median": 23.999999999960053,
+      "absolute_error_ms_p90": 32.20000000003826
+    },
+    {
+      "normalized_numeric_mV_scale": 1.0,
+      "internal_resample_120_hz": true,
+      "annotated_onsets": 130,
+      "matched_onsets": 128,
+      "match_fraction": 0.9846153846153847,
+      "absolute_error_ms_median": 10.333333333365502,
+      "absolute_error_ms_p90": 25.700000000025742
+    },
+    {
+      "normalized_numeric_mV_scale": 4.0,
+      "internal_resample_120_hz": false,
+      "annotated_onsets": 130,
+      "matched_onsets": 130,
+      "match_fraction": 1.0,
+      "absolute_error_ms_median": 21.99999999996516,
+      "absolute_error_ms_p90": 32.000000000026056
+    },
+    {
+      "normalized_numeric_mV_scale": 4.0,
+      "internal_resample_120_hz": true,
+      "annotated_onsets": 130,
+      "matched_onsets": 130,
+      "match_fraction": 1.0,
+      "absolute_error_ms_median": 7.000000000004059,
+      "absolute_error_ms_p90": 17.10000000004675
+    }
+  ]
+}

@@ -27,6 +27,7 @@ This file is authoritative over historical documents. Last research update: prim
 | PH-tree acceleration | Synthetic and limited real-data feasibility PASS; complete real-data validation PENDING | 40 selected pairs across four real ECGs; no production backend switch |
 | Development notebook | Signal/QRS input validation, strict TDA and 5N+13 features implemented | One real signal with synthetic markers used only for pipeline smoke; clinical fiducials unvalidated |
 | Cache and chunk processing | Implemented and exercised with synthetic fixtures; one real signal with synthetic markers hit cache on repeat | Portable output persistence and scientific validation remain pending |
+| QRS detector research | QTDB selected-onset and short-window experiments completed; not production-validated | 3 records, arbitrary scaling sensitivity; no false-positive assessment |
 | Complete model grid | Specified, not executed | 4,446 candidates / 22,230 fold evaluations |
 
 ## Confirmed pilot summary (historical V18 evidence)
@@ -41,7 +42,7 @@ The official raw ECG archive was downloaded and its published size and MD5 verif
 
 - Paper §2.2 does not explicitly repeat effective for the entropy coordinates. The author implementation uses effective x/y; raw T/A is a distinct plausible reading. Resolve/report both and invalid entropy handling before asserting exact reproduction.
 
-1. Recover the exact ecg_detectors dependency used by the author; current evidence shows a 1000 Hz processed signal passed to Detectors(500). WFDB wqrs.c is pinned as the leading onset-detector experiment, but its sample-rate and amplitude-unit calibration must be tested beat-by-beat before production.
+1. Recover the exact ecg_detectors dependency used by the author. The pinned WFDB WQRS candidate was compiled and tested against 145 selected QTDB expert onsets plus 19 short windows. Results are strongly affected by scaling; calibration and target-data beat-by-beat validation remain open. Use annotation timebase, not input frequency, after `-R`.
 2. Recover the original v1.0.5 notebook and artifact for direct cache and implementation audit. If they remain unavailable, proceed as a new implementation from the locked paper-text contract, never call it an audited upgrade.
 3. Determine strict-filter N-specific coverage on real ECGs and freeze the insufficient-cycle policy.
 4. Expand same-diagram PH-tree/LP comparisons to selected eligible representatives, downstream features, and broader real ECGs before a backend change.

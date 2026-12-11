@@ -51,3 +51,16 @@ Run `python research/probe_filter_contract.py`. The constructed examples exercis
 ```bash
 python research/probe_real_ecg_parity.py /private/path/one.csv /private/path/two.csv --sample-pairs 10
 ```
+
+## E11 — WQRS against QTDB manual onsets
+
+The local diagnostic research compares pinned `wqrs.c` with sparse `q1c` expert onsets using three QTDB records, then 19 nonoverlapping 10-second windows with three explicit normalized-amplitude scales and two sampling modes. `WQRS_QTDB_AGGREGATE.json` and `WQRS_QTDB_SHORT_WINDOWS_AGGREGATE.json` are aggregate research outputs, not approval to use the detector for production features. Annotation timebase must come from the annotation header: `-R` produced 120 Hz annotations, not the input signal's frequency.
+
+The probes require a locally compiled pinned WQRS executable, the WFDB Python package, NumPy/SciPy and local QTDB `.hea`, `.dat`, `.q1c` files. Example:
+
+```bash
+python research/probe_wqrs_qtdb.py --wqrs /local/wqrs --records /local/qtdb/sel100 /local/qtdb/sel102 /local/qtdb/sel103
+python research/probe_wqrs_short_windows.py --wqrs /local/wqrs --records /local/qtdb/sel100 /local/qtdb/sel102 /local/qtdb/sel103
+```
+
+QTDB annotations are sparse. The reported fraction is annotated onset matching, not PPV, clinical sensitivity across every beat, or a classifier metric. Calibrated Chapman ECG fiducials and separate R-wave validation are still required.
