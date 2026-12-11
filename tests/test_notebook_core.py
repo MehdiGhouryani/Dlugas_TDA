@@ -174,6 +174,74 @@ class NotebookCore(unittest.TestCase):
             self.assertTrue(all(json.loads(f.read_text())['features_by_N']['5']['status'] == 'ok'
                                 for f in feature_files))
 
+    def test_dataset_audit_chunks_and_marker_join(self):
+        import tempfile
+        import zipfile
+        np = self.scope['np']
+        pd = self.scope['pd']
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            diagnostics = tmp/'diagnostics.csv'
+            pd.DataFrame({'FileName':['a','b','c','d'], 'Rhythm':['SR']*4}).to_csv(diagnostics, index=False)
+            archive = tmp/'signals.zip'
+            valid = 'II\n' + '\n'.join(str(x) for x in np.linspace(0, 1, 5000)) + '\n'
+            constant = 'II\n' + '0\n'*5000
+            with zipfile.ZipFile(archive, 'w') as z:
+                z.writestr('ECG/a.csv', valid)
+                z.writestr('ECG/b.csv', constant)
+                z.writestr('ECG/c.csv', 'I,III\n1,2\n')
+            first=tmp/'audit1.json'; second=tmp/'audit2.json'; merged=tmp/'merged.json'
+            audit = self.scope['audit_cohort_chunk']
+            audit(diagnostics, archive, first, 0, 2)
+            audit(diagnostics, archive, second, 2, 2)
+            summary = self.scope['merge_audit_chunks']([first, second], merged)
+            self.assertTrue(summary['complete'])
+            statuses = [r['status'] for r in json.loads(merged.read_text())['records']]
+            self.assertEqual(statuses, ['ok','constant_lead_II','missing_lead_II','missing_file'])
+            with self.assertRaises(self.scope['InputError']):
+                self.scope['merge_audit_chunks']([first, first], tmp/'bad.json')
+            marker = tmp/'markers.json'
+            marker.write_text(json.dumps({'a':{'qrs_onset_seconds':[.5,1.5], 'r_peak_seconds':[.6,1.6]}}))
+            out=tmp/'batch.json'
+            joined=self.scope['build_batch_manifest'](merged, marker, archive, out)
+            self.assertEqual((joined['ready'], joined['missing_markers']), (1,0))
+            member=json.loads(out.read_text())['records'][0]['zip_member']
+            raw=self.scope['load_lead_ii'](archive, zip_member=member)
+            self.assertEqual(raw.size, 5000)
+
+    def test_batch_reuses_open_zip_for_multiple_records(self):
+        import tempfile
+        import zipfile
+        from unittest.mock import patch
+        np = self.scope['np']
+        calls = []
+        cycles = [{'p':.2,'birth':.1,'death':.3,'T':1.,'A':.2,'x':.1,'y':-.2,'index':i} for i in range(5)]
+        def fake_tda(cloud, baseline, qrs, max_cycles):
+            calls.append(1)
+            return {'cycles':cycles,'persistence_all':[.2]*5,'finite_h1_count':5,
+                    'candidates_examined':5,'all_candidates_examined':True,
+                    'conditional_top_n_certificate':True,'elapsed_seconds':.01}
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(self.scope, {'extract_cycle_candidates':fake_tda, '_solver_fingerprint':lambda:'test'}), \
+             patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
+            tmp=Path(tmp); archive=tmp/'signals.zip'
+            csv_text='II\n'+'\n'.join(map(str,np.linspace(0,1,5000)))+'\n'
+            with zipfile.ZipFile(archive,'w') as z:
+                z.writestr('one.csv',csv_text); z.writestr('two.csv',csv_text)
+            records=[{'record_id':str(i),'signal_path':str(archive),'zip_member':name,
+                      'qrs_onset_seconds':[.5,1.5],'r_peak_seconds':[.6,1.6]}
+                     for i,name in enumerate(('one.csv','two.csv'))]
+            path=tmp/'manifest.json'; path.write_text(json.dumps({'records':records}))
+            cfg=dict(self.scope['CONFIG'],batch_manifest_path=str(path),record_offset=0,
+                     record_limit=None,cycles_max=5,use_cache=True,cache_dir=str(tmp/'cache'),
+                     features_dir=str(tmp/'features'))
+            original_zipfile=zipfile.ZipFile
+            with patch.object(zipfile,'ZipFile',wraps=original_zipfile) as zip_open:
+                summary=self.scope['run_batch'](cfg)
+                self.assertEqual(zip_open.call_count,1)
+            self.assertEqual((summary['completed'],summary['failed']),(2,0))
+            self.assertEqual(len(calls),1)
+
     def test_classification_does_not_silently_skip_when_requested(self):
         config = dict(self.scope['CONFIG'], run_classification=True)
         with self.assertRaises(NotImplementedError):

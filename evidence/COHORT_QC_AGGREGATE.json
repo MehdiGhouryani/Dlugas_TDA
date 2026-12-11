@@ -1,0 +1,22 @@
+{
+  "scope": "physical_lead_II_complete_cohort_aggregate_only",
+  "total": 10646,
+  "status_counts": {
+    "ok": 10646
+  },
+  "archive_integrity": "official_size_and_md5_match",
+  "lead_ii_policy": "5000 samples, finite, nonconstant",
+  "elapsed_s": 44.317,
+  "diagnostics_version": 2,
+  "data_version": 1,
+  "versions": {
+    "pandas": "2.2.3",
+    "numpy": "2.3.5"
+  },
+  "scope_limitations": [
+    "no QRS or R-peak validation",
+    "no TDA or classifier execution",
+    "QC pass is not clinical signal quality approval",
+    "raw release only; paper cohort membership remains unresolved"
+  ]
+}

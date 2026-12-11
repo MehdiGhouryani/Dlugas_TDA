@@ -21,9 +21,9 @@ This file is authoritative over historical documents. Last research update: prim
 | V18 22-record audit arithmetic | Locally verified | CSV independently recomputed |
 | Original V18 artifact CRC/SHA and 168 file checks | Reported, not reverified here | Original ZIP absent |
 | Previous notebook v1.0.5 and worker 0.6.5 | Missing | Not supplied in repository or current workspace |
-| Full ECG archive | Not downloaded in this workspace | Figshare metadata only; full-archive checksum not verified here |
+| Full ECG archive | Downloaded and MD5/size verified locally | Official raw Figshare article 8361860 version 1; no archive published |
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
-| Real ECG processing/classification this session | Four-record selected-pair parity experiment; classification not run | 40/40 selected PH-tree/LP boundary matches, not exhaustive |
+| Real ECG processing/classification this session | Full 10,646-record Lead-II physical QC; limited four-record selected-pair TDA comparison; classification not run | 40/40 selected PH-tree/LP boundary matches, not exhaustive |
 | PH-tree acceleration | Synthetic and limited real-data feasibility PASS; complete real-data validation PENDING | 40 selected pairs across four real ECGs; no production backend switch |
 | Development notebook | Signal/QRS input validation, strict TDA and 5N+13 features implemented | One real signal with synthetic markers used only for pipeline smoke; clinical fiducials unvalidated |
 | Cache and chunk processing | Implemented and exercised with synthetic fixtures; one real signal with synthetic markers hit cache on repeat | Portable output persistence and scientific validation remain pending |
@@ -33,6 +33,10 @@ This file is authoritative over historical documents. Last research update: prim
 
 TDA 22/22; finite H1=84,090; LP calls=6,580; zero volume failures; exact selection certificates 22/22. N=5..11 reportedly has 22 ready rows; N=12..30 has 21. Classification skipped. The original artifact has reported SHA-256 0f27eddf0ed145ff576ef89ec534e3a410923246a95f06d3f377268b5d3fcf5c.
 
+## Complete source-data QC
+
+The official raw ECG archive was downloaded and its published size and MD5 verified. All 10,646 diagnostics IDs matched ZIP CSVs and passed the stated physical check: Lead II exists, 5,000 samples, finite and nonconstant. This is not equivalent to clinical quality or paper-cohort membership. It contradicts the prior hypothesis that 41 records in this release have empty Lead II; the paper's 10,605 cohort remains unresolved. Only aggregate results are committed.
+
 ## Current scientific blockers
 
 - Paper §2.2 does not explicitly repeat effective for the entropy coordinates. The author implementation uses effective x/y; raw T/A is a distinct plausible reading. Resolve/report both and invalid entropy handling before asserting exact reproduction.
@@ -41,7 +45,7 @@ TDA 22/22; finite H1=84,090; LP calls=6,580; zero volume failures; exact selecti
 2. Recover the original v1.0.5 notebook and artifact for direct cache and implementation audit. If they remain unavailable, proceed as a new implementation from the locked paper-text contract, never call it an audited upgrade.
 3. Determine strict-filter N-specific coverage on real ECGs and freeze the insufficient-cycle policy.
 4. Expand same-diagram PH-tree/LP comparisons to selected eligible representatives, downstream features, and broader real ECGs before a backend change.
-5. Download and physically audit all Lead II records; do not assume 10,605 valid signals without manifest evidence.
+5. Resolve paper cohort membership: all 10,646 records in the verified official raw release passed finite, nonconstant, 5,000-sample Lead-II QC; this does not reproduce the paper's 10,605 count.
 6. Validate record-level cache on more real cases and build a portable checkpoint workflow; run a 100-record runtime/RAM/disk benchmark.
 7. Execute the complete feature pipeline and all 4,446 model candidates only after the previous gates pass.
 

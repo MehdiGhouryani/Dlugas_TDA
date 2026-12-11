@@ -24,3 +24,6 @@ Status \`proposed\` is not a scientific conclusion. The paper-text protocol is p
 | D018 | confirmed | Paper time grid starts at 1/(2F), with baseline first and alternating raw samples | Author raw-first/linspace behavior is an independent compatibility mode |
 | D019 | confirmed | Effective centroid uses subsequent QRS onset minus centroid time, and baseline-relative amplitude | R-peak substitution is not accepted without a separately documented compatibility test |
 | D020 | confirmed | One fixed feature schema of 5N+13 | Select exactly N after deterministic tie handling; preserve cutoff-tie audit
+
+
+2026-12-11 update: official raw release physical QC passed for all 10,646 indexed signals. The prior suggestion that 41 signals have empty Lead II in this exact release is not supported; do not silently drop 41 records to force the paper count. See `evidence/COHORT_QC_AGGREGATE.json`.
