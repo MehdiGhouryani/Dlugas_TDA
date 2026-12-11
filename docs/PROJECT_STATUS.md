@@ -5,9 +5,9 @@ This file is authoritative over historical documents. Last research update: prim
 ## Current repository state
 
 - Default branch: main.
-- Current project is a reproducible research specification and audit workspace, not yet an executable end-to-end reproduction.
+- A new development notebook now implements signal preparation, strict-filter TDA and feature construction; it is not an end-to-end reproduction.
 - docs/PAPER_METHOD_SPEC_FA.md and schema-v3 configs/method_contract.json distinguish documented interpretations from author-code behavior; entropy coordinate semantics remain unresolved.
-- The canonical executable notebook notebooks/DLUGAS_UNIFIED.ipynb is still absent.
+- The new notebooks/DLUGAS_UNIFIED.ipynb is present. The historical notebook remains absent; this is not an audited v1.0.5 upgrade.
 - Limited real ECG parity research has run locally; no full-cohort processing or classification has run.
 - GitHub Actions workflow Research tool tests is active. Latest run 48847063097 passed on commit 62fae3c (14/14 unit tests); these are tooling/specification checks, not scientific validation.
 
@@ -25,6 +25,7 @@ This file is authoritative over historical documents. Last research update: prim
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
 | Real ECG processing/classification this session | Four-record selected-pair parity experiment; classification not run | 40/40 selected PH-tree/LP boundary matches, not exhaustive |
 | PH-tree acceleration | Synthetic and limited real-data feasibility PASS; complete real-data validation PENDING | 40 selected pairs across four real ECGs; no production backend switch |
+| Development notebook | Signal/QRS input validation, strict TDA and 5N+13 features implemented | One real signal with synthetic markers used only for pipeline smoke; clinical fiducials unvalidated |
 | Complete model grid | Specified, not executed | 4,446 candidates / 22,230 fold evaluations |
 
 ## Confirmed pilot summary (historical V18 evidence)

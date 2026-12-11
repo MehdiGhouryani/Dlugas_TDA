@@ -2,12 +2,13 @@
 
 بازتولید قابل‌ردیابی مقالهٔ Dlugas (2024)، با هدف اجرای تمام مراحل در **یک نوت‌بوک مستقل Python/Kaggle**.
 
-**وضعیت: تحقیق و آماده‌سازی؛ بازتولید کامل هنوز انجام نشده است.**
+**وضعیت: پیاده‌سازی اولیهٔ نوت‌بوک؛ بازتولید کامل هنوز انجام نشده است.**
 
 The uploaded audit bundle reports a successful 22-record TDA pilot, partial features at N≥12, and no real classification run. The old executable notebook and its original run artifact have **not** been supplied in this workspace. Their reported results are preserved as historical evidence, not presented as independently rerun results.
 
 ## Start here
 
+- [Development notebook](notebooks/DLUGAS_UNIFIED.ipynb) — first new implementation; see current limitations.
 - [Current project state](docs/PROJECT_STATUS.md) — the authoritative current status; read before historical notes.
 - [Paper-text method specification](docs/PAPER_METHOD_SPEC_FA.md) — formulas, exact feature schema, and distinctions from author-code behavior.
 - [QRS detector audit](docs/QRS_DETECTOR_AUDIT_FA.md) — exact author dependency gap and pinned official WFDB onset-detector candidate.
@@ -22,7 +23,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 
 | Path | Purpose |
 |---|---|
-| `notebooks/` | One canonical runnable notebook, once recovered and audited |
+| `notebooks/` | One development notebook; previous v1.0.5 remains unavailable |
 | `configs/` | Draft method contract and complete model grid |
 | `docs/` | Current findings, decisions and handoff |
 | `evidence/` | Small provenance and audit files; no ECG traces |
@@ -32,7 +33,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 
 ## Verify the transferred evidence
 
-Python 3.10+; no third-party packages required for these commands:
+Python 3.10+; the evidence verifier uses the standard library. Notebook core checks additionally require NumPy and pandas:
 
 ```bash
 python scripts/verify_evidence.py --bundle /private/path/audit_bundle.zip
