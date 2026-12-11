@@ -1,0 +1,62 @@
+# Dlugas ECG / TDA reproduction
+
+بازتولید قابل‌ردیابی مقالهٔ Dlugas (2024)، با هدف اجرای تمام مراحل در **یک نوت‌بوک مستقل Python/Kaggle**.
+
+**وضعیت: تحقیق و آماده‌سازی؛ بازتولید کامل هنوز انجام نشده است.**
+
+The uploaded audit bundle reports a successful 22-record TDA pilot, partial features at N≥12, and no real classification run. The old executable notebook and its original run artifact have **not** been supplied in this workspace. Their reported results are preserved as historical evidence, not presented as independently rerun results.
+
+## Start here
+
+- [Current project state](docs/PROJECT_STATUS.md) — the authoritative current status; read before historical notes.
+- [Previous notebook weaknesses](docs/NOTEBOOK_WEAKNESSES_FA.md) — severity, evidence and corrective actions.
+- [Implementation roadmap](docs/IMPLEMENTATION_PLAN_FA.md) — one notebook, staged execution, acceptance criteria.
+- [Research findings](docs/RESEARCH_FINDINGS_FA.md) — new source and experiment findings, including PH-tree feasibility.
+- [Decision ledger](docs/DECISIONS.md) — confirmed choices and unresolved questions.
+- [Experiment plan](research/EXPERIMENTS.md) — small experiments required before full-cohort computation.
+- [Detailed readiness review](docs/READINESS_REVIEW_FA.md).
+- [Source registry](evidence/SOURCES.json) and [historical V18 evidence](evidence/version18/).
+
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `notebooks/` | One canonical runnable notebook, once recovered and audited |
+| `configs/` | Draft method contract and complete model grid |
+| `docs/` | Current findings, decisions and handoff |
+| `docs/archive/` | Unmodified historical master document; may contain superseded claims |
+| `evidence/` | Small provenance and audit files; no ECG traces |
+| `research/` | Reproducible experiments and their explicitly scoped results |
+| `scripts/` | Evidence verification and notebook inspection tools |
+| `tests/` | Checks of research tooling, not evidence of clinical validity |
+
+## Verify the transferred evidence
+
+Python 3.10+; no third-party packages required for these commands:
+
+```bash
+python scripts/verify_evidence.py
+python -m unittest discover -s tests -v
+```
+
+Inspect the actual previous notebook when it is supplied:
+
+```bash
+python scripts/inspect_notebook.py /path/to/previous.ipynb
+```
+
+The inspection command checks JSON structure, code compilation and risk patterns. Its findings require review; they do not prove signal-processing or scientific correctness.
+
+## Scope and provenance
+
+Paper: [Electrocardiogram arrhythmia detection with novel signal processing and persistent homology-derived predictors](https://journals.sagepub.com/doi/10.3233/DS-240061).
+
+Author source: [hdlugas/ekg_tda_arrhythmia_detection](https://github.com/hdlugas/ekg_tda_arrhythmia_detection), reviewed at commit `53ba479bb3f677de6244d615a0e2f6dfcbbe5a77`.
+
+Source data: official Figshare release, 10,646 indexed records; the paper's 10,605-record non-empty Lead-II subset remains to be physically verified. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
+
+This repository is public. It stores code, method decisions and small audit summaries. ECG archives, workbook patient metadata, runtime caches and large outputs stay outside Git. No raw patient-level Diagnostics rows or private conversation transcript are committed. The supplied record-level audit has signal filenames and aggregate diagnostics only.
+
+## Completion means
+
+All pipeline stages implemented, all eligible records accounted for, all intended model candidates evaluated with reproducible OOF predictions, and differences from the paper explained. Successful execution, a top-N certificate, or a similar F1 alone does not establish full reproduction.
