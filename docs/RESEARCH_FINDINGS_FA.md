@@ -84,3 +84,16 @@
 **اقدام لازم:** dependency واقعی یا فایل module از محیط تاریخی بازیابی شود؛ سپس پارامترهای detector روی نرخ واقعی 1000 Hz تنظیم و خروجی onset/offset با annotation معتبر beat-by-beat مقایسه شود. استفاده از اندیس threshold به‌عنوان onset یا R-peak بدون اعتبارسنجی ممنوع است.
 
 منابع: [Zong et al. (2003), DOI 10.1109/CIC.2003.1291261](https://doi.org/10.1109/CIC.2003.1291261)، [candidate py-ecg-detectors source](https://github.com/berndporr/py-ecg-detectors/blob/f39354cb686710f8e243e214b94fda0914fff656/ecgdetectors.py).
+
+
+## 9. منبع رسمی WQRS و کاندیدای onset detector — 2026-12-11
+
+مستند رسمی PhysioNet، برنامهٔ wqrs را detector مبتنی بر length transform معرفی می‌کند؛ annotation از نوع NORMAL زمان QRS onset را نشان می‌دهد و گزینهٔ -j زمان J-point/QRS end را نیز ثبت می‌کند. مستند می‌گوید روش برای 120/150 Hz بهینه است و تا 360 Hz و احتمالاً بیشتر قابل استفاده است. مقالهٔ اصلی Zong عملکردش را روی signal بازنمونه‌برداری‌شدهٔ 250 Hz گزارش می‌کند.
+
+منبع C رسمی در مخزن WFDB با commit de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1 و blob SHA aa791da9db0df6731bcbd9a719fe785b5819bc9b pin شد. فایل app/wqrs.c در source header به Wei Zong و آخرین ویرایش George B. Moody در 2010 اشاره می‌کند. source خروجی onset و J-point دارد و local search و جبران phase filter را اجرا می‌کند.
+
+این منبع یک candidate معتبرتر از پورت سادهٔ py-ecg-detectors برای بررسی onset است؛ اما نسخهٔ WFDB سال 2010 لزوماً بایت‌به‌بایت معادل الگوریتم paper 2003 نیست. به‌علاوه WQRS threshold پیش‌فرض را با واحد A/D و microvolt تفسیر می‌کند؛ نباید آن را بدون کالیبراسیون به سیگنال نرمال‌شدهٔ [0,1] داد.
+
+تصمیم: WFDB wqrs.c مسیر اصلی آزمایش detector خواهد بود؛ هنوز production detector نشده است. آزمایش باید نرخ 250 Hz در برابر نرخ processed 1000 Hz، amplitude calibration، onset reference error و beat sensitivity/PPV را به‌صورت مجزا مقایسه کند. هیچ خروجی واقعی ECG در این مرحله تولید نشده است.
+
+منابع: PhysioNet WQRS manual، pinned WFDB source، و Zong et al. (2003), DOI 10.1109/CIC.2003.1291261.

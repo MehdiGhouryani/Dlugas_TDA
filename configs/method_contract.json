@@ -69,6 +69,48 @@
       },
       "index_conversion_in_author_code": "detector_indices / 1000",
       "status": "critical_unresolved_dependency_and_rate_mismatch; do_not_use_as_paper_qrs_onset_without_source_recovery_and_validation"
+    },
+    "official_wfdb_candidate": {
+      "source_repository": "https://github.com/bemoody/wfdb",
+      "source_path": "app/wqrs.c",
+      "source_commit": "de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1",
+      "source_blob_sha": "aa791da9db0df6731bcbd9a719fe785b5819bc9b",
+      "source_header": "Wei Zong, 23 October 1998; last revised 9 April 2010 by George B. Moody",
+      "output_semantics": {
+        "normal_annotation": "QRS onset time",
+        "j_option": "emits JPT annotations marking QRS ends"
+      },
+      "sample_rate_constraints": {
+        "original_zong_paper_evaluation_hz": 250,
+        "wfdb_manual_optimized_hz": [
+          120,
+          150
+        ],
+        "wfdb_manual_good_performance_up_to_hz": 360,
+        "wfdb_manual_above_360": "possibly higher, not guaranteed",
+        "processed_signal_nominal_hz": 1000,
+        "requirement": "run controlled comparison at 250 Hz and at the intended processed-signal rate; if resampling, preserve exact time mapping and record its filter/delay"
+      },
+      "signal_scale": {
+        "paper_processed_amplitude": "min-max normalized to [0,1] with inserted baseline",
+        "wfdb_default_minimum_threshold": "100 microvolts / corresponding A-D units",
+        "status": "unresolved",
+        "requirement": "calibrate normalized amplitude into WFDB detector units or explicitly derive and validate a scale-aware threshold; never apply default threshold blindly"
+      },
+      "algorithm_notes": {
+        "source_uses_adaptive_length_transform_and_local_onset_search": true,
+        "qrs_end_optional": true,
+        "source_phase_compensation": "code compensates for low-pass phase delay using LP2n",
+        "exact_match_to_paper_pdf": "not_assumed; pinned 2010 source is an evolved implementation and must be compared against the 2003 algorithm description"
+      },
+      "status": "fidelity_candidate_pending_real_ecg_and_unit_scaling_validation",
+      "promotion_gate": [
+        "pin_compiler_and_WFDB_version",
+        "verify_input_sampling_rate_and_amplitude_calibration",
+        "compare_onset_and_J_point_with_expert_or_reference_annotations",
+        "compare_timing_at_250Hz_and_processed_signal_rate",
+        "only_then_use_for_effective_centroid_coordinates"
+      ]
     }
   },
   "tda": {

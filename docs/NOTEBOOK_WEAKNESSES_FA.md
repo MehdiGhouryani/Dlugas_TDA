@@ -33,3 +33,8 @@
 ### تکمیل شواهد W06/W07
 
 candidate عمومی py-ecg-detectors که در docstring به Zong et al. ارجاع می‌دهد، جست‌وجوی محلی برای onset/end را انجام نمی‌دهد؛ این یافته به‌تنهایی کد ناشناختهٔ ecg_detectors نویسنده را توصیف نمی‌کند. تفاوت import و نبود نسخهٔ dependency باید در ممیزی نسخهٔ قدیمی حل شود.
+
+
+### تکمیل ممیزی detector
+
+منبع C رسمی WFDB (bemoody/wfdb/app/wqrs.c) که QRS onset و با -j زمان J-point را خروجی می‌دهد pin شده است. این مسیر candidate اصلی آزمایش است، نه detector نهایی. نرخ بهینهٔ اعلام‌شدهٔ WFDB 120/150 Hz است و amplitude threshold به واحد A/D/microvolt وابسته است؛ روی signal نرمال‌شدهٔ [0,1] بدون calibration معتبر نباید اجرا شود.

@@ -59,6 +59,14 @@ class PaperMethodContractTests(unittest.TestCase):
         self.assertEqual(author["author_constructor_sampling_hz"], 500)
         self.assertIn("not established", author["similarly_named_candidate_port"]["caveat"])
 
+    def test_official_wfdb_detector_candidate_is_pinned_but_not_promoted(self):
+        candidate = self.contract["qrs"]["official_wfdb_candidate"]
+        self.assertEqual(candidate["source_path"], "app/wqrs.c")
+        self.assertEqual(candidate["source_commit"], "de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1")
+        self.assertEqual(candidate["status"], "fidelity_candidate_pending_real_ecg_and_unit_scaling_validation")
+        self.assertEqual(candidate["output_semantics"]["normal_annotation"], "QRS onset time")
+        self.assertEqual(candidate["signal_scale"]["status"], "unresolved")
+
     def test_full_model_grid_arithmetic(self):
         n_models = sum(m["candidate_count"] for m in self.grid["models"].values())
         candidates = n_models * len(self.grid["N_values"]) * len(self.grid["tasks"])

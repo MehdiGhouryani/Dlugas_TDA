@@ -57,6 +57,8 @@ y=\frac{A-\mathrm{baseline}}{1-\mathrm{baseline}}
 
 تعریف دقیق RR interval و شمارش R-wave نیز باید هنگام pin کردن detector با متن مقاله و کد نویسنده تطبیق داده شود.
 
+**کاندیدای رسمی برای آزمایش:** منبع WFDB app/wqrs.c با commit de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1 بازیابی شده است. این نسخه annotation از نوع NORMAL را در زمان QRS onset ثبت می‌کند و با گزینهٔ -j می‌تواند J-point/QRS end را نیز بدهد. این از پورت سادهٔ Python مناسب‌تر است، اما به‌دلیل تفاوت نسخه و نیاز به calibration دامنه و کنترل نرخ نمونه‌برداری هنوز تأیید نهایی نیست. جزئیات کامل در docs/QRS_DETECTOR_AUDIT_FA.md آمده است.
+
 ## ۳. Persistent Homology و چرخه‌ها
 
 Cloud شامل زوج‌های زمان-دامنهٔ سیگنال پردازش‌شده است. درجهٔ همولوژی مورد استفاده H1 است. کد نویسنده از HomCloud alpha filtration استفاده می‌کند؛ نسخهٔ کتابخانه و قرارداد radius باید در manifest ثبت شود.

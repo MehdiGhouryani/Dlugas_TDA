@@ -9,7 +9,7 @@ This file is authoritative over historical documents. Last research update: prim
 - docs/PAPER_METHOD_SPEC_FA.md and schema-v2 configs/method_contract.json define the primary paper-text protocol separately from author-code compatibility.
 - The canonical executable notebook notebooks/DLUGAS_UNIFIED.ipynb is still absent.
 - No real ECG full-cohort processing or classification was executed in this workspace.
-- No GitHub Actions workflow is configured; tool tests are not scientific validation.
+- GitHub Actions workflow Research tool tests is active. Run 48846339386 passed on commit 20a6eaf (13/13 unit tests); these are tooling/specification checks, not scientific validation.
 
 ## Evidence levels
 
@@ -33,13 +33,17 @@ TDA 22/22; finite H1=84,090; LP calls=6,580; zero volume failures; exact selecti
 
 ## Current scientific blockers
 
-1. Recover the exact ecg_detectors dependency used by the author; current evidence shows a 1000 Hz processed signal passed to Detectors(500). Pin a complete Zong-style QRS-onset implementation and validate onset/offset beat-by-beat.
+1. Recover the exact ecg_detectors dependency used by the author; current evidence shows a 1000 Hz processed signal passed to Detectors(500). WFDB wqrs.c is pinned as the leading onset-detector experiment, but its sample-rate and amplitude-unit calibration must be tested beat-by-beat before production.
 2. Recover the original v1.0.5 notebook and artifact for direct cache and implementation audit. If they remain unavailable, proceed as a new implementation from the locked paper-text contract, never call it an audited upgrade.
 3. Determine strict-filter N-specific coverage on real ECGs and freeze the insufficient-cycle policy.
 4. Compare PH-tree and LP representatives on identical real ECG diagrams before a backend change.
 5. Download and physically audit all Lead II records; do not assume 10,605 valid signals without manifest evidence.
 6. Complete tested record-level resume, policy invalidation, and a 100-record runtime/RAM/disk benchmark.
 7. Execute the complete feature pipeline and all 4,446 model candidates only after the previous gates pass.
+
+## CI evidence
+
+The Research tool tests workflow ran on commit 20a6eaf22659bcd0b91a1b18d224e1a28b3a7e14 in Python 3.12.16 on Ubuntu 26.04. The unittest job passed all 13 tests in 0.015 seconds. This verifies the research tooling and specification invariants only; it does not run HomCloud on ECG data.
 
 ## Historical V18 and data preservation
 

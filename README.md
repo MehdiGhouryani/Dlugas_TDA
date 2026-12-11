@@ -10,6 +10,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 
 - [Current project state](docs/PROJECT_STATUS.md) — the authoritative current status; read before historical notes.
 - [Paper-text method specification](docs/PAPER_METHOD_SPEC_FA.md) — formulas, exact feature schema, and distinctions from author-code behavior.
+- [QRS detector audit](docs/QRS_DETECTOR_AUDIT_FA.md) — exact author dependency gap and pinned official WFDB onset-detector candidate.
 - [Previous notebook weaknesses](docs/NOTEBOOK_WEAKNESSES_FA.md) — severity, evidence and corrective actions.
 - [Implementation roadmap](docs/IMPLEMENTATION_PLAN_FA.md) — one notebook, staged execution, acceptance criteria.
 - [Research findings](docs/RESEARCH_FINDINGS_FA.md) — new source and experiment findings, including PH-tree feasibility.
