@@ -52,3 +52,22 @@
 چت قبلی توصیه کرده کل پایلوت دوباره اجرا نشود؛ این توصیه برای محاسبات هم‌پروتکل حفظ می‌شود. از آن نتیجه نمی‌شود که تغییر detector/geometry/filter بدون محاسبهٔ هدفمند مجاز است. hash سلامت bytes را می‌سنجد و برابر بودن قرارداد علمی را اثبات نمی‌کند.
 
 گزارش قبلی «بررسی RhythmNames» را گام آینده می‌دانست؛ این مرحله اکنون انجام شده و مسئلهٔ تازهٔ SI/SA مشخص است. اما نقل نام فایل ZIP یا ipynb داخل متن چت، دسترسی واقعی به آن فایل‌ها ایجاد نمی‌کند. وضعیت جاری و برنامه به این تفاوت متکی‌اند.
+
+
+## 7. بازبینی مستقیم PDF مقاله و قفل قرارداد روش — 2026-12-11
+
+متن PDF اصلی (بخش‌های 2.1 تا 2.3، صفحات چاپی 35 تا 39) با کد نویسنده تطبیق داده شد. قرارداد مرجع اکنون در docs/PAPER_METHOD_SPEC_FA.md و configs/method_contract.json ثبت شده است.
+
+یافته‌های دقیق و قابل استناد:
+
+- فرمول baseline در مقاله، baseline را در اولین نقطهٔ زمان 1/(2F) قرار می‌دهد، سپس نمونهٔ اول خام در 1/F، و همین الگو ادامه پیدا می‌کند. کد نویسنده raw-first است و از linspace(0,10,10000) استفاده می‌کند؛ این دو مسیر جدا هستند.
+- مختصات مؤثر centroid برابر x=t_QRS,next-T و y=(A-baseline)/(1-baseline) است. t_QRS,next onset اولین QRS پس از centroid است؛ R-peak به‌تنهایی معادل آن نیست.
+- مقاله چرخه‌ای را حذف می‌کند که A>(1-baseline)/2. این شرط روی centroid amplitude مطلق اعمال می‌شود، پیش از تبدیل y مؤثر.
+- entropy هر چرخه بر بردار (p,b,d,x,y) تعریف می‌شود. ویژگی‌های عمومی شامل mean/SD چهار کمیت selected-cycle، mean/SD RR، تعداد R-wave، تعداد کل H1 و entropy توزیع تمام persistenceها است؛ با پنج ویژگی برای هر چرخه، تعداد کل 5N+13 می‌شود.
+- مقاله تصریح می‌کند death radius آمار مستقل مدل نیست، به دلیل هم‌خطی با birth و persistence.
+- متن مقاله stratified 5-fold را می‌گوید؛ اما در models/get_cv_folds.R کد نویسنده، fold file با نام AFIB را با strataی morphological و fold file با نام morphological را با strataی AFIB می‌سازد. Task دوم با label خودش stratified شده است. مسیر paper-text این خطا را تکرار نمی‌کند.
+- متن مقاله detector را به روش Zong–Moody–Jiang برای QRS onset ارجاع می‌دهد؛ کد نویسنده wqrs_detector را روی سیگنال baseline-inserted اجرا می‌کند. source، نرخ ورودی، delay و تفاوت onset/peak هنوز باید روی ECG واقعی اعتبارسنجی شوند.
+
+این بررسی هیچ نتیجهٔ real-ECG تولید نکرده و قرارداد را runnable نمی‌کند. تا زمان تکمیل detector، strict-filter coverage و parity واقعی LP/PH-tree، اجرای full cohort متوقف می‌ماند.
+
+منبع اصلی: Dlugas (2024), DOI 10.3233/DS-240061؛ مرجع detector: Zong, Moody & Jiang (2003), DOI 10.1109/CIC.2003.1291261.

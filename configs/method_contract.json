@@ -1,24 +1,226 @@
 {
-  "schema_version": 1,
-  "status": "draft_not_a_runnable_notebook_config",
-  "input": {"signal_variant": "raw", "lead": "II", "sampling_hz": 500, "samples": 5000, "header_required": true},
-  "geometry": {"baseline": "median_minmax_normalized_signal", "baseline_first": true, "effective_sampling_hz": 1000, "time_origin": "first_point_at_1_over_2F", "jitter": "disabled_in_primary_path", "validation": "pending_real_ecg"},
-  "cycles": {
-    "max_N": 30,
-    "protocols": {
-      "PAPER_TEXT_STRICT": {"threshold": "(1-baseline)/2", "amplitude_comparison": "A <= threshold", "rescue": false},
-      "AUTHOR_CODE_COMPAT": {"initial_threshold": "baseline+(1-baseline)*0.5", "amplitude_comparison": "A < threshold", "step_in_fraction": 0.1, "rescue": true, "N_dependent": true, "note": "historical rescue before time filter; remaining shortfall is not silently repaired"}
+  "schema_version": 2,
+  "method_id": "DLUGAS_PAPER_TEXT_2024",
+  "status": "paper_text_specification_locked_not_runnable",
+  "provenance": {
+    "paper_doi": "10.3233/DS-240061",
+    "author_repository": "https://github.com/hdlugas/ekg_tda_arrhythmia_detection",
+    "author_source_commit": "53ba479bb3f677de6244d615a0e2f6dfcbbe5a77",
+    "note": "Primary protocol follows the 2024 paper text. Author-code compatibility is a separate diagnostic protocol where the published implementation differs."
+  },
+  "input": {
+    "source": "Shaoxing Hospital Zhejiang University School of Medicine ECG database",
+    "lead": "II",
+    "sampling_hz": 500,
+    "duration_seconds": 10,
+    "expected_samples": 5000,
+    "header_required": true,
+    "signal_variant_primary": "raw",
+    "denoised_signal": "separate_sensitivity_analysis_only"
+  },
+  "preprocessing": {
+    "normalization": "min_max_to_0_1",
+    "constant_signal_policy": "invalid_record_status_no_artificial_offset",
+    "baseline": "median_of_normalized_signal",
+    "baseline_insertion": {
+      "order": "baseline, raw[0], baseline, raw[1], ...",
+      "point_count": 10000,
+      "time_coordinate": "t_i = i / (2 * sampling_hz), i=1..10000",
+      "first_time_seconds": 0.001,
+      "step_seconds": 0.001,
+      "last_time_seconds": 10,
+      "equivalent_sample_rate_hz": 1000
     },
-    "selection": "descending persistence, stable pair identity, complete cutoff tie group",
-    "production_backend": "not_selected_pending_parity",
-    "historical_backend": "HomCloud 5.4.0 optimal_volume / CBC"
+    "author_code_deviation": "Published Python uses raw[0], baseline, raw[1], ... and np.linspace(0, 10, 10000); preserve only in AUTHOR_CODE_COMPAT experiments."
   },
-  "features": {"columns": "5*N+13", "cycle_entropy": "raw_centroid_TA_proposed", "global_count": "all_finite_H1_proposed", "feature_sd_ddof": 0, "invalid_values": "explicit_status_no_silent_repair", "insufficient_cycles": "policy_unresolved"},
-  "detectors": {"qrs_onset": "reference_validation_pending", "r_peak": "reference_validation_pending", "do_not_infer_provenance_from_function_name": true},
+  "qrs": {
+    "paper_reference": "Zong, Moody and Jiang (2003), DOI 10.1109/CIC.2003.1291261",
+    "target_for_effective_time": "onset_of_each_QRS_complex_in_processed_signal",
+    "input_signal": "baseline-inserted_processed_signal",
+    "expected_time_unit": "seconds",
+    "effective_centroid_time": "time_of_subsequent_QRS_onset - representative_centroid_time",
+    "no_subsequent_qrs_policy": "cycle_ineligible",
+    "implementation_status": "not_yet_pinned_or_validated_on_real_ecg",
+    "r_wave_count_and_rr_definition": "must be explicitly reconciled with the paper's QRS-onset wording and author code's WQRS R-wave outputs before feature extraction is frozen"
+  },
+  "tda": {
+    "point_cloud": "processed_time_amplitude_pairs",
+    "homology_degree": 1,
+    "filtration": "HomCloud alpha filtration as used by author implementation; record exact package version and radius convention",
+    "persistence": "death_radius - birth_radius",
+    "eligible_pairs": "finite_H1_pairs_with_valid_area_minimal_representative",
+    "representative": "single_area_minimal_cycle_representative_per_persistence_pair",
+    "production_backend": "not_selected_pending_real_ecg_parity",
+    "historical_backend": "HomCloud optimal_volume with CBC, if reproducing author implementation",
+    "tie_identity": "stable simplex/pair identity; never nearest-neighbour matching by birth/death coordinates alone"
+  },
+  "cycles": {
+    "centroid": "arithmetic_mean_of_unique_boundary_points",
+    "paper_text_filter": {
+      "reject_when": "absolute_representative_centroid_amplitude_A > (1 - baseline) / 2",
+      "keep_when": "A <= (1 - baseline) / 2",
+      "amplitude_coordinate_stage": "A is the absolute normalized amplitude coordinate before effective-amplitude transformation"
+    },
+    "time_filter": {
+      "reject_when": "representative_centroid_time_T > maximum_detected_QRS_onset",
+      "also_reject_when": "no_subsequent_QRS_onset_exists"
+    },
+    "effective_coordinates": {
+      "x": "subsequent_QRS_onset_time - T",
+      "y": "(A - baseline) / (1 - baseline)"
+    },
+    "selection": {
+      "N_values": "5..30 inclusive",
+      "sort": "persistence_descending",
+      "count": "exactly_N",
+      "tie_break": "stable_pair_identity_ascending",
+      "record_cutoff_tie_group": true,
+      "rationale": "Paper does not prescribe tie handling; deterministic exact-N is required by the fixed 5N+13 feature schema."
+    },
+    "author_code_compat": {
+      "initial_absolute_amplitude_threshold": "baseline + 0.5 * (1 - baseline)",
+      "comparison": "centroid_yc < threshold",
+      "rescue": "increase threshold by 0.1 until at least N cycles are found",
+      "N_dependent": true,
+      "time_filter_order": "after_rescue",
+      "note": "Separate compatibility experiment only; it is not the paper-text filter."
+    },
+    "insufficient_cycles": "N_specific_insufficient_status_no_padding_no_imputation_no_silent_rescue; final cohort policy remains pending measured coverage"
+  },
+  "features": {
+    "schema": "5*N+13",
+    "per_cycle_order": [
+      "persistence",
+      "birth_radius",
+      "effective_centroid_time",
+      "effective_centroid_amplitude",
+      "cycle_shannon_entropy"
+    ],
+    "cycle_entropy": {
+      "vector": [
+        "persistence",
+        "birth_radius",
+        "death_radius",
+        "effective_centroid_time",
+        "effective_centroid_amplitude"
+      ],
+      "normalization": "divide_each_component_by_sum_of_five_components",
+      "logarithm": "natural_log_author_python_scipy_compatibility",
+      "invalid_policy": "explicit_invalid_status_if_negative_component_or_nonpositive_sum; never silently coerce to_zero_or_nan_to_num"
+    },
+    "global_order": [
+      "mean_persistence",
+      "sd_persistence",
+      "mean_birth_radius",
+      "sd_birth_radius",
+      "mean_effective_centroid_time",
+      "sd_effective_centroid_time",
+      "mean_effective_centroid_amplitude",
+      "sd_effective_centroid_amplitude",
+      "mean_rr_interval",
+      "sd_rr_interval",
+      "total_r_wave_count",
+      "total_finite_h1_pair_count",
+      "global_persistence_shannon_entropy"
+    ],
+    "global_entropy": {
+      "distribution": "all_finite_H1_persistences_normalized_by_their_sum",
+      "formula": "-sum(p_i * ln(p_i)); zero-mass terms contribute zero",
+      "empty_or_zero_total_policy": "explicit_invalid_status"
+    },
+    "standard_deviation": "ddof=0_as_numpy_author_code_default; record this convention",
+    "global_statistics_scope": "selected_N_eligible_cycles_for_cycle_and_birth_statistics; all_finite_H1_pairs_for_total_count_and_global_entropy",
+    "invalid_policy": "preserve status and reason; no silent imputation or replacement"
+  },
+  "classification": {
+    "tasks": {
+      "afib": {
+        "positive_raw_codes": [
+          "AFIB"
+        ],
+        "negative_raw_codes": "all_other_valid_rhythm_codes"
+      },
+      "arrhythmia": {
+        "positive_raw_codes": "all_valid_rhythm_codes_except_SR",
+        "negative_raw_codes": [
+          "SR"
+        ]
+      },
+      "morphological_arrhythmia": {
+        "positive_raw_codes": "all_valid_rhythm_codes_except_SR_SB_ST",
+        "negative_raw_codes": [
+          "SR",
+          "SB",
+          "ST"
+        ],
+        "semantic_caveat": "Raw SA code remains unresolved against the SI codebook entry; do not rename or infer equivalence."
+      }
+    },
+    "folds": {
+      "count": 5,
+      "seed": 1,
+      "paper_text_policy": "stratify_independently_by_each_task_target_label",
+      "identity": "record_id_not_directory_or_dataframe_row_order",
+      "author_code_issue": "get_cv_folds.R stratifies the AFIB-labelled fold file using morphological labels and the morphological-labelled fold file using AFIB labels; task 2 uses its own labels correctly.",
+      "keep_author_fold_behavior_as_separate_compatibility_artifact": true
+    },
+    "hyperparameter_selection": "maximize_mean_F1_over_the_same_five_folds_for_paper_reproduction; explicitly label as reproduction rather than independent performance estimation",
+    "metrics": {
+      "report_positive_labels": [
+        0,
+        1
+      ],
+      "paper_code_comparison_positive_label": 0,
+      "report_mean_and_sd_across_folds": [
+        "F1",
+        "accuracy",
+        "sensitivity",
+        "specificity",
+        "PPV",
+        "NPV"
+      ],
+      "save_fold_level_predictions": true
+    },
+    "model_grid": "configs/model_grid.json"
+  },
   "cache": {
-    "layers": ["source_signal", "geometry_PD", "representative_metrics", "selection_features", "classification_predictions"],
-    "required_identity": ["source_sha256", "geometry_policy_hash", "homcloud_version", "radius_convention", "representative_backend", "solver_and_options", "detector_outputs_hash", "cycle_filter_policy_hash", "feature_schema_hash", "estimator_contract_hash", "fold_manifest_hash"],
-    "note": "Each layer uses only its actual dependencies; do not indiscriminately invalidate every layer."
+    "layers": [
+      "source_signal",
+      "normalized_baseline_processed_signal",
+      "qrs_markers",
+      "geometry_pd",
+      "representative_metrics",
+      "selection_features",
+      "classification_predictions"
+    ],
+    "required_identity": [
+      "source_sha256",
+      "preprocessing_policy_hash",
+      "geometry_policy_hash",
+      "homcloud_version",
+      "radius_convention",
+      "representative_backend",
+      "solver_and_options",
+      "qrs_detector_source_hash",
+      "qrs_detector_config_hash",
+      "cycle_filter_policy_hash",
+      "feature_schema_hash",
+      "estimator_contract_hash",
+      "fold_manifest_hash"
+    ],
+    "note": "Each cache layer depends only on its actual upstream inputs; a policy change invalidates the affected layer and downstream dependants."
   },
-  "runtime": {"record_offset": 0, "record_limit": null, "skip_verified_records_by_id": true, "checkpoint_at_chunk_end": true, "atomic_record_commit": true, "time_budget_required_before_full_cohort": true}
+  "runtime": {
+    "record_offset": 0,
+    "record_limit": null,
+    "skip_verified_records_by_id": true,
+    "atomic_record_commit": true,
+    "checkpoint_each_chunk": true,
+    "graceful_time_budget_stop": true,
+    "full_cohort_allowed_only_after": [
+      "real_ecg_method_parity_and_detector_validation",
+      "cohort_policy_frozen",
+      "100_record_runtime_memory_disk_benchmark_pass"
+    ]
+  }
 }

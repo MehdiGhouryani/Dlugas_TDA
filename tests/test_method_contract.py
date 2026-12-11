@@ -1,0 +1,63 @@
+import json
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PaperMethodContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.contract = json.loads((ROOT / "configs" / "method_contract.json").read_text())
+        cls.grid = json.loads((ROOT / "configs" / "model_grid.json").read_text())
+
+    def test_contract_is_explicitly_not_a_runnable_notebook(self):
+        self.assertEqual(
+            self.contract["status"],
+            "paper_text_specification_locked_not_runnable",
+        )
+
+    def test_exact_five_per_cycle_and_thirteen_global_features(self):
+        features = self.contract["features"]
+        self.assertEqual(len(features["per_cycle_order"]), 5)
+        self.assertEqual(len(features["global_order"]), 13)
+        self.assertEqual(features["schema"], "5*N+13")
+        for n in range(5, 31):
+            self.assertEqual(5 * n + 13, len(features["per_cycle_order"]) * n + 13)
+
+    def test_effective_centroid_formulas_follow_paper_text(self):
+        qrs = self.contract["qrs"]
+        self.assertEqual(
+            qrs["effective_centroid_time"],
+            "time_of_subsequent_QRS_onset - representative_centroid_time",
+        )
+        coordinates = self.contract["cycles"]["effective_coordinates"]
+        self.assertEqual(coordinates["x"], "subsequent_QRS_onset_time - T")
+        self.assertEqual(coordinates["y"], "(A - baseline) / (1 - baseline)")
+
+    def test_paper_filter_and_author_rescue_are_separate(self):
+        cycles = self.contract["cycles"]
+        self.assertEqual(
+            cycles["paper_text_filter"]["keep_when"],
+            "A <= (1 - baseline) / 2",
+        )
+        self.assertIn("increase threshold by 0.1", cycles["author_code_compat"]["rescue"])
+        self.assertTrue(cycles["author_code_compat"]["N_dependent"])
+
+    def test_baseline_insertion_has_paper_time_origin(self):
+        insertion = self.contract["preprocessing"]["baseline_insertion"]
+        self.assertEqual(insertion["order"], "baseline, raw[0], baseline, raw[1], ...")
+        self.assertEqual(insertion["point_count"], 10000)
+        self.assertEqual(insertion["first_time_seconds"], 0.001)
+        self.assertEqual(insertion["step_seconds"], 0.001)
+
+    def test_full_model_grid_arithmetic(self):
+        n_models = sum(m["candidate_count"] for m in self.grid["models"].values())
+        candidates = n_models * len(self.grid["N_values"]) * len(self.grid["tasks"])
+        self.assertEqual(candidates, 4446)
+        self.assertEqual(candidates * self.grid["folds"], 22230)
+        self.assertEqual(candidates * self.grid["folds"], self.grid["expected_fold_evaluations"])
+
+
+if __name__ == "__main__":
+    unittest.main()

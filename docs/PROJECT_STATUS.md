@@ -1,41 +1,50 @@
 # Current state — 2026-12-11
 
-This file is authoritative over historical documents. Last research update: repository bootstrap and targeted source investigation.
+This file is authoritative over historical documents. Last research update: primary-paper method specification and author-code discrepancy audit.
+
+## Current repository state
+
+- Default branch: main.
+- Current project is a reproducible research specification and audit workspace, not yet an executable end-to-end reproduction.
+- docs/PAPER_METHOD_SPEC_FA.md and schema-v2 configs/method_contract.json define the primary paper-text protocol separately from author-code compatibility.
+- The canonical executable notebook notebooks/DLUGAS_UNIFIED.ipynb is still absent.
+- No real ECG full-cohort processing or classification was executed in this workspace.
+- No GitHub Actions workflow is configured; tool tests are not scientific validation.
 
 ## Evidence levels
 
 | Item | State | Evidence |
 |---|---|---|
-| Uploaded audit bundle | Locally verified | ZIP CRC and all four listed SHA-256 digests |
+| Paper methods and feature definitions | Reviewed and translated into a versioned contract | 2024 paper PDF, Sections 2.1–2.3 |
+| Author source repository | Reviewed at pinned commit | Source files and model/fold scripts |
+| Uploaded audit bundle | Locally verified | ZIP CRC and four listed SHA-256 digests |
 | V18 22-record audit arithmetic | Locally verified | CSV independently recomputed |
 | Original V18 artifact CRC/SHA and 168 file checks | Reported, not reverified here | Original ZIP absent |
-| Previous notebook v1.0.5 and worker 0.6.5 | Missing | Not in supplied bundle or repository |
-| Full ECG archive | Not downloaded | Metadata only; full-archive checksum not verified |
-| Official codebook and Diagnostics workbooks | Downloaded and MD5-verified during research | Only aggregate results and source metadata committed |
-| Real ECG processing/classification this session | Not run | No claim of reproduction |
-| PH-tree acceleration | Synthetic feasibility PASS, real ECG PENDING | 113 pairs / three synthetic inputs; no production switch |
-| Complete model grid | Specified, not executed | `configs/model_grid.json` |
+| Previous notebook v1.0.5 and worker 0.6.5 | Missing | Not supplied in repository or current workspace |
+| Full ECG archive | Not downloaded in this workspace | Figshare metadata only; full-archive checksum not verified here |
+| Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
+| Real ECG processing/classification this session | Not run | No reproduction claim |
+| PH-tree acceleration | Synthetic feasibility PASS; real ECG PENDING | 113 synthetic H1 pairs; no production backend switch |
+| Complete model grid | Specified, not executed | 4,446 candidates / 22,230 fold evaluations |
 
-## Reported V18 baseline
+## Confirmed pilot summary (historical V18 evidence)
 
-TDA 22/22; finite H1=84,090; LP calls=6,580; zero volume failures; exact selection certificates 22/22. N=5..11 reportedly has 22 ready rows; N=12..30 has 21. Classification skipped. The original artifact has reported SHA-256 `0f27eddf0ed145ff576ef89ec534e3a410923246a95f06d3f377268b5d3fcf5c`.
+TDA 22/22; finite H1=84,090; LP calls=6,580; zero volume failures; exact selection certificates 22/22. N=5..11 reportedly has 22 ready rows; N=12..30 has 21. Classification skipped. The original artifact has reported SHA-256 0f27eddf0ed145ff576ef89ec534e3a410923246a95f06d3f377268b5d3fcf5c.
 
-## Current blockers
+## Current scientific blockers
 
-1. Recover the executable notebook and original artifact locally for a direct code/cache audit.
-2. Determine whether strict filtering permits complete features and freeze cohort policy.
-3. Validate cloud geometry and fiducials on real ECGs.
-4. Verify PH-tree / LP representative equivalence before changing the production backend.
-5. Implement tested record-level resume and full-dataset physical QC.
+1. Pin and validate the Zong-Moody-Jiang QRS-onset detector, including sample-rate, time-origin, delay, and RR/R-wave semantics.
+2. Recover the original v1.0.5 notebook and artifact for direct cache and implementation audit. If they remain unavailable, proceed as a new implementation from the locked paper-text contract, never call it an audited upgrade.
+3. Determine strict-filter N-specific coverage on real ECGs and freeze the insufficient-cycle policy.
+4. Compare PH-tree and LP representatives on identical real ECG diagrams before a backend change.
+5. Download and physically audit all Lead II records; do not assume 10,605 valid signals without manifest evidence.
+6. Complete tested record-level resume, policy invalidation, and a 100-record runtime/RAM/disk benchmark.
+7. Execute the complete feature pipeline and all 4,446 model candidates only after the previous gates pass.
 
-## Incoming previous-chat context
+## Historical V18 and data preservation
 
-The pasted prior-chat excerpt agrees with the bundle on the 22-record pilot, missing rejected centroids, strict-vs-author filtering, geometry concerns and missing full-cohort chunking. It does **not** supply the binary artifact or executable notebook. The earlier instruction to avoid rerunning the entire pilot is retained: reuse compatible verified results, and recompute only the targeted records/layers required by new method experiments.
-
-## Next concrete handoff
-
-Obtain the actual `.ipynb` and `DLUGAS_FULL_REPRODUCTION_ARTIFACTS_v1_0_5.zip`. Continue independent preparation using the experiment and decision documents. Keep the original raw data outside Git; do not replace source provenance with the fact that an HTTP request succeeded.
+The earlier recommendation not to rerun the whole 22-record pilot remains valid for calculations whose source, geometry, detector, representative backend, filter and feature contract are unchanged. New scientific methods require targeted recomputation. The prior conversation does not provide the missing notebook or artifact binary.
 
 ## Public repository evidence policy
 
-Automated review rejected publishing private-derived record-level audit documents and ECG filenames to this public repository. The source bundle and historical master are therefore retained outside Git. Only aggregate findings, public source metadata, code, specifications and synthetic experiments are committed. The verifier reads a private local bundle without uploading it.
+Original audit documents and record-level private-derived data remain outside public Git. Only code, method decisions, public source metadata and small aggregate findings are committed. The local verifier reads a private bundle without uploading it.

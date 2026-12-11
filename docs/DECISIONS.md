@@ -1,22 +1,26 @@
 # Decision ledger
 
-Status `proposed` is not a scientific conclusion or user approval requirement. Routine implementation proceeds within the stated scope; unresolved scientific definitions are made explicit and investigated.
+Status \`proposed\` is not a scientific conclusion. The paper-text protocol is primary; author-code compatibility is always reported separately where it differs.
 
 | ID | Status | Decision / open question | Consequence |
 |---|---|---|---|
-| D001 | confirmed | One standalone Python/Kaggle notebook | Embedded worker allowed; repeated resumable runs allowed |
-| D002 | confirmed | Persist progress in this repository | Current status and evidence accompany code commits |
-| D003 | confirmed | Preserve V18 historical outputs when compatible | Do not rerun all 22 records merely to recover the same results |
-| D004 | proposed baseline | Raw Lead II, 500 Hz, 5,000 input samples | Denoised is a separately identified sensitivity experiment |
-| D005 | open | Strict fixed threshold vs author adaptive threshold | Compare; never silently substitute |
-| D006 | proposed baseline | Raw T/A cycle entropy | Effective x/y is legacy diagnostic; mathematical validity checked |
-| D007 | open | Insufficient-cycle cohort policy | No padding/rescue/silent dropping in strict protocol |
-| D008 | confirmed | Raw labels preserved; SA meaning unresolved | SI in codebook does not establish SA=SAB or SA=SI |
-| D009 | confirmed | Report metrics for positive=1 and positive=0 | Model/N/threshold selection tracked separately for each metric contract |
-| D010 | open | LP vs PH-tree backend | Promote only after pair/representative/feature parity experiments |
-| D011 | open | Geometry degeneracy handling | No silent jitter; compare PD and representative sensitivity |
-| D012 | open | QRS/R implementation and time grid | Source/version/fs/units/delay must be validated |
-| D013 | confirmed | Reproduction CV and independent validation are distinct | Same-fold tuning explicitly labelled; nested CV not an initial prerequisite |
-| D014 | proposed baseline | All finite H1 for count/global entropy; ddof=0 feature SD | Record full definitions and zero-persistence handling |
-| D015 | confirmed | Public Git stores small research evidence, not ECG/runtime binaries | Data/checkpoints outside Git, with checksums and provenance |
-| D016 | confirmed | No numerical parity claim for sklearn vs R by family name | Explicit estimator parameters and mismatch notes |
+| D001 | confirmed | One standalone Python/Kaggle notebook | No multiple active notebooks; a new implementation must be labelled as such if v1.0.5 is not recovered |
+| D002 | confirmed | Persist progress in this repository | Current status and aggregate evidence accompany code commits |
+| D003 | confirmed | Preserve compatible V18 historical outputs | Do not rerun all 22 pilot records merely to recover identical results |
+| D004 | confirmed | Raw Lead II, 500 Hz, 5,000 samples is primary input | Denoised data is a separately named sensitivity experiment |
+| D005 | confirmed | Paper-text strict amplitude filter is the primary protocol; author adaptive rescue is a separate compatibility experiment | Never substitute one for the other |
+| D006 | confirmed | Per-cycle entropy uses (persistence, birth, death, effective time, effective amplitude), normalized by its sum | Raw-centroid entropy is not the paper-text feature |
+| D007 | open | Policy for records with fewer than N eligible cycles under strict filtering | No padding, imputation or silent author-style rescue; measure N-specific coverage first |
+| D008 | confirmed | Preserve raw rhythm codes; SA/SI meaning unresolved | Do not infer SA=SAB or SA=SI without authoritative mapping |
+| D009 | confirmed | Report both positive labels 0 and 1; label class 0 for author-R comparison | Keep paper-comparison metric contract distinct from complete diagnostic reporting |
+| D010 | open | LP vs PH-tree representative backend | Promote only after pair, boundary, centroid and feature parity on identical real ECG diagrams |
+| D011 | open | Geometry degeneracy handling | No silent jitter; compare persistence diagrams and representative sensitivity |
+| D012 | open | Zong-Moody-Jiang QRS-onset detector implementation, input rate, delay and RR/R-wave interpretation | Pin source and validate beat-by-beat before production features |
+| D013 | confirmed | Reproduction CV and independent validation are different | Same-fold hyperparameter selection must be labelled as paper reproduction |
+| D014 | confirmed | Global count and entropy use all finite H1 pairs; per-N means/SDs use selected eligible cycles; SD uses ddof=0 | Explicit feature scope and feature schema hash |
+| D015 | confirmed | Public Git stores code, decisions and small aggregate research evidence only | ECG, patient workbook rows and runtime binaries remain outside Git |
+| D016 | confirmed | Python and R estimator names do not guarantee numerical parity | Freeze parameters and document estimator mismatches |
+| D017 | confirmed | Paper-text CV is stratified independently by each task's target label and keyed by Record ID | Do not copy the AFIB/morphological fold-strata mismatch in author get_cv_folds.R |
+| D018 | confirmed | Paper time grid starts at 1/(2F), with baseline first and alternating raw samples | Author raw-first/linspace behavior is an independent compatibility mode |
+| D019 | confirmed | Effective centroid uses subsequent QRS onset minus centroid time, and baseline-relative amplitude | R-peak substitution is not accepted without a separately documented compatibility test |
+| D020 | confirmed | One fixed feature schema of 5N+13 | Select exactly N after deterministic tie handling; preserve cutoff-tie audit
