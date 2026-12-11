@@ -9,7 +9,7 @@ This file is authoritative over historical documents. Last research update: prim
 - docs/PAPER_METHOD_SPEC_FA.md and schema-v2 configs/method_contract.json define the primary paper-text protocol separately from author-code compatibility.
 - The canonical executable notebook notebooks/DLUGAS_UNIFIED.ipynb is still absent.
 - No real ECG full-cohort processing or classification was executed in this workspace.
-- GitHub Actions workflow Research tool tests is active. Run 48846339386 passed on commit 20a6eaf (13/13 unit tests); these are tooling/specification checks, not scientific validation.
+- GitHub Actions workflow Research tool tests is active. Latest run 48847063097 passed on commit 62fae3c (14/14 unit tests); these are tooling/specification checks, not scientific validation.
 
 ## Evidence levels
 
@@ -43,7 +43,7 @@ TDA 22/22; finite H1=84,090; LP calls=6,580; zero volume failures; exact selecti
 
 ## CI evidence
 
-The Research tool tests workflow ran on commit 20a6eaf22659bcd0b91a1b18d224e1a28b3a7e14 in Python 3.12.16 on Ubuntu 26.04. The unittest job passed all 13 tests in 0.015 seconds. This verifies the research tooling and specification invariants only; it does not run HomCloud on ECG data.
+The Research tool tests workflow most recently ran on commit 62fae3c8213caeb8f86fae746a2537e4f7437d82 in Python 3.12.16 on Ubuntu 26.04. The unittest job passed all 14 tests in 0.019 seconds. This verifies the research tooling and specification invariants only; it does not compile/run WFDB, execute HomCloud, or validate real ECG.
 
 ## Historical V18 and data preservation
 

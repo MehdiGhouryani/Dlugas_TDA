@@ -110,7 +110,25 @@
         "compare_onset_and_J_point_with_expert_or_reference_annotations",
         "compare_timing_at_250Hz_and_processed_signal_rate",
         "only_then_use_for_effective_centroid_coordinates"
-      ]
+      ],
+      "source_runtime_parameters": {
+        "default_minimum_threshold_ad_units": 100,
+        "threshold_conversion": "muvadu(sig, 100) converts microvolts to A/D units using WFDB signal calibration",
+        "length_function_scale": "1.25 * gain^2 / sampling_hz",
+        "lowpass_parameters": "LPn = sampling_hz / power_line_frequency, capped at 8; LP2n = 2*LPn",
+        "eye_closing_seconds": 0.25,
+        "max_qrs_width_seconds": 0.13,
+        "initial_learning_seconds": 8,
+        "initial_threshold": "3 * mean_length_transform during threshold learning; adaptive threshold follows",
+        "local_onset_search_seconds": "approximately 0.125 s backward from candidate",
+        "onset_annotation": "threshold-derived local monotonic-rise criterion, then subtract LP2n samples for phase compensation",
+        "j_point": "optional local search for 90 percent of the detected maximum within approximately 0.125 s"
+      },
+      "difference_from_2003_paper": {
+        "paper_description": "local min/max over +/-125 ms, baseline levels at 1/100 and 1/20 of the local range, then fixed -20 ms onset and +20 ms end adjustments",
+        "pinned_2010_source": "derivative/monotonic criterion, LP2n phase compensation, and optional J-point criterion based on 90 percent of local maximum",
+        "conclusion": "not byte-for-byte or formula-for-formula identical to the 2003 paper; treat as a high-fidelity reference candidate, not proof of exact reproduction"
+      }
     }
   },
   "tda": {
