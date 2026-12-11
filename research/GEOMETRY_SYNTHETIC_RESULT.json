@@ -1,0 +1,83 @@
+{
+  "scope": "synthetic_pd_rank_summary_only",
+  "real_ecg_validation": false,
+  "point_count": 10000,
+  "baseline_points": 5000,
+  "axis_scales": "seconds and normalized amplitude",
+  "versions": {
+    "homcloud": "5.4.0",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0"
+  },
+  "not_computed": [
+    "bottleneck_distance",
+    "matched_representatives",
+    "centroids",
+    "model_features"
+  ],
+  "acceptance_thresholds_set": false,
+  "cases": [
+    {
+      "scale": 0.0,
+      "seed": null,
+      "finite_h1": 2699,
+      "alpha_s": 0.4320235349999848,
+      "top30_persistence_max_abs_delta": 0.0,
+      "top30_persistence_mean_abs_delta": 0.0
+    },
+    {
+      "scale": 1e-09,
+      "seed": 7,
+      "finite_h1": 2699,
+      "alpha_s": 0.25056080299998484,
+      "max_abs_coordinate_perturbation": 4.061606310651891e-09,
+      "top30_persistence_max_abs_delta": 2.1525326798776945e-09,
+      "top30_persistence_mean_abs_delta": 6.859394360384888e-10
+    },
+    {
+      "scale": 1e-09,
+      "seed": 11,
+      "finite_h1": 2699,
+      "alpha_s": 0.23690887200007182,
+      "max_abs_coordinate_perturbation": 3.8333890664441895e-09,
+      "top30_persistence_max_abs_delta": 2.3984578559343994e-09,
+      "top30_persistence_mean_abs_delta": 7.044802775857395e-10
+    },
+    {
+      "scale": 1e-07,
+      "seed": 7,
+      "finite_h1": 2699,
+      "alpha_s": 0.26070973999992475,
+      "max_abs_coordinate_perturbation": 4.06160631065189e-07,
+      "top30_persistence_max_abs_delta": 2.1525328940119604e-07,
+      "top30_persistence_mean_abs_delta": 6.859396169863382e-08
+    },
+    {
+      "scale": 1e-07,
+      "seed": 11,
+      "finite_h1": 2699,
+      "alpha_s": 0.2543719239999973,
+      "max_abs_coordinate_perturbation": 3.833389066444189e-07,
+      "top30_persistence_max_abs_delta": 2.398456681734773e-07,
+      "top30_persistence_mean_abs_delta": 7.044805059817453e-08
+    },
+    {
+      "scale": 1e-05,
+      "seed": 7,
+      "finite_h1": 2706,
+      "alpha_s": 0.2561566409999614,
+      "max_abs_coordinate_perturbation": 4.0616063106518904e-05,
+      "top30_persistence_max_abs_delta": 2.152533497112863e-05,
+      "top30_persistence_mean_abs_delta": 7.0153881909784666e-06
+    },
+    {
+      "scale": 1e-05,
+      "seed": 11,
+      "finite_h1": 2706,
+      "alpha_s": 0.3020923499999526,
+      "max_abs_coordinate_perturbation": 3.833389066444189e-05,
+      "top30_persistence_max_abs_delta": 2.398322449496948e-05,
+      "top30_persistence_mean_abs_delta": 7.192271811400317e-06
+    }
+  ]
+}

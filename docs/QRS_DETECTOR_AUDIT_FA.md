@@ -1,4 +1,97 @@
-undefined
+# ممیزی detector مربوط به مقالهٔ Dlugas
+
+**وضعیت:** بررسی منبع انجام شده؛ هیچ detector هنوز برای استخراج ویژگی‌های نهایی تأیید نشده است.
+
+## ۱. نیاز روش مقاله
+
+در بخش 2.1 مقالهٔ Dlugas، زمان onset هر QRS در سیگنال پردازش‌شده با روش Zong, Moody and Jiang (2003) تعیین می‌شود. خروجی مورد نیاز برای ویژگی‌سازی صرفاً R-peak نیست؛ onset است. مرجع:
+
+- Zong et al. (2003): DOI 10.1109/CIC.2003.1291261
+- مقالهٔ Dlugas: DOI 10.3233/DS-240061
+
+روش Zong شامل low-pass filtering، nonlinear curve-length transform، adaptive thresholding و local search برای تعیین onset و duration است. مقالهٔ اصلی Zong برای ارزیابی از سیگنال MIT-BIH بازنمونه‌برداری‌شده با 250 Hz استفاده کرده است؛ پنجرهٔ curve-length حدود 130 ms و eye-closing برابر 250 ms توصیف شده است.
+
+## ۲. کد عمومی نویسندهٔ Dlugas
+
+در فایل processing/get_ml_input_all.py این کد دیده می‌شود:
+
+\`\`\`python
+from ecg_detectors import Detectors
+
+detectors = Detectors(500)
+r_peak_idxs = np.asarray(detectors.wqrs_detector(ekg[:, 1]))
+r_peak_xcs = np.divide(r_peak_idxs, 1000)
+\`\`\`
+
+مشکلات/ابهام‌ها:
+
+1. ekg پس از افزودن baseline دارای 10,000 نقطه در 10 ثانیه است؛ فاصلهٔ نقاط 1 ms و نرخ مؤثر اسمی 1000 Hz است.
+2. constructor با 500 ساخته شده و خروجی بر 1000 تقسیم می‌شود.
+3. import برابر ecg_detectors است، اما بستهٔ عمومی رایج py-ecg-detectors ماژول ecgdetectors (بدون underscore) دارد.
+4. مخزن عمومی نویسنده dependency، lockfile یا source module متناظر را شامل نمی‌شود؛ پس exact package/version بازیابی نشده است.
+5. متغیر خروجی با نام r_peak معرفی شده، اما متن مقاله به onset نیاز دارد.
+
+بنابراین نمی‌توان نتیجه گرفت dependency ناشناختهٔ نویسنده همان py-ecg-detectors است. اختلاف نرخ 1000/500 یک ریسک قطعی در call site است؛ اثر عددی آن بر algorithm فقط وقتی قطعی می‌شود که پیاده‌سازی واقعی مشخص شود.
+
+## ۳. پورت Python مشابه ولی تأییدنشده
+
+در py-ecg-detectors، فایل ecgdetectors.py در commit:
+
+f39354cb686710f8e243e214b94fda0914fff656
+
+تابع wqrs_detector شامل low-pass درجهٔ دو، curve-length transform، moving-average threshold و refractory period است و اندیس threshold crossing را برمی‌گرداند. این تابع در همین پیاده‌سازی، local search برای تعیین دقیق QRS onset/end را انجام نمی‌دهد؛ پس خروجی آن نباید بدون تصحیح و ارزیابی به‌عنوان onset معرفی شود.
+
+اگر همین candidate با fs=500 روی سیگنال 1000 Hz اجرا شود، پنجره‌ها و refractory بر حسب زمان نصف می‌شوند: تقریباً 65 ms، 5 s و 175 ms، به‌جای 130 ms، 10 s و 350 ms. این تحلیل مشروط به استفاده از همان پورت است، نه اثبات dependency واقعی نویسنده.
+
+## ۴. کاندیدای رسمی قوی‌تر: WFDB wqrs.c
+
+منبع رسمی C در مخزن bemoody/wfdb پیدا و pin شد:
+
+- Repository: https://github.com/bemoody/wfdb
+- Commit: de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1
+- Path: app/wqrs.c
+- Blob SHA: aa791da9db0df6731bcbd9a719fe785b5819bc9b
+
+سرآیند source، Wei Zong را نویسندهٔ اولیه (23 October 1998) و George B. Moody را آخرین ویرایشگر ثبت‌شده (9 April 2010) معرفی می‌کند.
+
+در این پیاده‌سازی:
+- زمان annotation با نوع NORMAL نشان‌دهندهٔ QRS onset است.
+- گزینهٔ -j، annotation نوع JPT برای پایان QRS را هم تولید می‌کند.
+- adaptive length transform و local search برای onset دارد.
+- فاز فیلتر با پارامترهای داخلی source جبران می‌شود.
+
+این گزینه از نظر خروجی onset به هدف مقاله نزدیک‌تر از پورت سادهٔ Python است، اما **به‌عنوان پیاده‌سازی دقیق و نهایی مقاله تأیید نشده است**؛ چون source سال 2010 نسخهٔ تکامل‌یافتهٔ الگوریتم است و باید با جزئیات مقالهٔ 2003 مقایسه شود.
+
+## ۵. دو مانع مهم پیش از استفاده از WFDB
+
+### نرخ نمونه‌برداری
+
+مقالهٔ Zong عملکرد خود را روی 250 Hz گزارش می‌کند. مستند رسمی WFDB می‌گوید WQRS برای 120/150 Hz بهینه شده، تا 360 Hz و احتمالاً بیشتر کار می‌کند، اما برای نرخ‌های بالاتر تضمین نمی‌دهد.
+
+سیگنال پردازش‌شدهٔ Dlugas حدود 1000 Hz است. بنابراین باید حداقل دو مسیر به‌طور کنترل‌شده بررسی شوند:
+- بازنمونه‌برداری به 250 Hz و نگاشت دقیق زمان onsetها به محور اصلی؛
+- اجرای نرخ پردازش‌شده با تنظیمات و زمان‌ثابت‌های متناسب، فقط اگر عملکرد و onsetها اعتبارسنجی شوند.
+
+هیچ‌یک را فعلاً مسیر تولید انتخاب نمی‌کنیم.
+
+### مقیاس دامنه
+
+سیگنال مقاله به [0,1] نرمال می‌شود؛ اما WQRS رسمی threshold پیش‌فرض را با واحد A/D و microvolt تعریف می‌کند. اعمال threshold پیش‌فرض 100 microvolt به یک سیگنال بی‌واحد نرمال‌شده بدون calibration معتبر نیست.
+
+باید مقیاس ورودی یا threshold به‌صورت صریح تعیین شود، و حساسیت onsetها نسبت به scaling آزمایش شود. کالیبراسیون نباید با انتخاب عددی برای بهترشدن نتیجهٔ classification انجام شود.
+
+## ۶. آزمایش پذیرش پیشنهادی
+
+پیش از استفاده در centroid و feature extraction:
+
+1. source، compiler، WFDB version و پارامترها را pin کن.
+2. سیگنال processed واقعی و مرجع onset متخصص/annotation مستقل را آماده کن.
+3. sensitivity و PPV تشخیص beat را جدا از خطای زمانی onset ارزیابی کن.
+4. خطای onset را با median، mean، SD و quantile گزارش کن.
+5. تأثیر sample rate و amplitude scaling بر onsetها را مقایسه کن.
+6. زمان‌ها را با یک واحد واحد (ثانیه) ذخیره کن و next_QRS_onset - centroid_time را بدون تقسیم indexهای مبهم محاسبه کن.
+
+**تصمیم فعلی:** WFDB wqrs.c کاندیدای اصلی برای آزمایش است؛ py-ecg-detectors و dependency ناشناختهٔ نویسنده فقط مسیرهای مقایسه‌ای‌اند. هنوز هیچ‌کدام روی ECGData اعتبارسنجی نشده‌اند.
 
 ## ۷. جزئیات تأییدشده از source رسمی C
 

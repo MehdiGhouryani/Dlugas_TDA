@@ -1,0 +1,25 @@
+{
+  "scope": "full_size_synthetic_selected_pairs_only",
+  "real_ecg_validation": false,
+  "production_backend_changed": false,
+  "points": 10000,
+  "baseline_points": 5000,
+  "seed": 20261211,
+  "max_pairs": 50,
+  "python": "3.12.16",
+  "versions": {
+    "homcloud": "5.4.0",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "pulp": "2.9.0"
+  },
+  "alpha_and_tree_build_s": 0.6475962849999632,
+  "finite_h1": 2699,
+  "tree_load_and_selected_boundaries_s": 0.19155124600001727,
+  "lp_selected_boundaries_s": 17.092628967999985,
+  "checked_pairs": 50,
+  "boundary_mismatches": [],
+  "selected_pair_parity_pass": true,
+  "selection": "highest persistence first; remaining pairs spread over ranks",
+  "pdgm_size_bytes": 2505418
+}

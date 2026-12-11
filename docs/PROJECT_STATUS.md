@@ -24,7 +24,7 @@ This file is authoritative over historical documents. Last research update: prim
 | Full ECG archive | Not downloaded in this workspace | Figshare metadata only; full-archive checksum not verified here |
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
 | Real ECG processing/classification this session | Not run | No reproduction claim |
-| PH-tree acceleration | Synthetic feasibility PASS; real ECG PENDING | 113 synthetic H1 pairs; no production backend switch |
+| PH-tree acceleration | Synthetic feasibility PASS; real ECG PENDING | 113 small-cloud pairs plus 50 selected pairs on a 10,000-point synthetic cloud; no production backend switch |
 | Complete model grid | Specified, not executed | 4,446 candidates / 22,230 fold evaluations |
 
 ## Confirmed pilot summary (historical V18 evidence)

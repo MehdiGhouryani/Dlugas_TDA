@@ -35,3 +35,11 @@ Physically inspect all 10,646 Lead II records. Record missing/empty/constant/non
 ## E07 — Model and metric contract
 
 Use known confusion matrices for both positive classes, stable task-specific record folds, fold-local transformations, actual score orientation and zero-denominator status. Verify GBM link-versus-probability handling. Check prefix/staged prediction equivalence before sharing trained trees across grid candidates. Select winners independently for positive=0 and positive=1. Same-fold tuning is labelled reproduction; independent validation is a separate later evaluation.
+
+## E08 — Full-size synthetic feasibility
+
+Run `research/probe_fullsize_synthetic.py` with HomCloud 5.4.0 and CBC. This constructs 5,000 synthetic input values and a 10,000-point baseline-interleaved cloud, builds one shared diagram/tree and checks 30 high-persistence plus 20 spread-rank finite H1 pairs against the LP backend by pair identity and exact boundary set. The selected sample is not exhaustive and is not real ECG. Matching on one collinear cloud does not establish geometric correctness; use E03 for sensitivity.
+
+## E09 — Filter counterexamples
+
+Run `python research/probe_filter_contract.py`. The constructed examples exercise N-dependent rescue, strict inequality, a time-cut shortfall and bounded handling of an impossible N. The functions are research probes and do not constitute a validated extractor or author-code parity proof.

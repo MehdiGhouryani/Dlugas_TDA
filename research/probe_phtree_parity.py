@@ -53,6 +53,8 @@ def run_probe():
             alpha_s = time.perf_counter() - start
             pairs = [pd.pair(i) for i in range(len(pd.births))
                      if np.isfinite(pd.births[i]) and np.isfinite(pd.deaths[i])]
+            if not pairs:
+                raise RuntimeError(f'No finite H1 pairs for {name}: refusing a vacuous PASS')
             start = time.perf_counter()
             trees = pd.load_phtrees()
             nodes = {node.death_index: node for node in trees.all_nodes}

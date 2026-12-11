@@ -1,0 +1,44 @@
+{
+  "scope": "synthetic_counterexamples_only",
+  "N1": {
+    "status": "ok",
+    "threshold": 0.5,
+    "selected": [
+      "A"
+    ]
+  },
+  "N2": {
+    "status": "ok",
+    "threshold": 0.7999999999999999,
+    "selected": [
+      "B",
+      "A"
+    ]
+  },
+  "same_top1_when_reusing_N2": false,
+  "time_cut_after_rescue": {
+    "status": "insufficient_after_time_filter",
+    "threshold": 0.5,
+    "selected": [
+      "before"
+    ]
+  },
+  "strict_at_boundary": {
+    "status": "ok",
+    "threshold": 0.5,
+    "selected": [
+      "equal"
+    ]
+  },
+  "author_at_boundary": {
+    "status": "ok",
+    "threshold": 0.6,
+    "selected": [
+      "equal"
+    ]
+  },
+  "impossible_N": {
+    "status": "insufficient_candidates_before_time_filter",
+    "selected": []
+  }
+}
