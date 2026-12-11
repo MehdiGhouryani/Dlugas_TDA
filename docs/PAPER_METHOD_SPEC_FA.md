@@ -49,7 +49,11 @@ y=\frac{A-\mathrm{baseline}}{1-\mathrm{baseline}}
 
 در این‌جا \(t_{\mathrm{QRS,next}}\) زمان onset اولین QRS پس از \(T\) است. مرکز چرخه‌ای که بعد از آخرین onset قرار گرفته یا QRS بعدی ندارد، قابل استفاده نیست.
 
-**مانع اجرایی:** پیاده‌سازی detector، منبع دقیق کد، نرخ ورودی، delay فیلتر، واحد و مبدأ index هنوز pin و روی ECG واقعی اعتبارسنجی نشده‌اند. کد نویسنده از \`wqrs_detector\` برای سیگنال دوبرابرشده استفاده می‌کند و خروجی را بر 1000 تقسیم می‌کند؛ این رفتار معادل آشکارِ روش Zong و تشخیص QRS onset نیست. نباید آن را بدون مقایسه جایگزین کرد.
+**مانع اجرایی و یافتهٔ کد:** مخزن نویسنده `from ecg_detectors import Detectors` را import می‌کند؛ dependency متناظر در مخزن عمومی او وجود ندارد و import آن با بستهٔ رایج `py-ecg-detectors` (نام ماژول `ecgdetectors`) یکسان نیست. بنابراین نسخهٔ دقیق dependency هنوز ناشناخته است. در پورت عمومی مشابه، تابع `wqrs_detector` فیلتر، curve-length transform، moving-average threshold و refractory را اجرا می‌کند و اندیس threshold را برمی‌گرداند؛ جست‌وجوی محلی ±125ms برای استخراج onset/end و correctionهای مقالهٔ Zong در آن دیده نمی‌شود. این پورت را نباید معادل کامل الگوریتم معرفی کرد.
+
+کد Dlugas سیگنال 10,000 نقطه‌ای با نرخ مؤثر 1000 Hz را به شیء `Detectors(500)` می‌دهد و اندیس را بر 1000 تقسیم می‌کند. اگر پورت عمومی مشابه با همین تنظیم استفاده شده باشد، پنجرهٔ 130ms به 65ms، پنجرهٔ میانگین 10s به 5s و refractory 350ms به 175ms تبدیل می‌شود. چون dependency اصلی بازیابی نشده، این محاسبه یک ریسک مشروط اما جدی است، نه اثبات اینکه همان پورت استفاده شده است.
+
+بنابراین source دقیق detector، قرارداد نرخ نمونه‌برداری، delay فیلتر، واحد و مبدأ index باید پیش از تولید ویژگی‌ها مشخص شوند. برای بازتولید مقاله باید QRS onset معتبر خروجی گرفته شود، نه صرفاً threshold crossing یا R-peak.
 
 تعریف دقیق RR interval و شمارش R-wave نیز باید هنگام pin کردن detector با متن مقاله و کد نویسنده تطبیق داده شود.
 
@@ -152,3 +156,6 @@ H(v)=-\sum_i q_i\ln q_i
 6. سپس استخراج کامل ویژگی‌ها و در ادامه تمام 4446 کاندیدای مدل اجرا شوند.
 
 **قانون گزارش:** نتیجهٔ synthetic، smoke test، partial cohort یا paper-code compatibility نباید به‌عنوان بازتولید کامل مقاله نام‌گذاری شود.
+
+
+منابع detector بررسی‌شده: [Zong et al. (2003)](https://doi.org/10.1109/CIC.2003.1291261)، [کد candidate در py-ecg-detectors](https://github.com/berndporr/py-ecg-detectors/blob/f39354cb686710f8e243e214b94fda0914fff656/ecgdetectors.py)، و [کد مرجع نویسنده](https://github.com/hdlugas/ekg_tda_arrhythmia_detection/blob/53ba479bb3f677de6244d615a0e2f6dfcbbe5a77/processing/get_ml_input_all.py).

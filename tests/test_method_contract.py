@@ -51,6 +51,14 @@ class PaperMethodContractTests(unittest.TestCase):
         self.assertEqual(insertion["first_time_seconds"], 0.001)
         self.assertEqual(insertion["step_seconds"], 0.001)
 
+    def test_detector_is_not_misrepresented_as_already_validated(self):
+        qrs = self.contract["qrs"]
+        self.assertEqual(qrs["implementation_status"], "not_yet_pinned_or_validated_on_real_ecg")
+        author = qrs["author_code_path"]
+        self.assertEqual(author["processed_input_sampling_hz"], 1000)
+        self.assertEqual(author["author_constructor_sampling_hz"], 500)
+        self.assertIn("not established", author["similarly_named_candidate_port"]["caveat"])
+
     def test_full_model_grid_arithmetic(self):
         n_models = sum(m["candidate_count"] for m in self.grid["models"].values())
         candidates = n_models * len(self.grid["N_values"]) * len(self.grid["tasks"])

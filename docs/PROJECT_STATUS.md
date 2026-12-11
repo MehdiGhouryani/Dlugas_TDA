@@ -33,7 +33,7 @@ TDA 22/22; finite H1=84,090; LP calls=6,580; zero volume failures; exact selecti
 
 ## Current scientific blockers
 
-1. Pin and validate the Zong-Moody-Jiang QRS-onset detector, including sample-rate, time-origin, delay, and RR/R-wave semantics.
+1. Recover the exact ecg_detectors dependency used by the author; current evidence shows a 1000 Hz processed signal passed to Detectors(500). Pin a complete Zong-style QRS-onset implementation and validate onset/offset beat-by-beat.
 2. Recover the original v1.0.5 notebook and artifact for direct cache and implementation audit. If they remain unavailable, proceed as a new implementation from the locked paper-text contract, never call it an audited upgrade.
 3. Determine strict-filter N-specific coverage on real ECGs and freeze the insufficient-cycle policy.
 4. Compare PH-tree and LP representatives on identical real ECG diagrams before a backend change.

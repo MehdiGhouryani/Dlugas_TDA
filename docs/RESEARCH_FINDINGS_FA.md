@@ -71,3 +71,16 @@
 این بررسی هیچ نتیجهٔ real-ECG تولید نکرده و قرارداد را runnable نمی‌کند. تا زمان تکمیل detector، strict-filter coverage و parity واقعی LP/PH-tree، اجرای full cohort متوقف می‌ماند.
 
 منبع اصلی: Dlugas (2024), DOI 10.3233/DS-240061؛ مرجع detector: Zong, Moody & Jiang (2003), DOI 10.1109/CIC.2003.1291261.
+
+
+## 8. ممیزی دقیق‌تر detector و mismatch نرخ — 2026-12-11
+
+کد مرجع نویسنده در commit ثبت‌شده، این import را دارد: from ecg_detectors import Detectors و سپس Detectors(500). سورس این dependency در مخزن عمومی نویسنده موجود نیست؛ بنابراین نسبت‌دادن قطعی آن به py-ecg-detectors مجاز نیست. نام ماژول py-ecg-detectors برابر ecgdetectors است (بدون underscore).
+
+پورت عمومی candidate در فایل ecgdetectors.py و commit f39354cb686710f8e243e214b94fda0914fff656 بررسی شد. تابع wqrs_detector یک low-pass درجهٔ دو، curve-length transform با پنجرهٔ حدود 130 ms، moving-average threshold و refractory حدود 350 ms را اجرا می‌کند؛ سپس اندیس‌های threshold را بازمی‌گرداند. برخلاف الگوریتم کامل مقالهٔ Zong، در این تابع جست‌وجوی محلی عقب/جلو برای تخمین QRS onset و end و اصلاح زمانی -20/+20 ms دیده نمی‌شود. پس نام WQRS یا citation داخل docstring به‌تنهایی اثبات اجرای کامل onset detector نیست.
+
+ریسک نرخ ورودی از کد نویسنده قابل محاسبه است: signal پردازش‌شده 10,000 نقطه در 10 ثانیه دارد (حدود 1000 Hz)، اما detector با fs=500 ساخته می‌شود. اگر candidate عمومی مشابه استفاده شده باشد، window 130ms به 65ms، moving-average 10s به 5s و refractory 350ms به 175ms تبدیل می‌شود. این پیامد مشروط به یکسان‌بودن implementation است؛ چون ecg_detectors بازیابی نشده، نباید آن را باگ قطعی همان dependency ناشناخته اعلام کرد.
+
+**اقدام لازم:** dependency واقعی یا فایل module از محیط تاریخی بازیابی شود؛ سپس پارامترهای detector روی نرخ واقعی 1000 Hz تنظیم و خروجی onset/offset با annotation معتبر beat-by-beat مقایسه شود. استفاده از اندیس threshold به‌عنوان onset یا R-peak بدون اعتبارسنجی ممنوع است.
+
+منابع: [Zong et al. (2003), DOI 10.1109/CIC.2003.1291261](https://doi.org/10.1109/CIC.2003.1291261)، [candidate py-ecg-detectors source](https://github.com/berndporr/py-ecg-detectors/blob/f39354cb686710f8e243e214b94fda0914fff656/ecgdetectors.py).

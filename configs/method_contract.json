@@ -41,7 +41,35 @@
     "effective_centroid_time": "time_of_subsequent_QRS_onset - representative_centroid_time",
     "no_subsequent_qrs_policy": "cycle_ineligible",
     "implementation_status": "not_yet_pinned_or_validated_on_real_ecg",
-    "r_wave_count_and_rr_definition": "must be explicitly reconciled with the paper's QRS-onset wording and author code's WQRS R-wave outputs before feature extraction is frozen"
+    "r_wave_count_and_rr_definition": "must be explicitly reconciled with the paper's QRS-onset wording and author code's WQRS R-wave outputs before feature extraction is frozen",
+    "author_code_path": {
+      "import_statement": "from ecg_detectors import Detectors",
+      "method_called": "wqrs_detector",
+      "dependency_source_in_author_repository": "not_found; exact ecg_detectors package/version is not pinned in the public author repository",
+      "similarly_named_candidate_port": {
+        "repository": "https://github.com/berndporr/py-ecg-detectors",
+        "file": "ecgdetectors.py",
+        "reviewed_commit": "f39354cb686710f8e243e214b94fda0914fff656",
+        "file_blob_sha": "e0395b391796e82e6b4036e6dd5e67ab0473726a",
+        "caveat": "Import module is ecgdetectors (no underscore), unlike the author's ecg_detectors import; equivalence is not established.",
+        "observed_behavior": "wqrs_detector applies a second-order low-pass filter, curve-length transform, moving-average threshold and 350 ms refractory rule, then returns threshold indices.",
+        "missing_from_candidate_relative_to_zong_paper": "No local backward/forward search to estimate QRS onset and end, and no -20 ms onset / +20 ms end adjustment."
+      },
+      "processed_input_sampling_hz": 1000,
+      "author_constructor_sampling_hz": 500,
+      "conditional_rate_effect_if_candidate_port_is_used": {
+        "curve_length_window_ms": 65,
+        "moving_average_window_seconds": 5,
+        "refractory_ms": 175,
+        "expected_at_1000_hz_for_documented_parameters": {
+          "curve_length_window_ms": 130,
+          "moving_average_window_seconds": 10,
+          "refractory_ms": 350
+        }
+      },
+      "index_conversion_in_author_code": "detector_indices / 1000",
+      "status": "critical_unresolved_dependency_and_rate_mismatch; do_not_use_as_paper_qrs_onset_without_source_recovery_and_validation"
+    }
   },
   "tda": {
     "point_cloud": "processed_time_amplitude_pairs",

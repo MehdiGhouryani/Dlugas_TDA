@@ -10,7 +10,7 @@
 | W04 | بحرانی | TDA chunking و checkpoint پایانی برای Full Cohort کافی نیست | گزارش Cell 52/62؛ هنوز کد دیده نشده | manifest هر رکورد، ذخیرهٔ atomic، budget-aware chunk، تست قطع/ادامه |
 | W05 | بحرانی | general position روی cloud واقعی اثبات نشده | ساختار روش و هشدار HomCloud | مقایسهٔ PD، boundary و feature در هندسه‌های ثبت‌شده؛ نه فقط smoke نصب |
 | W06 | بحرانی | detector علمی اعتبارسنجی نشده | CSV: اختلاف ۱۴/۲۲ و marker ابتدایی ۱۷/۲۲ | تطبیق ضربان‌به‌ضربان و زمان onset؛ count equality به‌تنهایی کافی نیست |
-| W07 | زیاد | اجرای interleaved با نرخ ۱۰۰۰ در برابر detector تاریخی ۵۰۰ | کد نویسنده، نه اثبات باگ notebook | نرخ واقعی، مبدأ یک/صفرمبنا، resampling و delay تست شوند |
+| W07 | بحرانی | سیگنال 1000 Hz به detector با تنظیم 500 Hz داده می‌شود؛ dependency واقعی ecg_detectors نیز در مخزن نویسنده حاضر نیست | کد نویسنده + ممیزی candidate py-ecg-detectors؛ هم‌ارزی package اثبات نشده | بازیابی dependency واقعی، pin نرخ 1000 Hz، بررسی delay و تطبیق onset/offset با annotation؛ threshold index را onset فرض نکن |
 | W08 | زیاد | raw/effective entropy و global centroid آمار، قرارداد کاملاً یکسانی ندارند | متن/کد/سوابق تاریخی | config صریح، schema hash، گزارش تصمیم؛ invalid→0 ممنوع |
 | W09 | زیاد | حساسیت denominator: baseline=1 و RR ناکافی | تحلیل ریاضی | status مشخص برای تعریف‌ناپذیری؛ non-constant guard کافی نیست |
 | W10 | زیاد | فیلتر adaptive به N وابسته است | کد نویسنده | top30 یک policy را برای همهٔ Nها به author behavior تعمیم نده |
@@ -28,3 +28,8 @@
 | W22 | متوسط | API کمکی nodes_of در wheel 5.4.0 به _resolver تعریف‌نشده ارجاع می‌دهد | بررسی سورس؛ آزمایش runtime در تحقیق | در probe از نگاشت death_index استفاده شود؛ fallback تست‌شده برای production |
 
 «Exact Top-N» فقط کامل‌بودن انتخاب تحت PD، eligibility و representative همان اجرا را تأیید می‌کند؛ درستی detector، هندسه، برابری روش با مقاله یا وجود حداقل ۳۰ چرخه را اثبات نمی‌کند.
+
+
+### تکمیل شواهد W06/W07
+
+candidate عمومی py-ecg-detectors که در docstring به Zong et al. ارجاع می‌دهد، جست‌وجوی محلی برای onset/end را انجام نمی‌دهد؛ این یافته به‌تنهایی کد ناشناختهٔ ecg_detectors نویسنده را توصیف نمی‌کند. تفاوت import و نبود نسخهٔ dependency باید در ممیزی نسخهٔ قدیمی حل شود.
