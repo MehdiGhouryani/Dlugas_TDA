@@ -244,7 +244,7 @@ class NotebookCore(unittest.TestCase):
 
     def test_classification_does_not_silently_skip_when_requested(self):
         config = dict(self.scope['CONFIG'], run_classification=True)
-        with self.assertRaises(NotImplementedError):
+        with self.assertRaises(self.scope['InputError']):
             self.scope['main'](config)
 
 

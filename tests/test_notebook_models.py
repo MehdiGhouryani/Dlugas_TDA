@@ -1,0 +1,146 @@
+"""Model engine tests using generated data; never a real cohort or clinical result."""
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+import warnings
+
+ROOT=Path(__file__).resolve().parents[1]
+DEPS=all(importlib.util.find_spec(x) is not None for x in ('numpy','pandas','scipy','sklearn'))
+
+
+@unittest.skipUnless(DEPS, 'numeric model dependencies are not installed')
+class Models(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.scope={}
+        n=json.loads((ROOT/'notebooks/DLUGAS_UNIFIED.ipynb').read_text())
+        for c in n['cells']:
+            if c['cell_type']=='code':
+                src=''.join(c['source']).replace('\nmain(CONFIG)\n','\n')
+                exec(compile(src,'<notebook-cell>','exec'),cls.scope)
+
+    def make_data(self):
+        np=self.scope['np']; rng=np.random.default_rng(35)
+        X=rng.normal(size=(110,38)); y=np.arange(110)%2
+        X[:,0]+=1.2*y
+        ids=[f'generated-{i:03d}' for i in range(len(y))]
+        return ids,X,y
+
+    def test_grid_and_metric_contracts(self):
+        grid=self.scope['paper_candidate_grid'](38)
+        self.assertEqual(len(grid),57)
+        self.assertEqual(len(set(s['model'] for s in grid)),10)
+        metric=self.scope['binary_metrics']([0,0,1,1],[0,1,1,1],1)
+        self.assertEqual((metric['tp'],metric['fp'],metric['fn'],metric['tn']),(2,1,0,1))
+        inverse=self.scope['binary_metrics']([0,0,1,1],[0,1,1,1],0)
+        self.assertEqual((inverse['tp'],inverse['fp'],inverse['fn'],inverse['tn']),(1,0,1,2))
+
+    def test_ten_models_return_one_oof_row_per_record(self):
+        from sklearn.model_selection import StratifiedKFold
+        ids,X,y=self.make_data();folds=list(StratifiedKFold(5,shuffle=True,random_state=1).split(X,y))
+        models=[('logistic_regression',{}),('lda',{}),('qda',{}),('naive_bayes',{}),
+                ('random_forest',{'n_estimators':3,'max_features':10}),
+                ('gradient_boosting',{'n_estimators':3,'max_depth':2}),
+                ('knn',{'n_neighbors':3}),('svm_linear',{'C':1.}),
+                ('svm_radial',{'C':1.,'gamma':.5}),
+                ('svm_polynomial',{'C':1.,'gamma':1/38,'degree':2,'coef0':0.})]
+        with warnings.catch_warnings():
+            warnings.simplefilter('ignore')
+            for name,params in models:
+                with self.subTest(model=name):
+                    out=self.scope['evaluate_candidate'](ids,X,y,folds,{'model':name,'params':params})
+                    self.assertEqual(out['status'],'success')
+                    self.assertEqual(len(out['oof_predictions']),len(ids))
+                    self.assertEqual(len({r['record_id'] for r in out['oof_predictions']}),len(ids))
+                    self.assertEqual(set(out['metrics_by_positive_class']),{'0','1'})
+                    if name == 'gradient_boosting': self.assertEqual(len(out['feature_importance_mean']), X.shape[1])
+                    self.assertTrue(0<=out['auc_class_1']['pooled_oof']<=1)
+
+    def test_assembly_rejects_incomplete_and_tampered_features(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp=Path(tmp); out=tmp/'features';out.mkdir()
+            records=[{'record_id':'synthetic-a','raw_rhythm':'AFIB','status':'ok'},
+                     {'record_id':'synthetic-b','raw_rhythm':'SR','status':'ok'}]
+            audit=tmp/'audit.json';audit.write_text(json.dumps({'records':records,'complete':True}))
+            values={name:.1 for name in self.scope['model_feature_names'](5)}
+            item={'5':{'status':'ok','features':values}}
+            identity={'record_id_hash':hashlib.sha256(b'synthetic-a').hexdigest(),
+                      'feature_schema':'5N_plus_13_v1','entropy_mode':'raw_centroid_TA',
+                      'feature_algorithm_hash':'synthetic-hash'}
+            doc={'identity':identity,'features_by_N':item,
+                 'features_sha256':hashlib.sha256(self.scope['_canonical_json'](item)).hexdigest()}
+            artifact=out/'one.json';artifact.write_text(json.dumps(doc))
+            model=tmp/'model.csv'
+            with self.assertRaisesRegex(self.scope['InputError'],'incomplete'):
+                self.scope['assemble_model_table'](audit,out,5,model)
+            report=self.scope['assemble_model_table'](audit,out,5,model,allow_partial=True)
+            self.assertEqual((report['qc_eligible'],report['model_ready']),(2,1))
+            self.assertFalse(report['complete_for_N'])
+            self.assertEqual(len(self.scope['pd'].read_csv(model)),1)
+            doc['features_by_N']['5']['features']['birth_01']=99
+            artifact.write_text(json.dumps(doc))
+            with self.assertRaisesRegex(ValueError,'checksum'):
+                self.scope['assemble_model_table'](audit,out,5,model,allow_partial=True)
+
+    def test_feature_artifacts_to_oof_pipeline(self):
+        import hashlib
+        from sklearn.model_selection import StratifiedKFold
+        np=self.scope['np']; rng=np.random.default_rng(214)
+        columns=self.scope['model_feature_names'](5)
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp=Path(tmp); directory=tmp/'features'; directory.mkdir()
+            records=[]
+            for i in range(20):
+                identifier=f'test-{i:03d}'
+                records.append({'record_id':identifier,'raw_rhythm':'AFIB' if i%2 else 'SR','status':'ok'})
+                values=dict(zip(columns,rng.normal(size=len(columns)).tolist()))
+                features={'5':{'status':'ok','features':values}}
+                identity={'record_id_hash':hashlib.sha256(identifier.encode()).hexdigest(),
+                          'feature_schema':'5N_plus_13_v1','entropy_mode':'raw_centroid_TA',
+                          'feature_algorithm_hash':'synthetic-hash'}
+                doc={'identity':identity,'features_by_N':features,
+                     'features_sha256':hashlib.sha256(self.scope['_canonical_json'](features)).hexdigest()}
+                (directory/(str(i)+'.json')).write_text(json.dumps(doc))
+            audit=tmp/'audit.json';audit.write_text(json.dumps({'complete':True,'records':records}))
+            table=tmp/'model.csv'
+            summary=self.scope['assemble_model_table'](audit,directory,5,table)
+            self.assertTrue(summary['complete_for_N'])
+            ids,X,y,cols=self.scope['classification_dataset'](table,5,'afib')
+            folds=list(StratifiedKFold(5,shuffle=True,random_state=1).split(X,y))
+            result=self.scope['evaluate_candidate'](ids,X,y,folds,{'model':'naive_bayes','params':{}})
+            self.assertEqual(len(result['oof_predictions']),20)
+            self.assertEqual(set(cols),set(columns))
+
+    def test_model_table_schema_and_candidate_checkpoint(self):
+        pd=self.scope['pd'];ids,X,y=self.make_data()
+        columns=self.scope['model_feature_names'](5)
+        frame=pd.DataFrame(X,columns=columns)
+        frame.insert(0,'raw_rhythm',['AFIB' if label else 'SR' for label in y])
+        frame.insert(0,'record_id',ids)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'synthetic.csv';frame.to_csv(path,index=False)
+            config=dict(self.scope['CONFIG'], classification_data_path=str(path),classification_n=5,
+                        classification_task='afib',classification_diagnostic_acknowledged=True,
+                        classification_output_dir=str(Path(tmp)/'results'),max_new_candidates=1)
+            specs=[{'model':'naive_bayes','params':{}},{'model':'knn','params':{'n_neighbors':3}}]
+            with patch.dict(self.scope,{'paper_candidate_grid':lambda _: specs}):
+                first=self.scope['run_classification_grid'](config)
+                second=self.scope['run_classification_grid'](config)
+                self.assertEqual((first['new_success'],first['pending']),(1,1))
+                self.assertEqual((second['cache_hits'],second['new_success']),(1,1))
+                summary=self.scope['summarize_classification'](config['classification_output_dir'],'afib',[5],positive_class=0,make_plot=False)
+                self.assertEqual((summary['successful_expected'],summary['models_selected']),(2,2))
+                self.assertTrue((Path(config['classification_output_dir'])/'summary'/'afib_positive_0.csv').exists())
+                if importlib.util.find_spec('matplotlib') is not None:
+                    self.scope['summarize_classification'](config['classification_output_dir'],'afib',[5],positive_class=1,make_plot=True)
+                    self.assertTrue((Path(config['classification_output_dir'])/'summary'/'afib_roc_pos_1.png').exists())
+            frame['unauthorized_label']=1;frame.to_csv(path,index=False)
+            with self.assertRaises(self.scope['InputError']):
+                self.scope['classification_dataset'](path,5,'afib')
+
+
+if __name__=='__main__':unittest.main()

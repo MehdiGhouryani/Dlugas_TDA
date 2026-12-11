@@ -5,7 +5,7 @@ This file is authoritative over historical documents. Last research update: prim
 ## Current repository state
 
 - Default branch: main.
-- A new development notebook implements signal preparation, strict-filter TDA, feature construction, record-level cache and chunk processing; it is not an end-to-end reproduction.
+- A new development notebook implements signal preparation, strict-filter TDA, feature construction, record-level cache, chunk processing and diagnostic classification; it is not an end-to-end reproduction.
 - docs/PAPER_METHOD_SPEC_FA.md and schema-v3 configs/method_contract.json distinguish documented interpretations from author-code behavior; entropy coordinate semantics remain unresolved.
 - The new notebooks/DLUGAS_UNIFIED.ipynb is present. The historical notebook remains absent; this is not an audited v1.0.5 upgrade.
 - Limited real ECG parity research has run locally; no full-cohort processing or classification has run.
@@ -28,7 +28,7 @@ This file is authoritative over historical documents. Last research update: prim
 | Development notebook | Signal/QRS input validation, strict TDA and 5N+13 features implemented | One real signal with synthetic markers used only for pipeline smoke; clinical fiducials unvalidated |
 | Cache and chunk processing | Implemented and exercised with synthetic fixtures; one real signal with synthetic markers hit cache on repeat | Portable output persistence and scientific validation remain pending |
 | QRS detector research | QTDB selected-onset and short-window experiments completed; not production-validated | 3 records, arbitrary scaling sensitivity; no false-positive assessment |
-| Complete model grid | Specified, not executed | 4,446 candidates / 22,230 fold evaluations |
+| Model engine | Implemented and tested on synthetic data for all ten model families | Full grid and real cohort have not run; 4,446 candidates / 22,230 fold evaluations remain |
 
 ## Confirmed pilot summary (historical V18 evidence)
 
@@ -48,7 +48,7 @@ The official raw ECG archive was downloaded and its published size and MD5 verif
 4. Expand same-diagram PH-tree/LP comparisons to selected eligible representatives, downstream features, and broader real ECGs before a backend change.
 5. Resolve paper cohort membership: all 10,646 records in the verified official raw release passed finite, nonconstant, 5,000-sample Lead-II QC; this does not reproduce the paper's 10,605 count.
 6. Validate record-level cache on more real cases and build a portable checkpoint workflow; run a 100-record runtime/RAM/disk benchmark.
-7. Execute the complete feature pipeline and all 4,446 model candidates only after the previous gates pass.
+7. Execute the complete feature pipeline and all 4,446 model candidates only after the previous gates pass; validate threshold search and R/Python parity before comparing paper tables.
 
 ## CI evidence
 
