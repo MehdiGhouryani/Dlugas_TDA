@@ -86,6 +86,43 @@ class Models(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'checksum'):
                 self.scope['assemble_model_table'](audit,out,5,model,allow_partial=True)
 
+    def test_probability_threshold_search_matches_brute_force_for_both_classes(self):
+        np=self.scope['np']; rng=np.random.default_rng(2026); rows=[]
+        for fold in range(5):
+            # Force both classes in every validation fold, with deterministic ties.
+            for label in (0,1)*12:
+                score=round(float(rng.uniform()),2)
+                rows.append({'fold':fold,'y_true':label,'score_class_1':score,
+                             'score_kind':'probability_class_1'})
+        result={'oof_predictions':rows}
+        for positive in (0,1):
+            means=[]
+            for step in range(1,100):
+                threshold=step/100; f1=[]
+                for fold in range(5):
+                    group=[r for r in rows if r['fold']==fold]
+                    truth=[r['y_true'] for r in group]
+                    pred=[int(r['score_class_1']>=threshold) for r in group]
+                    f1.append(self.scope['binary_metrics'](truth,pred,positive)['f1'])
+                means.append(float(np.mean(f1)))
+            found=self.scope['threshold_grid_evaluation'](result,positive)
+            self.assertAlmostEqual(found['threshold'],(int(np.argmax(means))+1)/100)
+            self.assertAlmostEqual(found['metrics']['f1']['mean'],max(means))
+        rows[0]['score_kind']='decision_class_1'
+        with self.assertRaises(self.scope['InputError']):
+            self.scope['threshold_grid_evaluation'](result,1)
+
+    def test_paper_reference_and_rf_N_discrepancy_are_preserved(self):
+        tables=self.scope['PAPER_TABLES']
+        self.assertEqual(sum(len(v) for v in tables.values()),30)
+        self.assertEqual(tables['afib']['random_forest']['N'],4)
+        self.assertEqual(tables['afib']['gradient_boosting']['metrics']['f1']['mean'],.967)
+        data=self.scope['compare_to_paper']([{'model':'random_forest','N':14,'f1_mean':.95}],
+                                             'afib',0,'model_default').iloc[0]
+        self.assertTrue(data['paper_N_outside_methods_range'])
+        self.assertAlmostEqual(data['f1_difference'], -.005)
+        self.assertEqual(data['paper_positive_class'],'unspecified')
+
     def test_feature_artifacts_to_oof_pipeline(self):
         import hashlib
         from sklearn.model_selection import StratifiedKFold
@@ -135,6 +172,11 @@ class Models(unittest.TestCase):
                 summary=self.scope['summarize_classification'](config['classification_output_dir'],'afib',[5],positive_class=0,make_plot=False)
                 self.assertEqual((summary['successful_expected'],summary['models_selected']),(2,2))
                 self.assertTrue((Path(config['classification_output_dir'])/'summary'/'afib_positive_0.csv').exists())
+                sweep=self.scope['summarize_classification'](config['classification_output_dir'],'afib',[5],positive_class=0,make_plot=False,threshold_mode='author_style_probability_grid')
+                self.assertEqual(sweep['models_selected'],2)
+                table=self.scope['pd'].read_csv(Path(config['classification_output_dir'])/'summary'/'afib_positive_0_author_style.csv')
+                self.assertTrue(table.loc[table['model']=='naive_bayes','threshold_class_1'].notna().all())
+                self.assertTrue(table.loc[table['model']=='knn','threshold_class_1'].isna().all())
                 if importlib.util.find_spec('matplotlib') is not None:
                     self.scope['summarize_classification'](config['classification_output_dir'],'afib',[5],positive_class=1,make_plot=True)
                     self.assertTrue((Path(config['classification_output_dir'])/'summary'/'afib_roc_pos_1.png').exists())
