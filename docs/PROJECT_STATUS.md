@@ -5,7 +5,7 @@ This file is authoritative over historical documents. Last research update: prim
 ## Current repository state
 
 - Default branch: main.
-- A new development notebook now implements signal preparation, strict-filter TDA and feature construction; it is not an end-to-end reproduction.
+- A new development notebook implements signal preparation, strict-filter TDA, feature construction, record-level cache and chunk processing; it is not an end-to-end reproduction.
 - docs/PAPER_METHOD_SPEC_FA.md and schema-v3 configs/method_contract.json distinguish documented interpretations from author-code behavior; entropy coordinate semantics remain unresolved.
 - The new notebooks/DLUGAS_UNIFIED.ipynb is present. The historical notebook remains absent; this is not an audited v1.0.5 upgrade.
 - Limited real ECG parity research has run locally; no full-cohort processing or classification has run.
@@ -26,6 +26,7 @@ This file is authoritative over historical documents. Last research update: prim
 | Real ECG processing/classification this session | Four-record selected-pair parity experiment; classification not run | 40/40 selected PH-tree/LP boundary matches, not exhaustive |
 | PH-tree acceleration | Synthetic and limited real-data feasibility PASS; complete real-data validation PENDING | 40 selected pairs across four real ECGs; no production backend switch |
 | Development notebook | Signal/QRS input validation, strict TDA and 5N+13 features implemented | One real signal with synthetic markers used only for pipeline smoke; clinical fiducials unvalidated |
+| Cache and chunk processing | Implemented and exercised with synthetic fixtures; one real signal with synthetic markers hit cache on repeat | Portable output persistence and scientific validation remain pending |
 | Complete model grid | Specified, not executed | 4,446 candidates / 22,230 fold evaluations |
 
 ## Confirmed pilot summary (historical V18 evidence)
@@ -41,7 +42,7 @@ TDA 22/22; finite H1=84,090; LP calls=6,580; zero volume failures; exact selecti
 3. Determine strict-filter N-specific coverage on real ECGs and freeze the insufficient-cycle policy.
 4. Expand same-diagram PH-tree/LP comparisons to selected eligible representatives, downstream features, and broader real ECGs before a backend change.
 5. Download and physically audit all Lead II records; do not assume 10,605 valid signals without manifest evidence.
-6. Complete tested record-level resume, policy invalidation, and a 100-record runtime/RAM/disk benchmark.
+6. Validate record-level cache on more real cases and build a portable checkpoint workflow; run a 100-record runtime/RAM/disk benchmark.
 7. Execute the complete feature pipeline and all 4,446 model candidates only after the previous gates pass.
 
 ## CI evidence

@@ -87,6 +87,93 @@ class NotebookCore(unittest.TestCase):
         self.assertEqual([c['index'] for c in out['cycles']], [1, 2])
         self.assertFalse(out['all_candidates_examined'])
 
+    def test_cache_reuse_invalidation_and_corruption(self):
+        import tempfile
+        from unittest.mock import patch
+        np = self.scope['np']
+        cached = self.scope['cached_tda']
+        calls = []
+        def fake_tda(cloud, baseline, qrs, max_cycles):
+            calls.append(1)
+            return {'cycles': [], 'persistence_all': [.1], 'finite_h1_count': 1,
+                    'candidates_examined': 1, 'all_candidates_examined': True,
+                    'conditional_top_n_certificate': True, 'elapsed_seconds': .01}
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(self.scope, {'extract_cycle_candidates': fake_tda,
+                                     '_solver_fingerprint': lambda: 'test-solver'}), \
+             patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
+            raw = np.linspace(0, 1, 5000)
+            first, status = cached(raw, [.5, 1.5], 500, 5, tmp)
+            self.assertEqual(status, 'computed')
+            again, status = cached(raw, [.5, 1.5], 500, 5, tmp)
+            self.assertEqual(status, 'cache')
+            self.assertEqual(first, again)
+            self.assertEqual(len(calls), 1)
+            cached(raw, [.5, 1.6], 500, 5, tmp)
+            self.assertEqual(len(calls), 2)
+            files = list(Path(tmp).glob('*.json'))
+            self.assertEqual(len(files), 2)
+            # Corrupt all entries; an invalid hit must never be silently reused.
+            for path in files:
+                wrapper = json.loads(path.read_text())
+                wrapper['payload']['finite_h1_count'] = 999
+                path.write_text(json.dumps(wrapper))
+            with self.assertRaisesRegex(ValueError, 'Invalid cache'):
+                cached(raw, [.5, 1.5], 500, 5, tmp)
+            self.assertEqual(len(calls), 2)
+
+    def test_cache_does_not_commit_failed_computation(self):
+        import tempfile
+        from unittest.mock import patch
+        np = self.scope['np']
+        def fail(*args): raise RuntimeError('injected failure')
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(self.scope, {'extract_cycle_candidates': fail,
+                                     '_solver_fingerprint': lambda: 'test-solver'}), \
+             patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
+            with self.assertRaisesRegex(RuntimeError, 'injected failure'):
+                self.scope['cached_tda'](np.linspace(0, 1, 5000), [.5, 1.5], 500, 5, tmp)
+            self.assertEqual(list(Path(tmp).iterdir()), [])
+
+    def test_chunk_resume_reuses_completed_record_and_writes_features(self):
+        import tempfile
+        from unittest.mock import patch
+        np = self.scope['np']
+        pd = self.scope['pd']
+        calls = []
+        cycles = [{'p': .2+i*.001, 'birth': .1, 'death': .3+i*.001, 'T': 1.,
+                   'A': .2, 'x': .1, 'y': -.2, 'index': i} for i in range(5)]
+        def fake_tda(cloud, baseline, qrs, max_cycles):
+            calls.append(1)
+            return {'cycles': cycles, 'persistence_all': [.2]*5, 'finite_h1_count': 5,
+                    'candidates_examined': 5, 'all_candidates_examined': True,
+                    'conditional_top_n_certificate': True, 'elapsed_seconds': .01}
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(self.scope, {'extract_cycle_candidates': fake_tda,
+                                     '_solver_fingerprint': lambda: 'test-solver'}), \
+             patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
+            tmp = Path(tmp)
+            paths = [tmp/'one.csv', tmp/'two.csv']
+            pd.DataFrame({'II': np.linspace(0, 1, 5000)}).to_csv(paths[0], index=False)
+            pd.DataFrame({'II': np.linspace(1, 0, 5000)}).to_csv(paths[1], index=False)
+            records = [{'record_id': str(i), 'signal_path': str(p),
+                        'qrs_onset_seconds': [.5, 1.5], 'r_peak_seconds': [.6, 1.6]}
+                       for i, p in enumerate(paths)]
+            manifest = tmp/'manifest.json'; manifest.write_text(json.dumps({'records': records}))
+            config = dict(self.scope['CONFIG'], batch_manifest_path=str(manifest),
+                          record_offset=0, record_limit=1, cycles_max=5, use_cache=True,
+                          cache_dir=str(tmp/'cache'), features_dir=str(tmp/'features'))
+            first = self.scope['run_batch'](config)
+            self.assertEqual((first['selected'], first['completed'], first['cache_hits']), (1, 1, 0))
+            config['record_limit'] = None
+            resumed = self.scope['run_batch'](config)
+            self.assertEqual((resumed['completed'], resumed['failed'], resumed['cache_hits']), (2, 0, 1))
+            self.assertEqual(len(calls), 2)
+            feature_files = list((tmp/'features').glob('*.json'))
+            self.assertEqual(len(feature_files), 2)
+            self.assertTrue(all(json.loads(f.read_text())['features_by_N']['5']['status'] == 'ok'
+                                for f in feature_files))
+
     def test_classification_does_not_silently_skip_when_requested(self):
         config = dict(self.scope['CONFIG'], run_classification=True)
         with self.assertRaises(NotImplementedError):
