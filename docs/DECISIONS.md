@@ -9,7 +9,7 @@ Status \`proposed\` is not a scientific conclusion. The paper-text protocol is p
 | D003 | confirmed | Preserve compatible V18 historical outputs | Do not rerun all 22 pilot records merely to recover identical results |
 | D004 | confirmed | Raw Lead II, 500 Hz, 5,000 samples is primary input | Denoised data is a separately named sensitivity experiment |
 | D005 | confirmed | Paper-text strict amplitude filter is the primary protocol; author adaptive rescue is a separate compatibility experiment | Never substitute one for the other |
-| D006 | confirmed | Per-cycle entropy uses (persistence, birth, death, effective time, effective amplitude), normalized by its sum | Raw-centroid entropy is not the paper-text feature |
+| D006 | open | Paper entropy says centroid time/amplitude without explicitly specifying raw versus effective; author code uses effective x/y | Preserve both variants, invalid statuses, and protocol-specific provenance; do not assert either is definitive |
 | D007 | open | Policy for records with fewer than N eligible cycles under strict filtering | No padding, imputation or silent author-style rescue; measure N-specific coverage first |
 | D008 | confirmed | Preserve raw rhythm codes; SA/SI meaning unresolved | Do not infer SA=SAB or SA=SI without authoritative mapping |
 | D009 | confirmed | Report both positive labels 0 and 1; label class 0 for author-R comparison | Keep paper-comparison metric contract distinct from complete diagnostic reporting |
@@ -17,7 +17,7 @@ Status \`proposed\` is not a scientific conclusion. The paper-text protocol is p
 | D011 | open | Geometry degeneracy handling | No silent jitter; compare persistence diagrams and representative sensitivity |
 | D012 | open | Zong-Moody-Jiang QRS-onset detector implementation, input rate, delay and RR/R-wave interpretation | Pin source and validate beat-by-beat before production features |
 | D013 | confirmed | Reproduction CV and independent validation are different | Same-fold hyperparameter selection must be labelled as paper reproduction |
-| D014 | confirmed | Global count and entropy use all finite H1 pairs; per-N means/SDs use selected eligible cycles; SD uses ddof=0 | Explicit feature scope and feature schema hash |
+| D014 | proposed | Global count and entropy use all finite H1 pairs; per-N means/SDs use selected eligible cycles; SD uses ddof=0 | Before/after filtering remains ambiguous; label and track the selected interpretation |
 | D015 | confirmed | Public Git stores code, decisions and small aggregate research evidence only | ECG, patient workbook rows and runtime binaries remain outside Git |
 | D016 | confirmed | Python and R estimator names do not guarantee numerical parity | Freeze parameters and document estimator mismatches |
 | D017 | confirmed | Paper-text CV is stratified independently by each task's target label and keyed by Record ID | Do not copy the AFIB/morphological fold-strata mismatch in author get_cv_folds.R |

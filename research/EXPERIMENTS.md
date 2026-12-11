@@ -43,3 +43,11 @@ Run `research/probe_fullsize_synthetic.py` with HomCloud 5.4.0 and CBC. This con
 ## E09 — Filter counterexamples
 
 Run `python research/probe_filter_contract.py`. The constructed examples exercise N-dependent rescue, strict inequality, a time-cut shortfall and bounded handling of an impossible N. The functions are research probes and do not constitute a validated extractor or author-code parity proof.
+
+## E10 — Limited real-signal selected-pair comparison
+
+`probe_real_ecg_parity.py` reads user-supplied local ECG CSVs and emits only aggregate measurements; it never saves traces, filenames or per-record results. The published JSON summarizes one four-record research run. It examines the highest-persistence pairs before cycle eligibility, compares exact unique boundary point sets and tracks negative effective-y counts; it is not exhaustive. Source files used in the research run were accessed as members of the official ECGData.zip using HTTP Range and verified by ZIP member CRC; whole-archive MD5 was not verified.
+
+```bash
+python research/probe_real_ecg_parity.py /private/path/one.csv /private/path/two.csv --sample-pairs 10
+```

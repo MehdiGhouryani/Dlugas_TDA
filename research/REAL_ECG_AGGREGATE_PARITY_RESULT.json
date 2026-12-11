@@ -1,0 +1,29 @@
+{
+  "scope": "selected_real_ecg_pairs_aggregate_only",
+  "records": 4,
+  "pairs_selected_per_record": 10,
+  "total_finite_H1": 16430,
+  "compared_pairs": 40,
+  "boundary_mismatch_pairs": 0,
+  "negative_effective_y_count_before_filters": 5,
+  "tree_selected_boundaries_total_s": 0.7705077149999511,
+  "lp_selected_boundaries_total_s": 18.52427081000002,
+  "alpha_and_tree_build_total_s": 1.8524961819999248,
+  "source_integrity": "zip_member_crc_verified_on_download_whole_archive_md5_not_checked",
+  "selection": "highest persistence before amplitude and QRS filters",
+  "caveats": [
+    "not exhaustive",
+    "no cycle eligibility or QRS validation",
+    "no diagnostic label validation",
+    "no geometry stability proof",
+    "timings are local research only",
+    "not full paper reproduction"
+  ],
+  "versions": {
+    "homcloud": "5.4.0",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "pulp": "2.9.0",
+    "pandas": "2.2.3"
+  }
+}

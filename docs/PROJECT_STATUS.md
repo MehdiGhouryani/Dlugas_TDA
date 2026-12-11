@@ -6,9 +6,9 @@ This file is authoritative over historical documents. Last research update: prim
 
 - Default branch: main.
 - Current project is a reproducible research specification and audit workspace, not yet an executable end-to-end reproduction.
-- docs/PAPER_METHOD_SPEC_FA.md and schema-v2 configs/method_contract.json define the primary paper-text protocol separately from author-code compatibility.
+- docs/PAPER_METHOD_SPEC_FA.md and schema-v3 configs/method_contract.json distinguish documented interpretations from author-code behavior; entropy coordinate semantics remain unresolved.
 - The canonical executable notebook notebooks/DLUGAS_UNIFIED.ipynb is still absent.
-- No real ECG full-cohort processing or classification was executed in this workspace.
+- Limited real ECG parity research has run locally; no full-cohort processing or classification has run.
 - GitHub Actions workflow Research tool tests is active. Latest run 48847063097 passed on commit 62fae3c (14/14 unit tests); these are tooling/specification checks, not scientific validation.
 
 ## Evidence levels
@@ -23,8 +23,8 @@ This file is authoritative over historical documents. Last research update: prim
 | Previous notebook v1.0.5 and worker 0.6.5 | Missing | Not supplied in repository or current workspace |
 | Full ECG archive | Not downloaded in this workspace | Figshare metadata only; full-archive checksum not verified here |
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
-| Real ECG processing/classification this session | Not run | No reproduction claim |
-| PH-tree acceleration | Synthetic feasibility PASS; real ECG PENDING | 113 small-cloud pairs plus 50 selected pairs on a 10,000-point synthetic cloud; no production backend switch |
+| Real ECG processing/classification this session | Four-record selected-pair parity experiment; classification not run | 40/40 selected PH-tree/LP boundary matches, not exhaustive |
+| PH-tree acceleration | Synthetic and limited real-data feasibility PASS; complete real-data validation PENDING | 40 selected pairs across four real ECGs; no production backend switch |
 | Complete model grid | Specified, not executed | 4,446 candidates / 22,230 fold evaluations |
 
 ## Confirmed pilot summary (historical V18 evidence)
@@ -33,10 +33,12 @@ TDA 22/22; finite H1=84,090; LP calls=6,580; zero volume failures; exact selecti
 
 ## Current scientific blockers
 
+- Paper §2.2 does not explicitly repeat effective for the entropy coordinates. The author implementation uses effective x/y; raw T/A is a distinct plausible reading. Resolve/report both and invalid entropy handling before asserting exact reproduction.
+
 1. Recover the exact ecg_detectors dependency used by the author; current evidence shows a 1000 Hz processed signal passed to Detectors(500). WFDB wqrs.c is pinned as the leading onset-detector experiment, but its sample-rate and amplitude-unit calibration must be tested beat-by-beat before production.
 2. Recover the original v1.0.5 notebook and artifact for direct cache and implementation audit. If they remain unavailable, proceed as a new implementation from the locked paper-text contract, never call it an audited upgrade.
 3. Determine strict-filter N-specific coverage on real ECGs and freeze the insufficient-cycle policy.
-4. Compare PH-tree and LP representatives on identical real ECG diagrams before a backend change.
+4. Expand same-diagram PH-tree/LP comparisons to selected eligible representatives, downstream features, and broader real ECGs before a backend change.
 5. Download and physically audit all Lead II records; do not assume 10,605 valid signals without manifest evidence.
 6. Complete tested record-level resume, policy invalidation, and a 100-record runtime/RAM/disk benchmark.
 7. Execute the complete feature pipeline and all 4,446 model candidates only after the previous gates pass.

@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "method_id": "DLUGAS_PAPER_TEXT_2024",
   "status": "paper_text_specification_locked_not_runnable",
   "provenance": {
@@ -185,16 +185,28 @@
       "cycle_shannon_entropy"
     ],
     "cycle_entropy": {
-      "vector": [
-        "persistence",
-        "birth_radius",
-        "death_radius",
-        "effective_centroid_time",
-        "effective_centroid_amplitude"
-      ],
+      "status": "paper_wording_ambiguous_unresolved",
+      "paper_wording": "centroid time-coordinate and centroid amplitude-coordinate (without repeating effective)",
+      "candidate_modes": {
+        "raw_centroid_TA": [
+          "persistence",
+          "birth_radius",
+          "death_radius",
+          "centroid_time_T",
+          "centroid_amplitude_A"
+        ],
+        "effective_xy_author_code": [
+          "persistence",
+          "birth_radius",
+          "death_radius",
+          "effective_centroid_time_x",
+          "effective_centroid_amplitude_y"
+        ]
+      },
       "normalization": "divide_each_component_by_sum_of_five_components",
       "logarithm": "natural_log_author_python_scipy_compatibility",
-      "invalid_policy": "explicit_invalid_status_if_negative_component_or_nonpositive_sum; never silently coerce to_zero_or_nan_to_num"
+      "invalid_policy": "explicit_invalid_status_if_negative_component_nonfinite_or_nonpositive_sum; no silent conversion",
+      "selection_policy": "do not claim either interpretation is definitive until protocol comparison and evidence review"
     },
     "global_order": [
       "mean_persistence",
@@ -217,7 +229,7 @@
       "empty_or_zero_total_policy": "explicit_invalid_status"
     },
     "standard_deviation": "ddof=0_as_numpy_author_code_default; record this convention",
-    "global_statistics_scope": "selected_N_eligible_cycles_for_cycle_and_birth_statistics; all_finite_H1_pairs_for_total_count_and_global_entropy",
+    "global_statistics_scope": "selected_N_eligible_cycles_for_cycle_and_birth_statistics; all_finite_H1_pairs_for_total_count_and_global_entropy is a documented interpretation, before_vs_after_filter unresolved",
     "invalid_policy": "preserve status and reason; no silent imputation or replacement"
   },
   "classification": {

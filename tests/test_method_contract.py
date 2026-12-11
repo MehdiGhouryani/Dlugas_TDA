@@ -35,6 +35,12 @@ class PaperMethodContractTests(unittest.TestCase):
         self.assertEqual(coordinates["x"], "subsequent_QRS_onset_time - T")
         self.assertEqual(coordinates["y"], "(A - baseline) / (1 - baseline)")
 
+    def test_cycle_entropy_ambiguity_is_explicit(self):
+        entropy = self.contract["features"]["cycle_entropy"]
+        self.assertEqual(entropy["status"], "paper_wording_ambiguous_unresolved")
+        self.assertEqual(set(entropy["candidate_modes"]), {"raw_centroid_TA", "effective_xy_author_code"})
+        self.assertIn("explicit_invalid_status", entropy["invalid_policy"])
+
     def test_paper_filter_and_author_rescue_are_separate(self):
         cycles = self.contract["cycles"]
         self.assertEqual(
