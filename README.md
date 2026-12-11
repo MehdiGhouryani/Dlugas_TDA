@@ -14,8 +14,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 - [Research findings](docs/RESEARCH_FINDINGS_FA.md) — new source and experiment findings, including PH-tree feasibility.
 - [Decision ledger](docs/DECISIONS.md) — confirmed choices and unresolved questions.
 - [Experiment plan](research/EXPERIMENTS.md) — small experiments required before full-cohort computation.
-- [Detailed readiness review](docs/READINESS_REVIEW_FA.md).
-- [Source registry](evidence/SOURCES.json) and [historical V18 evidence](evidence/version18/).
+- [Source registry](evidence/SOURCES.json) and [aggregate evidence](evidence/AGGREGATE_V18_SUMMARY.json).
 
 ## Repository layout
 
@@ -24,7 +23,6 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 | `notebooks/` | One canonical runnable notebook, once recovered and audited |
 | `configs/` | Draft method contract and complete model grid |
 | `docs/` | Current findings, decisions and handoff |
-| `docs/archive/` | Unmodified historical master document; may contain superseded claims |
 | `evidence/` | Small provenance and audit files; no ECG traces |
 | `research/` | Reproducible experiments and their explicitly scoped results |
 | `scripts/` | Evidence verification and notebook inspection tools |
@@ -35,7 +33,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 Python 3.10+; no third-party packages required for these commands:
 
 ```bash
-python scripts/verify_evidence.py
+python scripts/verify_evidence.py --bundle /private/path/audit_bundle.zip
 python -m unittest discover -s tests -v
 ```
 
@@ -55,7 +53,7 @@ Author source: [hdlugas/ekg_tda_arrhythmia_detection](https://github.com/hdlugas
 
 Source data: official Figshare release, 10,646 indexed records; the paper's 10,605-record non-empty Lead-II subset remains to be physically verified. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
 
-This repository is public. It stores code, method decisions and small audit summaries. ECG archives, workbook patient metadata, runtime caches and large outputs stay outside Git. No raw patient-level Diagnostics rows or private conversation transcript are committed. The supplied record-level audit has signal filenames and aggregate diagnostics only.
+This repository is public. It stores code, method decisions and small audit summaries. ECG archives, workbook patient metadata, runtime caches and large outputs stay outside Git. Original audit documents and record-level files are not published. The verification tool accepts a local private audit bundle and emits aggregate results only. No patient-level Diagnostics rows, ECG filenames, or private conversation transcript are committed.
 
 ## Completion means
 

@@ -1,0 +1,101 @@
+{
+  "review_date": "2026-12-11",
+  "author_commit": "53ba479bb3f677de6244d615a0e2f6dfcbbe5a77",
+  "sources": [
+    {
+      "id": "get_ml_input_all.py",
+      "type": "author_source",
+      "url": "https://github.com/hdlugas/ekg_tda_arrhythmia_detection/blob/53ba479bb3f677de6244d615a0e2f6dfcbbe5a77/processing/get_ml_input_all.py",
+      "sha256_downloaded_content": "02fc9dc6086f225c4f234c2d8225db0236a23ec1bf8b995dcc29edda2246404c",
+      "reviewed": true,
+      "redistributed": false
+    },
+    {
+      "id": "get_signal_info.py",
+      "type": "author_source",
+      "url": "https://github.com/hdlugas/ekg_tda_arrhythmia_detection/blob/53ba479bb3f677de6244d615a0e2f6dfcbbe5a77/processing/get_signal_info.py",
+      "sha256_downloaded_content": "d3272de8fc1b5661d3a630a8843ca1b8ef1547103edc5e394279c8447a334ece",
+      "reviewed": true,
+      "redistributed": false
+    },
+    {
+      "id": "create_figures.R",
+      "type": "author_source",
+      "url": "https://github.com/hdlugas/ekg_tda_arrhythmia_detection/blob/53ba479bb3f677de6244d615a0e2f6dfcbbe5a77/figures/create_figures.R",
+      "sha256_downloaded_content": "61465051da5ae7719a652c35ed1bccfaf36c29a298b99c38069218bfdd3768f7",
+      "reviewed": true,
+      "redistributed": false
+    },
+    {
+      "id": "RhythmNames.xlsx",
+      "type": "official_dataset_metadata",
+      "article_id": 8360414,
+      "article_version": 1,
+      "file_id": 15651296,
+      "size_bytes": 8756,
+      "expected_md5": "a7af9552e948e073fbcbc72485b8ab12",
+      "download_url": "https://ndownloader.figshare.com/files/15651296",
+      "full_file_downloaded": true,
+      "full_file_md5_verified": true,
+      "binary_in_git": false
+    },
+    {
+      "id": "Diagnostics.xlsx",
+      "type": "official_dataset_metadata",
+      "article_id": 8360408,
+      "article_version": 2,
+      "file_id": 15653771,
+      "size_bytes": 975796,
+      "expected_md5": "f9795256cd8590f8b22f2f8f6762d89e",
+      "download_url": "https://ndownloader.figshare.com/files/15653771",
+      "full_file_downloaded": true,
+      "full_file_md5_verified": true,
+      "binary_in_git": false
+    },
+    {
+      "id": "ECGData.zip",
+      "type": "official_dataset_metadata",
+      "article_id": 8361860,
+      "article_version": 1,
+      "file_id": 15651326,
+      "size_bytes": 754581129,
+      "expected_md5": "2bf32d649e30c5648ba4a5938a1398f8",
+      "download_url": "https://ndownloader.figshare.com/files/15651326",
+      "full_file_downloaded": false,
+      "full_file_md5_verified": false,
+      "binary_in_git": false
+    },
+    {
+      "id": "homcloud-5.4.0-wheel",
+      "type": "installed_package_source_review",
+      "filename": "homcloud-5.4.0-cp312-cp312-manylinux_2_28_x86_64.whl",
+      "sha256": "1506d986c5dacb5c88fdf825e22a9f765587035cb12525270570cd523c2cec26",
+      "reviewed_modules": [
+        "homcloud/interface/pd.py",
+        "homcloud/interface/phtrees.py",
+        "homcloud/phtrees.py",
+        "homcloud/optvol.py"
+      ],
+      "source": "PyPI package distribution",
+      "binary_in_git": false
+    },
+    {
+      "id": "homcloud-phtrees-docs",
+      "url": "https://homcloud.dev/cli-docs/phtrees/",
+      "type": "official_docs",
+      "version_caveat": "current website; pinned wheel separately inspected"
+    },
+    {
+      "id": "wfdb-wqrs",
+      "url": "https://physionet.org/physiotools/wag/wqrs-1.htm",
+      "type": "official_docs"
+    },
+    {
+      "id": "py-ecg-detectors",
+      "url": "https://github.com/berndporr/py-ecg-detectors/blob/master/ecgdetectors.py",
+      "blob_sha": "e0395b391796e82e6b4036e6dd5e67ab0473726a",
+      "type": "candidate_detector_source",
+      "historical_author_dependency_confirmed": false
+    }
+  ]
+}

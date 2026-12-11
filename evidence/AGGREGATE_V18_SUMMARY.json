@@ -1,0 +1,15 @@
+{
+  "scope": "local_audit_documents_only_aggregate_output",
+  "original_artifact_independently_verified": false,
+  "verified_sha256_files": 4,
+  "records": 22,
+  "h1_finite": 84090,
+  "volume_calls": 6580,
+  "lp_call_reduction_fraction": 0.9217505054108693,
+  "sum_record_s": 423.97026255099956,
+  "median_record_s": 9.280446329499966,
+  "volume_time_fraction": 0.9724164097462069,
+  "qrs_r_count_mismatches": 14,
+  "qrs_first_at_0_001_s": 17,
+  "insufficient_top30_record_count": 1
+}

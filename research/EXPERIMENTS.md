@@ -1,0 +1,37 @@
+# Targeted experiments before full-cohort execution
+
+## E01 — PH-tree versus LP on the same diagram
+
+First use HomCloud 5.4.0 synthetic clouds, then the actual pilot ECGs. H1 is degree n−1 for a 2D cloud; `load_phtrees` supports that case. Compare pair identity by birth/death simplex indices, unique boundary vertices, arithmetic boundary centroid, filter eligibility, top-N and final feature values. Do not associate tied pairs with a nearest birth/death lookup. Use a verified mapping by simplex identity.
+
+Measure Alpha/tree generation, tree lookup and LP separately. Keep LP fallback and record mismatches rather than silently accepting a faster representative. Test both unperturbed baseline clouds and labelled perturbation variants. A synthetic PASS does not validate ECG geometry or authorize a production backend switch.
+
+The included probe exercises every finite H1 pair of three synthetic clouds. Reproduce in an isolated environment using `homcloud==5.4.0`, `pulp==2.9.0`, NumPy and SciPy; install the package's required import dependencies. See the result JSON for versions actually used. This is research environment information, not the final notebook lockfile.
+
+```bash
+python research/probe_phtree_parity.py --output research/PHTREE_SYNTHETIC_RESULT.json
+```
+
+## E02 — Fixed versus N-dependent filtering
+
+Start with locally identified high-baseline / insufficient-cycle pilot cases and controls. Save raw centroids for **all evaluated candidates**, not only accepted cycles. Produce coverage per N under fixed strict filtering, fixed author initial threshold and actual N-dependent rescue as separate variants. Compare raw amplitudes with the correct `<`/`<=` boundary. Check time filtering after rescue; author behavior does not guarantee sufficient remaining cycles. Include a bounded termination test for impossible N.
+
+## E03 — Geometry sensitivity
+
+At least SR, AFIB and SB/SVT, with the original cloud and deterministic noise at documented scales relative to the 0.001s grid and [0,1] amplitude. Include multiple seeds and a zero-noise repeat. Freeze raw signal, detector markers, solver/backend and sorting. Compare pair statistics and diagram distance; compare representatives and feature sensitivity separately. Set and justify numerical acceptance tolerances before inspecting classification results. Stability is not a proof of correct handling of every degenerate cloud.
+
+## E04 — Fiducial validation
+
+Recover detector source/hash first. Distinguish WFDB WQRS and Python wrappers; a shared name is not provenance. Use adult ECG reference annotations or trustworthy independent fiducials, with beat-by-beat alignment and separately defined onset tolerance. Inspect the two SB outliers and 0.001s startups. Verify fs=500/1000, zero/one-based grid and amplitude units. A single metadata QOnset field is not an annotation for every beat. Do not label a transformed-signal threshold crossing an R-peak without validation.
+
+## E05 — Resume and policy invalidation
+
+Interrupt after successful records; restart and verify successful IDs are skipped. Corrupt a cache member, omit a file, alter geometry/filter/entropy/detector/version and check that only affected layers are invalidated. Reject untrusted ZIP paths and verify original hashes before reuse. Insufficient but exhaustively processed records must not be retried forever.
+
+## E06 — Coverage and performance
+
+Physically inspect all 10,646 Lead II records. Record missing/empty/constant/nonfinite/wrong-schema reasons. Do not force the result to 10,605. Benchmark a proportional 100-record subset and a separate high-risk subset, including memory and disk peaks. Record source I/O and warm/cold cache timing separately.
+
+## E07 — Model and metric contract
+
+Use known confusion matrices for both positive classes, stable task-specific record folds, fold-local transformations, actual score orientation and zero-denominator status. Verify GBM link-versus-probability handling. Check prefix/staged prediction equivalence before sharing trained trees across grid candidates. Select winners independently for positive=0 and positive=1. Same-fold tuning is labelled reproduction; independent validation is a separate later evaluation.

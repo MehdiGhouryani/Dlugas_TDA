@@ -1,0 +1,58 @@
+{
+  "scope": "synthetic_feasibility_only",
+  "real_ecg_validation": false,
+  "production_backend_changed": false,
+  "python": "3.12.16",
+  "versions": {
+    "homcloud": "5.4.0",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "pulp": "2.9.0"
+  },
+  "solver": "PULP_CBC_CMD",
+  "cases": [
+    {
+      "name": "random_80",
+      "points": 80,
+      "finite_pairs": 61,
+      "alpha_s": 0.0034729610001704714,
+      "tree_load_and_boundaries_s": 0.0026567250001789944,
+      "lp_boundaries_s": 0.3838942880001923,
+      "boundary_mismatches": [],
+      "all_pairs_matched": true,
+      "nodes_of_helper_error": {
+        "type": "AttributeError",
+        "message": "'PHTrees' object has no attribute '_resolver'"
+      }
+    },
+    {
+      "name": "interleaved_400_synthetic",
+      "points": 400,
+      "finite_pairs": 26,
+      "alpha_s": 0.012819207999655191,
+      "tree_load_and_boundaries_s": 0.0024428589999843098,
+      "lp_boundaries_s": 0.3481961909997153,
+      "boundary_mismatches": [],
+      "all_pairs_matched": true,
+      "nodes_of_helper_error": {
+        "type": "AttributeError",
+        "message": "'PHTrees' object has no attribute '_resolver'"
+      }
+    },
+    {
+      "name": "interleaved_400_jitter_1e-9",
+      "points": 400,
+      "finite_pairs": 26,
+      "alpha_s": 0.012608977000127197,
+      "tree_load_and_boundaries_s": 0.0033715909999045834,
+      "lp_boundaries_s": 0.4545889549999629,
+      "boundary_mismatches": [],
+      "all_pairs_matched": true,
+      "nodes_of_helper_error": {
+        "type": "AttributeError",
+        "message": "'PHTrees' object has no attribute '_resolver'"
+      }
+    }
+  ],
+  "all_synthetic_pairs_matched": true
+}

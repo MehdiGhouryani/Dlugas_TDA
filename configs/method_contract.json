@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "status": "draft_not_a_runnable_notebook_config",
+  "input": {"signal_variant": "raw", "lead": "II", "sampling_hz": 500, "samples": 5000, "header_required": true},
+  "geometry": {"baseline": "median_minmax_normalized_signal", "baseline_first": true, "effective_sampling_hz": 1000, "time_origin": "first_point_at_1_over_2F", "jitter": "disabled_in_primary_path", "validation": "pending_real_ecg"},
+  "cycles": {
+    "max_N": 30,
+    "protocols": {
+      "PAPER_TEXT_STRICT": {"threshold": "(1-baseline)/2", "amplitude_comparison": "A <= threshold", "rescue": false},
+      "AUTHOR_CODE_COMPAT": {"initial_threshold": "baseline+(1-baseline)*0.5", "amplitude_comparison": "A < threshold", "step_in_fraction": 0.1, "rescue": true, "N_dependent": true, "note": "historical rescue before time filter; remaining shortfall is not silently repaired"}
+    },
+    "selection": "descending persistence, stable pair identity, complete cutoff tie group",
+    "production_backend": "not_selected_pending_parity",
+    "historical_backend": "HomCloud 5.4.0 optimal_volume / CBC"
+  },
+  "features": {"columns": "5*N+13", "cycle_entropy": "raw_centroid_TA_proposed", "global_count": "all_finite_H1_proposed", "feature_sd_ddof": 0, "invalid_values": "explicit_status_no_silent_repair", "insufficient_cycles": "policy_unresolved"},
+  "detectors": {"qrs_onset": "reference_validation_pending", "r_peak": "reference_validation_pending", "do_not_infer_provenance_from_function_name": true},
+  "cache": {
+    "layers": ["source_signal", "geometry_PD", "representative_metrics", "selection_features", "classification_predictions"],
+    "required_identity": ["source_sha256", "geometry_policy_hash", "homcloud_version", "radius_convention", "representative_backend", "solver_and_options", "detector_outputs_hash", "cycle_filter_policy_hash", "feature_schema_hash", "estimator_contract_hash", "fold_manifest_hash"],
+    "note": "Each layer uses only its actual dependencies; do not indiscriminately invalidate every layer."
+  },
+  "runtime": {"record_offset": 0, "record_limit": null, "skip_verified_records_by_id": true, "checkpoint_at_chunk_end": true, "atomic_record_commit": true, "time_budget_required_before_full_cohort": true}
+}
