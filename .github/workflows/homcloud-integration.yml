@@ -6,6 +6,7 @@ on:
     paths:
       - "notebooks/DLUGAS_UNIFIED.ipynb"
       - "tests/test_homcloud_integration.py"
+      - "research/probe_ecg_general_position.py"
       - ".github/workflows/homcloud-integration.yml"
   pull_request:
     paths:
@@ -28,6 +29,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install pinned TDA integration dependencies
-        run: python -m pip install numpy==2.3.5 scipy==1.17.0 pulp==2.9.0 homcloud==5.4.0
+        run: python -m pip install numpy==2.3.5 pandas==2.2.3 scipy==1.17.0 pulp==2.9.0 homcloud==5.4.0
       - name: Verify PDGM save/reopen and volume parity
         run: python -m unittest discover -s tests -p "test_homcloud_integration.py" -v
