@@ -93,6 +93,7 @@ class HomCloudPDGMIntegration(unittest.TestCase):
 
     def test_probe_run_accepts_multiple_records_without_emitting_paths(self):
         import importlib.util
+        import json
         from unittest.mock import patch
         import numpy as np
 
