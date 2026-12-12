@@ -88,52 +88,108 @@ class NotebookCore(unittest.TestCase):
         self.assertFalse(out['all_candidates_examined'])
 
     def test_cache_reuse_invalidation_and_corruption(self):
+        import hashlib
+        import sys
         import tempfile
+        import types
         from unittest.mock import patch
         np = self.scope['np']
-        cached = self.scope['cached_tda']
-        calls = []
-        def fake_tda(cloud, baseline, qrs, max_cycles):
-            calls.append(1)
-            return {'cycles': [], 'persistence_all': [.1], 'finite_h1_count': 1,
-                    'candidates_examined': 1, 'all_candidates_examined': True,
-                    'conditional_top_n_certificate': True, 'elapsed_seconds': .01}
+        alpha_calls = []
+        class Volume:
+            def __init__(self, i): self.i = i
+            def boundary_points(self):
+                amp = .8 if self.i == 0 else .1
+                return [[.4, amp], [.6, amp]]
+        class Pair:
+            def __init__(self, i): self.i = i
+            def optimal_volume(self, **kwargs): return Volume(self.i)
+        class Diagram:
+            births = np.array([0., 0., 0., 0.])
+            deaths = np.array([.9, .8, .8, .7])
+            def pair(self, i): return Pair(i)
+        class FakePDList:
+            def __init__(self, path=None): self.path = path
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def dth_diagram(self, degree): return Diagram()
+            @staticmethod
+            def from_alpha_filtration(*args, **kwargs):
+                alpha_calls.append(1)
+                Path(kwargs['save_to']).write_bytes(b'fake-pdgm')
+                return FakePDList(kwargs['save_to'])
+        hc = types.ModuleType('homcloud.interface')
+        hc.PDList = FakePDList
+        package = types.ModuleType('homcloud')
+        package.interface = hc
         with tempfile.TemporaryDirectory() as tmp, \
-             patch.dict(self.scope, {'extract_cycle_candidates': fake_tda,
-                                     '_solver_fingerprint': lambda: 'test-solver'}), \
+             patch.dict(sys.modules, {'homcloud': package, 'homcloud.interface': hc}), \
+             patch.dict(self.scope, {'_solver_fingerprint': lambda: 'test-solver'}), \
              patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
             raw = np.linspace(0, 1, 5000)
-            first, status = cached(raw, [.5, 1.5], 500, 5, tmp)
+            first, status = self.scope['cached_tda'](raw, [.5, 1.5], 500, 2, tmp)
             self.assertEqual(status, 'computed')
-            again, status = cached(raw, [.5, 1.5], 500, 5, tmp)
+            again, status = self.scope['cached_tda'](raw, [.5, 1.5], 500, 2, tmp)
             self.assertEqual(status, 'cache')
             self.assertEqual(first, again)
-            self.assertEqual(len(calls), 1)
-            cached(raw, [.5, 1.6], 500, 5, tmp)
-            self.assertEqual(len(calls), 2)
-            files = list(Path(tmp).glob('*.json'))
-            self.assertEqual(len(files), 2)
-            # Corrupt all entries; an invalid hit must never be silently reused.
-            for path in files:
+            changed_qrs, status = self.scope['cached_tda'](raw, [.5, 1.6], 500, 2, tmp)
+            self.assertEqual(status, 'geometry_cache')
+            self.assertEqual(len(alpha_calls), 1)
+            self.assertEqual(changed_qrs['cycles'][0]['x'], 1.6 - .5)
+            candidate_files = list((Path(tmp) / 'candidates').glob('*.json'))
+            self.assertEqual(len(candidate_files), 2)
+            geometry_files = list((Path(tmp) / 'geometry').glob('*.pdgm'))
+            self.assertEqual(len(geometry_files), 1)
+            # Corrupt a candidate payload: a matching signature must fail closed.
+            for path in candidate_files:
                 wrapper = json.loads(path.read_text())
                 wrapper['payload']['finite_h1_count'] = 999
                 path.write_text(json.dumps(wrapper))
             with self.assertRaisesRegex(ValueError, 'Invalid cache'):
-                cached(raw, [.5, 1.5], 500, 5, tmp)
-            self.assertEqual(len(calls), 2)
+                self.scope['cached_tda'](raw, [.5, 1.5], 500, 2, tmp)
+            # The persistent geometry is separately integrity checked.
+            geometry_files[0].write_bytes(b'corrupt')
+            with self.assertRaisesRegex(ValueError, 'Invalid geometry cache'):
+                self.scope['cached_geometry'](raw, 500, tmp)
 
-    def test_cache_does_not_commit_failed_computation(self):
+    def test_legacy_tda_cache_is_reused_without_geometry_rebuild(self):
+        import hashlib
         import tempfile
         from unittest.mock import patch
         np = self.scope['np']
+        payload = {'cycles': [], 'persistence_all': [.1], 'finite_h1_count': 1,
+                   'candidates_examined': 1, 'all_candidates_examined': True,
+                   'conditional_top_n_certificate': True, 'elapsed_seconds': .01}
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(self.scope, {'_solver_fingerprint': lambda: 'test-solver',
+                                     'cached_geometry': lambda *a, **k: self.fail('legacy cache should bypass geometry')}), \
+             patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
+            raw = np.linspace(0, 1, 5000)
+            signature = self.scope['tda_signature'](raw, [.5, 1.5], 500, 5)
+            signature_hash = hashlib.sha256(self.scope['_canonical_json'](signature)).hexdigest()
+            wrapper = {'signature': signature, 'payload': payload,
+                       'payload_sha256': hashlib.sha256(self.scope['_canonical_json'](payload)).hexdigest()}
+            (Path(tmp) / (signature_hash + '.json')).write_text(json.dumps(wrapper))
+            result, source = self.scope['cached_tda'](raw, [.5, 1.5], 500, 5, tmp)
+            self.assertEqual(source, 'cache')
+            self.assertEqual(result, payload)
+
+    def test_cache_does_not_commit_failed_computation(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        np = self.scope['np']
+        def fake_geometry(raw, fs, cache_dir, cloud=None, baseline=None, signature=None):
+            return Path(cache_dir) / 'fake.pdgm', baseline, signature, 'computed'
         def fail(*args): raise RuntimeError('injected failure')
         with tempfile.TemporaryDirectory() as tmp, \
-             patch.dict(self.scope, {'extract_cycle_candidates': fail,
+             patch.dict(self.scope, {'cached_geometry': fake_geometry,
+                                     'extract_cycle_candidates_from_pdgm': fail,
                                      '_solver_fingerprint': lambda: 'test-solver'}), \
              patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
             with self.assertRaisesRegex(RuntimeError, 'injected failure'):
                 self.scope['cached_tda'](np.linspace(0, 1, 5000), [.5, 1.5], 500, 5, tmp)
-            self.assertEqual(list(Path(tmp).iterdir()), [])
+            candidate_files = list((Path(tmp) / 'candidates').glob('*.json'))
+            self.assertEqual(candidate_files, [])
 
     def test_chunk_resume_reuses_completed_record_and_writes_features(self):
         import tempfile
@@ -141,15 +197,24 @@ class NotebookCore(unittest.TestCase):
         np = self.scope['np']
         pd = self.scope['pd']
         calls = []
+        signature_calls = []
+        original_signature = self.scope['tda_signature']
         cycles = [{'p': .2+i*.001, 'birth': .1, 'death': .3+i*.001, 'T': 1.,
                    'A': .2, 'x': .1, 'y': -.2, 'index': i} for i in range(5)]
-        def fake_tda(cloud, baseline, qrs, max_cycles):
+        def fake_geometry(raw, fs, cache_dir, cloud=None, baseline=None, signature=None):
+            return Path(cache_dir) / 'fake.pdgm', baseline, signature, 'computed'
+        def fake_tda(*args):
             calls.append(1)
             return {'cycles': cycles, 'persistence_all': [.2]*5, 'finite_h1_count': 5,
                     'candidates_examined': 5, 'all_candidates_examined': True,
                     'conditional_top_n_certificate': True, 'elapsed_seconds': .01}
+        def counted_signature(*args):
+            signature_calls.append(1)
+            return original_signature(*args)
         with tempfile.TemporaryDirectory() as tmp, \
-             patch.dict(self.scope, {'extract_cycle_candidates': fake_tda,
+             patch.dict(self.scope, {'cached_geometry': fake_geometry,
+                                     'extract_cycle_candidates_from_pdgm': fake_tda,
+                                     'tda_signature': counted_signature,
                                      '_solver_fingerprint': lambda: 'test-solver'}), \
              patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
             tmp = Path(tmp)
@@ -169,6 +234,7 @@ class NotebookCore(unittest.TestCase):
             resumed = self.scope['run_batch'](config)
             self.assertEqual((resumed['completed'], resumed['failed'], resumed['cache_hits']), (2, 0, 1))
             self.assertEqual(len(calls), 2)
+            self.assertEqual(len(signature_calls), 3)  # one signature per selected record, not twice
             feature_files = list((tmp/'features').glob('*.json'))
             self.assertEqual(len(feature_files), 2)
             self.assertTrue(all(json.loads(f.read_text())['features_by_N']['5']['status'] == 'ok'
