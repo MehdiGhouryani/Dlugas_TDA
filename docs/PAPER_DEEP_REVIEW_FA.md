@@ -228,3 +228,19 @@ Baseline insertion تعداد زیادی نقطهٔ دقیقاً هم‌خط ر�
 ## به‌روزرسانی اجرایی — archive fingerprinting (2026-12-12)
 
 در نوت‌بوک، `fingerprint_file()` اکنون SHA-256 و MD5 را در یک خواندن ترتیبی محاسبه می‌کند و نتیجه را با path، size، mtime، ctime و inode در حافظهٔ همان kernel cache می‌کند. `verify_official_ecg_archive()` همین fingerprint را با size/MD5 رسمی Figshare تطبیق می‌دهد. `audit_cohort_chunk()`، `merge_audit_chunks()` و `build_batch_manifest()` می‌توانند همان receipt را مصرف کنند؛ بنابراین پردازش chunkها نباید برای هر chunk دوباره آرشیو ۷۵۴ MB را hash کند. در شروع kernel جدید باید receipt دوباره از فایل موجود ساخته شود. Fingerprint عمومی به‌تنهایی تأیید رسمی نیست؛ status آن `fingerprinted_unverified` می‌ماند تا تابع رسمی آن را تأیید کند.
+
+
+## ۷. تصمیم اجرایی پس از Audit واقعی و قفل benchmarkها — 2026-12-12
+
+کاربر اختلاف ۴۱ رکورد را برای ادامهٔ کار non-blocking پذیرفته است. سیاست فعلی پروژه:
+- هر ۱۰٬۶۴۶ رکوردی که QC فیزیکی آن‌ها `ok` شده حفظ شوند.
+- هیچ ۴۱ رکوردی بدون manifest عضویت حذف نشود.
+- تعداد ۱۰٬۶۰۵ به‌عنوان cohort گزارش‌شده در مقاله باقی بماند و اختلاف ۰٫۳۸۵٪ در مقایسهٔ نهایی گزارش شود.
+- این تصمیم به معنی اثبات یکسانی cohort مقاله و مجموعهٔ ۱۰٬۶۴۶تایی نیست.
+
+اعداد benchmark مدل Gradient Boosted Decision Tree در Tables 2–4 اکنون در `configs/paper_targets.json` ثبت شده‌اند:
+- AFIB vs Non-AFIB: F1=0.967±0.003، Accuracy=0.946±0.006، N=20.
+- Arrhythmia vs SR: F1=0.839±0.011، Accuracy=0.946±0.003، N=12.
+- Morphological arrhythmia vs SR/SB/ST: F1=0.943±0.004، Accuracy=0.921±0.006، N=10.
+
+ابزارهای اعتبارسنجی detector نیز آماده‌اند: QTDB onset probe با sweep فرکانس برق و threshold، و MIT-BIH dense beat benchmark با TP/FP/FN و sensitivity/PPV. آخرین CI در run `48926172073` با ۵۶ تست موفق است. این موفقیت فقط کد و تست‌های آفلاین را پوشش می‌دهد؛ اجرای واقعی MIT-BIH، sweep جدید QTDB و detector روی Chapman هنوز انجام نشده است.
