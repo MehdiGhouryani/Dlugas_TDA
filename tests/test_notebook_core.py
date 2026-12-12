@@ -350,6 +350,7 @@ class NotebookCore(unittest.TestCase):
             self.assertEqual(candidate_files, [])
 
     def test_chunk_resume_reuses_completed_record_and_writes_features(self):
+        import hashlib
         import tempfile
         from unittest.mock import patch
         np = self.scope['np']
@@ -798,6 +799,7 @@ class NotebookCore(unittest.TestCase):
             self.assertFalse((Path(tmp)/'escape.txt').exists())
 
     def test_batch_reuses_open_zip_for_multiple_records(self):
+        import hashlib
         import tempfile
         import zipfile
         from unittest.mock import patch
