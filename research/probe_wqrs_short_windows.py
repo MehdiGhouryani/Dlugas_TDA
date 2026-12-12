@@ -26,7 +26,7 @@ def segments(reference, duration):
     return starts
 
 
-def run(records, executable, tolerance, threshold_microvolts=100):
+def run(records, executable, tolerance, threshold_microvolts=100, source_commit='de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1'):
     modes={(gain,mains,flag):{'reference':0,'matched':0,'errors_ms':[]} for gain in (.25,1.,4.) for mains in (50,60) for flag in (False,True)}
     windows=0
     for record in records:
@@ -68,7 +68,7 @@ def run(records, executable, tolerance, threshold_microvolts=100):
           'absolute_error_ms_p90':float(np.percentile(abs(errors),90)) if len(errors) else None})
     return {'scope':'QTDB_nonoverlapping_10s_windows_research_only','records':len(records),'windows':windows,
       'tolerance_seconds':tolerance,'threshold_microvolts':threshold_microvolts,
-      'mains_frequency_sweep_hz':[50,60],'source_commit':'de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1',
+      'mains_frequency_sweep_hz':[50,60],'source_commit':source_commit,
       'binary_sha256':hash_file(executable),'annotation':'QTDB q1c expert 1 second pass',
       'reference_input_fs':250,'upsampled_input_fs':500,'processed_point_rate':1000,
       'limitations':['selected expert onsets only; PPV and false-positive rate not calculated',
@@ -81,8 +81,9 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--wqrs',type=Path,required=True)
     p.add_argument('--records',nargs='+',type=Path,required=True);p.add_argument('--tolerance',type=float,default=.15)
     p.add_argument('--threshold-microvolts',type=int,default=100)
+    p.add_argument('--source-commit',default='de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1')
     p.add_argument('--output',type=Path);a=p.parse_args()
     if not 0<a.tolerance<=.25:p.error('tolerance must be in (0,0.25]')
-    text=json.dumps(run(a.records,a.wqrs,a.tolerance,a.threshold_microvolts),indent=2)+'\n'
+    text=json.dumps(run(a.records,a.wqrs,a.tolerance,a.threshold_microvolts,a.source_commit),indent=2)+'\n'
     if a.output:a.output.write_text(text)
     print(text)
