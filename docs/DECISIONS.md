@@ -40,3 +40,11 @@ Status \`proposed\` is not a scientific conclusion. The paper-text protocol is p
 | D025 | confirmed | The article's computational code uses HomCloud Alpha filtration. Do not replace it with Vietoris–Rips based only on Appendix A wording; document Čech/Rips formalization ambiguity. |
 
 The author feature export is 6N+14; model scripts remove per-cycle death columns but retain mean/std death and omit global persistence entropy, giving 5N+14. See docs/PAPER_DEEP_REVIEW_FA.md for source-level evidence and citations.
+
+
+## D026 — Archive provenance and chunk fingerprinting (2026-12-12)
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D026 | confirmed | The historical 10,646/10,646 QC result is preserved as a reported aggregate, but official archive integrity remains unverified until the exact ECGData.zip bytes are rechecked. | Never infer a verified official MD5 from the aggregate status string. Compute SHA-256 and MD5 in one pass, reuse the same stat-bound receipt across chunks within a kernel, and re-fingerprint after a new session or file change. |
+

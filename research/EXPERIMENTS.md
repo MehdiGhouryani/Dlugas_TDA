@@ -68,9 +68,9 @@ QTDB annotations are sparse. The reported fraction is annotated onset matching, 
 
 ## E12 — Reconcile paper cohort and official archive provenance
 
-Compare the exact Figshare ECGData.zip version, published size and MD5 with the source registry and the existing QC aggregate. Build a private record-level manifest with archive member, Diagnostics Record ID, Lead-II column presence, sample count, finite/nonconstant status and raw rhythm. Emit only aggregate counts publicly. Identify whether the 41-record difference is explained by absent Lead II, version changes or another cohort rule. Do not infer membership from aggregate rhythm-count differences alone.
+Compare the exact Figshare ECGData.zip version, published size and MD5 with the source registry and the existing QC aggregate. Compute SHA-256 and MD5 in one streaming pass using `fingerprint_file`, promote the receipt only after `verify_official_ecg_archive` passes, and reuse that stat-bound receipt across all chunks in the same kernel. Build a private record-level manifest with archive member, Diagnostics Record ID, Lead-II column presence, sample count, finite/nonconstant status and raw rhythm. Emit only aggregate counts publicly. Identify whether the 41-record difference is explained by absent Lead II, version changes or another cohort rule. Do not infer membership from aggregate rhythm-count differences alone.
 
-Acceptance: the full archive hash and each record-to-member mapping are verified; the paper's 10,605 target cohort can be reconstructed or the unreconciled difference is documented as a limitation. Keep all patient-level data outside Git.
+Acceptance: the full archive hash and MD5 match the pinned Figshare version, the verification receipt is retained with the local audit outputs, and each record-to-member mapping is verified; the paper's 10,605 target cohort can be reconstructed or the unreconciled difference is documented as a limitation. Keep all patient-level data outside Git.
 
 ## E13 — QRS onset and R-wave rate/scale matrix
 
