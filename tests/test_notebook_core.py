@@ -21,6 +21,44 @@ class NotebookCore(unittest.TestCase):
                 source = source.replace('\nmain(CONFIG)\n', '\n')
                 exec(compile(source, '<notebook-cell>', 'exec'), cls.scope)
 
+    def test_environment_preflight_reports_versions_and_resources(self):
+        report = self.scope['preflight_environment']()
+        self.assertIn('numpy', report['packages'])
+        self.assertIn('pandas', report['packages'])
+        self.assertIn('python_version', report)
+        self.assertIn('disk_free_gb', report)
+        self.assertGreater(report['disk_free_gb'], 0)
+
+    def test_environment_preflight_enforces_tda_dependency_pins(self):
+        from unittest.mock import patch
+        with patch.object(self.scope['importlib'].metadata, 'version', return_value='0'), \
+             patch.dict(self.scope, {'_solver_fingerprint': lambda: 'test-solver'}):
+            with self.assertRaisesRegex(self.scope['InputError'], 'Pinned dependency mismatch'):
+                self.scope['preflight_environment'](require_tda=True, strict_dependency_pins=True)
+
+    def test_data_intake_uses_verified_local_inputs(self):
+        import tempfile
+        calls = []
+        def fake_audit(diagnostics, archive, output_dir, chunk_size=100):
+            calls.append((diagnostics, archive, str(output_dir), chunk_size))
+            return {
+                'merged_audit_path': str(Path(output_dir) / 'cohort_audit.json'),
+                'total_records': 10, 'scanned_records': 10, 'complete': True,
+            }
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(self.scope, {'run_cohort_audit': fake_audit}):
+            config = {
+                'download_official_inputs': False,
+                'diagnostics_path': 'Diagnostics.xlsx',
+                'ecg_archive_path': 'ECGData.zip',
+                'audit_output_dir': tmp,
+                'audit_chunk_size': 25,
+            }
+            result = self.scope['run_data_intake'](config)
+            self.assertEqual(result['audit_path'], str(Path(tmp) / 'cohort_audit.json'))
+            self.assertEqual(result['archive_path'], str(Path('ECGData.zip').resolve()))
+            self.assertEqual(calls, [('Diagnostics.xlsx', 'ECGData.zip', tmp, 25)])
+
     def test_preprocessing_time_and_order(self):
         np = self.scope['np']
         signal = np.linspace(0, 1, 5000)
@@ -519,10 +557,16 @@ class NotebookCore(unittest.TestCase):
             with self.assertRaises(self.scope['InputError']):
                 self.scope['merge_audit_chunks']([first, first], tmp/'bad.json')
             marker = tmp/'markers.json'
-            marker.write_text(json.dumps({'a':{'qrs_onset_seconds':[.5,1.5], 'r_peak_seconds':[.6,1.6]}}))
+            marker.write_text(json.dumps({
+                'a': {'qrs_onset_seconds':[.5,1.5], 'r_peak_seconds':[.6,1.6]},
+                'outside_audit': {'qrs_onset_seconds':[.5,1.5], 'r_peak_seconds':[.6,1.6]},
+            }))
             out=tmp/'batch.json'
             joined=self.scope['build_batch_manifest'](merged, marker, archive, out, archive_fingerprint=fingerprint)
             self.assertEqual((joined['ready'], joined['missing_markers']), (1,0))
+            self.assertEqual(joined['eligible_records'], 1)
+            self.assertEqual(joined['extra_marker_records'], 1)
+            self.assertEqual(joined['marker_coverage'], 1.0)
             member=json.loads(out.read_text())['records'][0]['zip_member']
             raw=self.scope['load_lead_ii'](archive, zip_member=member)
             self.assertEqual(raw.size, 5000)
