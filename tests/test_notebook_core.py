@@ -465,6 +465,53 @@ class NotebookCore(unittest.TestCase):
             self.assertTrue(all(json.loads(f.read_text())['features_by_N']['5']['status'] == 'ok'
                                 for f in feature_files))
 
+    def test_batch_rejects_official_archive_changed_after_manifest_creation(self):
+        import hashlib
+        import tempfile
+        import zipfile
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            archive = tmp / 'official.zip'
+            with zipfile.ZipFile(archive, 'w') as zipped:
+                zipped.writestr('record.csv', 'II\n' + '\n'.join(['0.1'] * 5000) + '\n')
+            fingerprint = self.scope['fingerprint_file'](archive)
+            receipt = self.scope['verify_file_fingerprint'](
+                archive, fingerprint, fingerprint['bytes'], fingerprint['md5'],
+            )
+            row = {
+                'record_id': 'archive-integrity', 'raw_rhythm': 'SR',
+                'signal_path': str(archive), 'zip_member': 'record.csv',
+                'qrs_onset_seconds': [.5, 1.5], 'r_peak_seconds': [.6, 1.6],
+            }
+            _, _, row['fiducial_diagnostics'] = self.scope['validate_record_fiducials'](
+                row['qrs_onset_seconds'], row['r_peak_seconds'],
+            )
+            manifest = {
+                'schema': 3, 'records': [row], 'audit_complete': True,
+                'archive_fingerprint': receipt,
+                'audit_integrity_sha256': 'b' * 64, 'marker_file_sha256': 'c' * 64,
+                'eligible_records': 1, 'ready': 1, 'missing_marker_records': 0,
+                'extra_marker_records': 0, 'fiducial_count_mismatch_records': 0,
+                'first_qrs_near_start_records': 0, 'marker_coverage': 1.0,
+            }
+            manifest['manifest_sha256'] = hashlib.sha256(
+                self.scope['_canonical_json'](manifest)
+            ).hexdigest()
+            manifest_path = tmp / 'manifest.json'
+            manifest_path.write_text(json.dumps(manifest))
+            with archive.open('ab') as stream:
+                stream.write(b'changed')
+            config = dict(
+                self.scope['CONFIG'], batch_manifest_path=str(manifest_path),
+                record_offset=0, record_limit=1, cycles_max=5,
+                allow_unvalidated_fiducials_for_research=True,
+                allow_general_position_violation_for_research=True,
+                cache_dir=str(tmp / 'cache'), features_dir=str(tmp / 'features'),
+                batch_state_dir=str(tmp / 'batch-state'),
+            )
+            with self.assertRaisesRegex(self.scope['InputError'], 'ECG archive changed'):
+                self.scope['run_batch'](config)
+
     def test_batch_resume_rejects_tampered_record_receipt(self):
         import hashlib
         import tempfile
@@ -953,6 +1000,7 @@ class NotebookCore(unittest.TestCase):
             csv_text='II\n'+'\n'.join(map(str,np.linspace(0,1,5000)))+'\n'
             with zipfile.ZipFile(archive,'w') as z:
                 z.writestr('one.csv',csv_text); z.writestr('two.csv',csv_text)
+            archive_receipt = {**self.scope['fingerprint_file'](archive), 'status': 'verified'}
             records=[{'record_id':str(i),'raw_rhythm':'SR','signal_path':str(archive),'zip_member':name,
                       'qrs_onset_seconds':[.5,1.5],'r_peak_seconds':[.6,1.6]}
                      for i,name in enumerate(('one.csv','two.csv'))]
@@ -962,7 +1010,7 @@ class NotebookCore(unittest.TestCase):
                 )
             manifest_doc = {
                 'schema': 3, 'records': records, 'audit_complete': True,
-                'archive_fingerprint': {'status': 'verified', 'sha256': 'a' * 64},
+                'archive_fingerprint': archive_receipt,
                 'audit_integrity_sha256': 'b' * 64, 'marker_file_sha256': 'c' * 64,
                 'eligible_records': len(records), 'ready': len(records),
                 'missing_marker_records': 0, 'extra_marker_records': 0,
