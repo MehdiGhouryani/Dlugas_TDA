@@ -98,7 +98,7 @@ class MITBIHProbeTests(unittest.TestCase):
                 for record in per_record:
                     record["bxb_modes"][label] = record["bxb_modes"]["native_250hz_mains_60hz"]
         result = self.module.aggregate_bxb(per_record)["native_250hz_mains_60hz"]
-        self.assertAlmostEqual(result["default_5min_learning_exclusion"]["sensitivity_percent"], 90 / 110 * 100)
+        self.assertAlmostEqual(result["default_5min_learning_exclusion"]["sensitivity_percent"], 99 / 110 * 100)
         self.assertAlmostEqual(result["default_5min_learning_exclusion"]["positive_predictivity_percent"], 99 / 105 * 100)
         self.assertAlmostEqual(result["full_record_from_zero"]["sensitivity_percent"], 88 / 110 * 100)
 
