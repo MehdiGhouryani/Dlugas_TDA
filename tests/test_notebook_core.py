@@ -569,8 +569,16 @@ class NotebookCore(unittest.TestCase):
             self.assertEqual(joined['extra_marker_records'], 1)
             self.assertEqual(joined['marker_coverage'], 1.0)
             member=json.loads(out.read_text())['records'][0]['zip_member']
+            rows, total, meta = self.scope['batch_rows'](out, return_metadata=True)
+            self.assertEqual((len(rows), total), (1, 1))
+            self.assertEqual(meta['marker_coverage'], 1.0)
             raw=self.scope['load_lead_ii'](archive, zip_member=member)
             self.assertEqual(raw.size, 5000)
+            document = json.loads(out.read_text())
+            document['records'][0]['qrs_onset_seconds'][0] = .55
+            out.write_text(json.dumps(document))
+            with self.assertRaisesRegex(self.scope['InputError'], 'checksum'):
+                self.scope['batch_rows'](out)
 
     def test_cohort_audit_resumes_verified_chunks_and_repairs_corruption(self):
         import hashlib
