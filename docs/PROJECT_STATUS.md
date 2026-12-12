@@ -25,10 +25,11 @@ Weighted estimate: 48.0%, rounded to 48%. The 10,646-record QC, MIT-BIH/QTDB det
 - `notebooks/DLUGAS_UNIFIED.ipynb` includes compact JSONL diagnostics, an atomic stage ledger, environment/resource preflight, sealed marker manifests and a single sequential pipeline entrypoint.
 - TDA caching is split into Geometry/PDGM, per-pair Representative, QRS-dependent Candidate and downstream Feature artifacts. QRS changes reuse geometry and representative outputs.
 - `assemble_model_tables()` scans feature artifacts once to build all requested N matrices with audit, artifact-aggregate and table hashes. `run_full_classification()` validates these manifests and orchestrates the full task/N grid with resumable candidate checkpoints.
-- The notebook now embeds the exploratory real-ECG General Position sensitivity probe. It uses persistent PDGM and representative caches, deterministic baseline-only jitter, diagram distances and top-pair representative comparisons. It does not approve jitter or alter the production cloud.
+- The notebook embeds an exploratory real-ECG General Position sensitivity probe with persistent PDGM/representative caches. Baseline-only jitter remains a method deviation and is never promoted automatically.
+- Marker intake now validates R-to-QRS temporal alignment and preserves count-mismatch and first-QRS-near-start warnings in the sealed manifest; no silent marker repair is performed.
 - `main(CONFIG)` sequences environment, audit, manifest, geometry sensitivity, TDA, feature-matrix and classification stages. Existing audits require explicit `audit_path`; the default remains a safe preflight.
-- Verification: 93 offline tests passed in run 49011271552; all 5 pinned HomCloud PDGM integration tests passed in run 49011156611. Coverage includes manifest tamper detection, one-pass matrices, full-grid orchestration, pipeline immutability and geometry-probe cache invalidation.
-- These are engineering and synthetic/integration tests only. The Chapman geometry probe has not yet been run on the three local real ECGs; fiducial approval, full-cohort TDA, all feature matrices, full 4,446-candidate classification and paper tables/figures remain incomplete.
+- Verification: 94 offline tests passed in run 49011846834; all 5 pinned HomCloud PDGM integration tests passed in run 49011831324. Tests cover manifest tamper detection, fiducial diagnostics, one-pass matrices, full-grid orchestration, pipeline immutability and geometry-probe cache invalidation.
+- These are engineering and synthetic/integration tests only. The Chapman geometry probe has not yet been run on the real ECG samples; target-domain fiducial approval, full-cohort TDA, all feature matrices, full 4,446-candidate classification and paper tables/figures remain incomplete.
 
 
 ## Targeted Chapman raw-sample preflight — 2026-12-12
