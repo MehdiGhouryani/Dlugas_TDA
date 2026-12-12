@@ -428,7 +428,7 @@ class NotebookCore(unittest.TestCase):
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(signature_calls), 2)
 
-            # Re-running an already completed chunk reuses its feature artifact without loading ECG.
+            # Re-running a completed chunk reuses its feature artifact without loading ECG.
             config['record_offset'] = 0
             resumed = self.scope['run_batch'](config)
             self.assertEqual((resumed['completed'], resumed['failed'], resumed['cache_hits']), (1, 0, 0))
@@ -437,18 +437,22 @@ class NotebookCore(unittest.TestCase):
             self.assertTrue(resumed['cohort_complete'])
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(signature_calls), 2)
-            feature_files = list((tmp/'features').glob('*.json'))
-            self.assertEqual(len(feature_files), 2)
-            self.assertTrue(all(json.loads(f.read_text())['features_by_N']['5']['status'] == 'ok'
-                                for f in feature_files))
 
-            # A completed receipt is trusted only while its feature artifact remains byte-identical.
-            record_hash = hashlib.sha256(b'0').hexdigest()
-            state_path = (
-                tmp/'batch-state'/resumed['run_identity_sha256']/'records'/(record_hash + '.json')
+            # Cohort completion must notice corruption in a different, already completed chunk.
+            second_hash = hashlib.sha256(b'1').hexdigest()
+            second_state_path = (
+                tmp/'batch-state'/resumed['run_identity_sha256']/'records'/(second_hash + '.json')
             )
-            state = json.loads(state_path.read_text())
-            (tmp/'features'/state['artifact_name']).write_text('{}')
+            second_state = json.loads(second_state_path.read_text())
+            (tmp/'features'/second_state['artifact_name']).write_text('{}')
+            still_incomplete = self.scope['run_batch'](config)
+            self.assertEqual(still_incomplete['resumed_records'], 1)
+            self.assertFalse(still_incomplete['cohort_complete'])
+            self.assertEqual(still_incomplete['cohort_remaining_records'], 1)
+            self.assertEqual(still_incomplete['status'], 'PARTIAL')
+
+            # The corrupted second chunk is regenerated from the TDA cache, then cohort completion returns.
+            config['record_offset'] = 1
             repaired = self.scope['run_batch'](config)
             self.assertEqual((repaired['completed'], repaired['failed']), (1, 0))
             self.assertEqual(repaired['resumed_records'], 0)
@@ -456,6 +460,10 @@ class NotebookCore(unittest.TestCase):
             self.assertEqual(len(calls), 2)  # TDA geometry/candidate cache avoids recomputation.
             self.assertEqual(len(signature_calls), 3)  # Corrupt feature artifact is rebuilt from cached TDA.
             self.assertEqual(repaired['cache_hits'], 1)
+            feature_files = list((tmp/'features').glob('*.json'))
+            self.assertEqual(len(feature_files), 2)
+            self.assertTrue(all(json.loads(f.read_text())['features_by_N']['5']['status'] == 'ok'
+                                for f in feature_files))
 
     def test_batch_resume_rejects_tampered_record_receipt(self):
         import hashlib
