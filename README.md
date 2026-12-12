@@ -8,7 +8,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 
 ## Start here
 
-- [Development notebook](notebooks/DLUGAS_UNIFIED.ipynb) — first new implementation; see current limitations.
+- [Development notebook](notebooks/DLUGAS_UNIFIED.ipynb) — first new implementation, including resumable Figshare intake and explicit archive verification; see current limitations.
 - [Current project state](docs/PROJECT_STATUS.md) — the authoritative current status; read before historical notes.
 - [Deep paper and author-code review](docs/PAPER_DEEP_REVIEW_FA.md) — full method reconstruction, source-level discrepancies and external research.
 - [Paper-text method specification](docs/PAPER_METHOD_SPEC_FA.md) — formulas, exact feature schema, and distinctions from author-code behavior.

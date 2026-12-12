@@ -20,7 +20,18 @@ Chunk processing has been checked with synthetic input, interrupted/restarted or
 
 ## Source-data quality audit
 
-Add the official `Diagnostics.xlsx` and `ECGData.zip` as local inputs. First compute one receipt with `archive_fp = fingerprint_file(zip_path)` and verify it with `official_fp = verify_official_ecg_archive(zip_path, archive_fp)`. Pass that same `official_fp` as `archive_fingerprint=official_fp` to every `audit_cohort_chunk(...)` call and to `build_batch_manifest(...)`. Merge chunks with `merge_audit_chunks([chunk_paths], merged_path)` and inspect `complete` before treating the audit as cohort-wide. SHA-256 and MD5 are streamed together once per unchanged file per kernel; the cached receipt is invalidated when path/size/mtime/ctime/inode changes. A new Kaggle kernel must fingerprint the archive again. A generic fingerprint without `verify_official_ecg_archive` is explicitly unverified. All audit files are local and contain record IDs and source metadata. Call `build_batch_manifest(merged_path, markers_path, zip_path, output_path, archive_fingerprint=official_fp)` only with independently validated QRS and R-peak marker arrays; missing markers are counted, not fabricated. The XLSX reader requires `openpyxl`.
+For a fresh Kaggle session, the notebook can download the pinned official files directly from Figshare:
+
+```python
+inputs = download_official_inputs('/kaggle/working/dlugas_data')
+diagnostics_path = '/kaggle/working/dlugas_data/Diagnostics.xlsx'
+zip_path = '/kaggle/working/dlugas_data/ECGData.zip'
+archive_fp = inputs['ecg_archive']
+```
+
+The helper verifies exact byte size and MD5, resumes interrupted `.part` downloads using HTTP Range, and only promotes a completed file to its final path after checksum verification. The ECG archive is approximately 755 MB; the Kaggle session needs internet access and sufficient disk space. Use `include_ecg_archive=False` when only the Diagnostics workbook is needed. For files already present locally, call `verify_official_ecg_archive(zip_path)` instead.
+
+Pass the same verified `archive_fp` as `archive_fingerprint=archive_fp` to every `audit_cohort_chunk(...)` call and to `build_batch_manifest(...)`. Merge chunks with `merge_audit_chunks([chunk_paths], merged_path)` and inspect `complete` before treating the audit as cohort-wide. SHA-256 and MD5 are streamed together once per unchanged file per kernel; the cached receipt is invalidated when path/size/mtime/ctime/inode changes. A new Kaggle kernel must fingerprint the archive again. A generic fingerprint without `verify_official_ecg_archive` is explicitly unverified. All audit files are local and contain record IDs and source metadata. Call `build_batch_manifest(merged_path, markers_path, zip_path, output_path, archive_fingerprint=official_fp)` only with independently validated QRS and R-peak marker arrays; missing markers are counted, not fabricated. The XLSX reader requires `openpyxl`.
 
 The historical aggregate `evidence/COHORT_QC_AGGREGATE.json` records 10,646/10,646 Lead II records passing the 5,000-sample finite/nonconstant check. The original archive, digest receipt and per-record manifest are not retained in the current workspace, and `evidence/SOURCES.json` says the full archive was not downloaded/MD5-verified. Treat this as a historical aggregate claim until reproduced from the exact official bytes. The paper's 10,605 cohort still requires separate membership evidence.
 
