@@ -440,8 +440,9 @@ class NotebookCore(unittest.TestCase):
             repaired = self.scope['run_batch'](config)
             self.assertEqual((repaired['completed'], repaired['failed']), (2, 0))
             self.assertEqual(repaired['resumed_records'], 1)
-            self.assertEqual(len(calls), 3)
-            self.assertEqual(len(signature_calls), 3)
+            self.assertEqual(len(calls), 2)  # TDA geometry/candidate cache avoids recomputation.
+            self.assertEqual(len(signature_calls), 3)  # Corrupt feature artifact is rebuilt from cached TDA.
+            self.assertEqual(repaired['cache_hits'], 1)
 
     def test_batch_resume_rejects_tampered_record_receipt(self):
         import hashlib
