@@ -15,7 +15,7 @@ from probe_wqrs_mitdb import MITBIH_RECORDS, run
 
 SOURCE_COMMITS = {
     "wqrs_2002": "fe7e0a7e89e27f0820694801a11e1e14048eb315",
-    "wqrs_2010": "de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1",
+    "wqrs_2010": "dab2ba403d46648fa314667c9b5400daa0d77ff4",
 }
 DATABASE_VERSION = "1.0.0"
 

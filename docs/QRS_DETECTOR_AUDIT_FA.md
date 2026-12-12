@@ -48,9 +48,10 @@ f39354cb686710f8e243e214b94fda0914fff656
 منبع رسمی C در مخزن bemoody/wfdb پیدا و pin شد:
 
 - Repository: https://github.com/bemoody/wfdb
-- Commit: de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1
+- Commit: dab2ba403d46648fa314667c9b5400daa0d77ff4
+- Author date: 2010-04-18
 - Path: app/wqrs.c
-- Blob SHA: aa791da9db0df6731bcbd9a719fe785b5819bc9b
+- Blob SHA: 503a186504c0ce9acc60adb0fa0c3de5089d4d4a
 
 سرآیند source، Wei Zong را نویسندهٔ اولیه (23 October 1998) و George B. Moody را آخرین ویرایشگر ثبت‌شده (9 April 2010) معرفی می‌کند.
 
@@ -124,3 +125,13 @@ source مرجع WFDB با commit ثبت‌شده به‌صورت محلی compil
 **کشف مربوط به زمان:** پس از `-R`، فایل annotation خود WFDB نرخ ۱۲۰ Hz را ثبت می‌کند. تقسیم indexها بر نرخ ۵۰۰ یا ۱۰۰۰ Hz سیگنال ورودی خطای بزرگ ایجاد می‌کند. در probe از `annotation.fs` و در نبود آن از نرخ رکورد استفاده می‌شود؛ آزمون اختصاصی اضافه شد.
 
 محدودیت‌ها: سه رکورد، انتخاب پنجره بر اساس وجود annotation، آستانهٔ تطبیق ±۱۵۰ms بدون معیار پذیرش از پیش تثبیت‌شده، دادهٔ QTDB به‌جای Chapman، upsample مصنوعی ۲۵۰→۵۰۰Hz و مقیاس دامنهٔ بی‌واحدِ فرضی. R-peak، ویژگی‌های نهایی، نرخ false positive و onset روی دادهٔ هدف تأیید نشده‌اند. برای بازتولید: `research/probe_wqrs_qtdb.py` و `research/probe_wqrs_short_windows.py`؛ فقط نتایج تجمیعی ذخیره شده‌اند.
+
+
+## تصحیح provenance نسخهٔ ۲۰۱۰
+
+بازبینی تاریخچهٔ فایل `app/wqrs.c` نشان داد commit قبلی `de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1` مربوط به به‌روزرسانی NEWS سال ۲۰۲۲ است، نه commit واقعی انتشار source سال ۲۰۱۰. Commit صحیح فایل در ۱۸ آوریل ۲۰۱۰ برابر `dab2ba403d46648fa314667c9b5400daa0d77ff4` و blob آن `503a186504c0ce9acc60adb0fa0c3de5089d4d4a` است. مقایسهٔ دو blob نشان داد تنها تفاوت آن‌ها سه خط notice مجوز GPL در header است و منطق اجرایی فایل یکسان است.
+
+بنابراین:
+- مرجع رسمی و canonical برای نسخهٔ ۲۰۱۰ از این پس commit سال ۲۰۱۰ است.
+- خروجی‌های QTDB قدیمی که با checkout سال ۲۰۲۲ ساخته شده‌اند provenance خود را حفظ می‌کنند؛ آن‌ها به‌عنوان build از commit ۲۰۲۲ ثبت می‌شوند، اما از نظر منطق detector با فایل ۲۰۱۰ یکسان‌اند.
+- benchmark کامل MIT-BIH مجدداً با source commit دقیق ۲۰۱۰ اجرا می‌شود.

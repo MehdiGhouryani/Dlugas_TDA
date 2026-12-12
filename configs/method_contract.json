@@ -78,8 +78,8 @@
     "official_wfdb_candidate": {
       "source_repository": "https://github.com/bemoody/wfdb",
       "source_path": "app/wqrs.c",
-      "source_commit": "de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1",
-      "source_blob_sha": "aa791da9db0df6731bcbd9a719fe785b5819bc9b",
+      "source_commit": "dab2ba403d46648fa314667c9b5400daa0d77ff4",
+      "source_blob_sha": "503a186504c0ce9acc60adb0fa0c3de5089d4d4a",
       "source_header": "Wei Zong, 23 October 1998; last revised 9 April 2010 by George B. Moody",
       "output_semantics": {
         "normal_annotation": "QRS onset time",
@@ -133,6 +133,11 @@
         "paper_description": "local min/max over +/-125 ms, baseline levels at 1/100 and 1/20 of the local range, then fixed -20 ms onset and +20 ms end adjustments",
         "pinned_2010_source": "derivative/monotonic criterion, LP2n phase compensation, and optional J-point criterion based on 90 percent of local maximum",
         "conclusion": "not byte-for-byte or formula-for-formula identical to the 2003 paper; treat as a high-fidelity reference candidate, not proof of exact reproduction"
+      },
+      "prior_packaging_revision": {
+        "source_commit": "de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1",
+        "source_blob_sha": "aa791da9db0df6731bcbd9a719fe785b5819bc9b",
+        "note": "The app/wqrs.c blob at this 2022 repository revision differs from the 2010 pinned file only in three GPL license-header lines; executable detector logic is identical. Older QTDB probes were built from this 2022 checkout and retain that exact provenance."
       }
     },
     "historical_wqrs_2002_candidate": {

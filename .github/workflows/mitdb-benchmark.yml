@@ -49,7 +49,7 @@ jobs:
           mkdir -p bin
           cd /tmp/wfdb
           git show fe7e0a7e89e27f0820694801a11e1e14048eb315:app/wqrs.c > /tmp/wqrs-2002.c
-          git show de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1:app/wqrs.c > /tmp/wqrs-2010.c
+          git show dab2ba403d46648fa314667c9b5400daa0d77ff4:app/wqrs.c > /tmp/wqrs-2010.c
           cd "$GITHUB_WORKSPACE"
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-2002 /tmp/wqrs-2002.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-2010 /tmp/wqrs-2010.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm

@@ -86,7 +86,7 @@ def run_detector(executable, record, resample=False, mains_hz=60, threshold_micr
     return annotation_seconds(output, header.fs)
 
 
-def probe(record_paths, executable, tolerance, threshold_microvolts=100, source_commit='de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1'):
+def probe(record_paths, executable, tolerance, threshold_microvolts=100, source_commit='dab2ba403d46648fa314667c9b5400daa0d77ff4'):
     mode_specs=[('raw_250_mains_50hz',False,50),('raw_250_mains_60hz',False,60),
         ('processed_500_mains_50hz',False,50),('processed_500_mains_60hz',False,60),
         ('processed_resample_150hz',True,50),('processed_resample_120hz',True,60)]
@@ -150,7 +150,7 @@ if __name__=='__main__':
     p.add_argument('--records',nargs='+',type=Path,required=True)
     p.add_argument('--tolerance',type=float,default=.15)
     p.add_argument('--threshold-microvolts',type=int,default=100)
-    p.add_argument('--source-commit',default='de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1')
+    p.add_argument('--source-commit',default='dab2ba403d46648fa314667c9b5400daa0d77ff4')
     p.add_argument('--output',type=Path)
     a=p.parse_args()
     if not 0 < a.tolerance <= .25:p.error('tolerance must lie in (0, 0.25]')

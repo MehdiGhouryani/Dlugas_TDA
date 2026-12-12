@@ -78,7 +78,7 @@ class PaperMethodContractTests(unittest.TestCase):
     def test_official_wfdb_detector_candidate_is_pinned_but_not_promoted(self):
         candidate = self.contract["qrs"]["official_wfdb_candidate"]
         self.assertEqual(candidate["source_path"], "app/wqrs.c")
-        self.assertEqual(candidate["source_commit"], "de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1")
+        self.assertEqual(candidate["source_commit"], "dab2ba403d46648fa314667c9b5400daa0d77ff4")
         self.assertEqual(candidate["status"], "fidelity_candidate_pending_real_ecg_and_unit_scaling_validation")
         self.assertEqual(candidate["output_semantics"]["normal_annotation"], "QRS onset time")
         self.assertEqual(candidate["signal_scale"]["status"], "unresolved")

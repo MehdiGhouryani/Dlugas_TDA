@@ -26,7 +26,7 @@ def segments(reference, duration):
     return starts
 
 
-def run(records, executable, tolerance, threshold_microvolts=100, source_commit='de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1'):
+def run(records, executable, tolerance, threshold_microvolts=100, source_commit='dab2ba403d46648fa314667c9b5400daa0d77ff4'):
     modes={(gain,mains,flag):{'reference':0,'matched':0,'errors_ms':[]} for gain in (.25,1.,4.) for mains in (50,60) for flag in (False,True)}
     windows=0
     for record in records:
@@ -81,7 +81,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--wqrs',type=Path,required=True)
     p.add_argument('--records',nargs='+',type=Path,required=True);p.add_argument('--tolerance',type=float,default=.15)
     p.add_argument('--threshold-microvolts',type=int,default=100)
-    p.add_argument('--source-commit',default='de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1')
+    p.add_argument('--source-commit',default='dab2ba403d46648fa314667c9b5400daa0d77ff4')
     p.add_argument('--output',type=Path);a=p.parse_args()
     if not 0<a.tolerance<=.25:p.error('tolerance must be in (0,0.25]')
     text=json.dumps(run(a.records,a.wqrs,a.tolerance,a.threshold_microvolts,a.source_commit),indent=2)+'\n'
