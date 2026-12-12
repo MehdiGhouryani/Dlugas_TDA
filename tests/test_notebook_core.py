@@ -204,6 +204,92 @@ class NotebookCore(unittest.TestCase):
             with self.assertRaisesRegex(self.scope['InputError'], 'does not match this file'):
                 self.scope['_validate_archive_fingerprint'](path, verified)
 
+    def test_figshare_download_and_resume_are_checksum_gated(self):
+        import hashlib
+        import tempfile
+        from unittest.mock import patch
+
+        class Response:
+            def __init__(self, payload, status=200, headers=None):
+                self.payload = payload
+                self.status = status
+                self.headers = headers or {}
+            def getcode(self):
+                return self.status
+            def read(self, size=-1):
+                if not self.payload:
+                    return b''
+                out, self.payload = self.payload[:size], self.payload[size:]
+                return out
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+
+        payload = b'figshare-resume-test-payload'
+        digest = hashlib.md5(payload).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / 'Diagnostics.xlsx'
+            with patch('urllib.request.urlopen', return_value=Response(payload)) as open_url:
+                result = self.scope['download_figshare_file'](
+                    123, destination, len(payload), digest, max_retries=1, timeout=1,
+                    download_url='https://example.invalid/test')
+            self.assertEqual(result['status'], 'verified')
+            self.assertEqual(destination.read_bytes(), payload)
+            self.assertEqual(open_url.call_count, 1)
+
+            resumed_destination = Path(tmp) / 'ECGData.zip'
+            partial = Path(str(resumed_destination) + '.part')
+            split = 8
+            partial.write_bytes(payload[:split])
+            suffix = payload[split:]
+            response = Response(
+                suffix, status=206,
+                headers={'Content-Range': f'bytes {split}-{len(payload)-1}/{len(payload)}'})
+            def resume_url(request, timeout):
+                self.assertEqual(request.get_header('Range'), f'bytes={split}-')
+                return response
+            with patch('urllib.request.urlopen', side_effect=resume_url):
+                resumed = self.scope['download_figshare_file'](
+                    456, resumed_destination, len(payload), digest, max_retries=1, timeout=1,
+                    download_url='https://example.invalid/test')
+            self.assertEqual(resumed['status'], 'verified')
+            self.assertEqual(resumed_destination.read_bytes(), payload)
+            self.assertFalse(partial.exists())
+
+    def test_figshare_download_rejects_bad_checksum_without_promoting_file(self):
+        import hashlib
+        import tempfile
+        from unittest.mock import patch
+
+        class Response:
+            status = 200
+            headers = {}
+            def __init__(self, payload):
+                self.payload = payload
+            def getcode(self):
+                return self.status
+            def read(self, size=-1):
+                if not self.payload:
+                    return b''
+                out, self.payload = self.payload[:size], self.payload[size:]
+                return out
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+
+        payload = b'not-the-pinned-file'
+        with tempfile.TemporaryDirectory() as tmp:
+            destination = Path(tmp) / 'ECGData.zip'
+            with patch('urllib.request.urlopen', return_value=Response(payload)):
+                with self.assertRaisesRegex(self.scope['InputError'], 'pinned official size and MD5'):
+                    self.scope['download_figshare_file'](
+                        456, destination, len(payload), hashlib.md5(b'expected').hexdigest(),
+                        max_retries=1, timeout=1, download_url='https://example.invalid/test')
+            self.assertFalse(destination.exists())
+            self.assertTrue(Path(str(destination) + '.part').exists())
+
     def test_dataset_audit_chunks_and_marker_join(self):
         import tempfile
         import zipfile
