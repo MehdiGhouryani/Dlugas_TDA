@@ -2,7 +2,7 @@
 
 بازتولید قابل‌ردیابی مقالهٔ Dlugas (2024)، با هدف اجرای تمام مراحل در **یک نوت‌بوک مستقل Python/Kaggle**.
 
-**وضعیت: پیاده‌سازی اولیهٔ نوت‌بوک؛ بازتولید کامل هنوز انجام نشده است.** Detector benchmarks on full MIT-BIH and QTDB are complete, but Chapman fiducial validation remains blocked; no detector is approved for final TDA features.
+**وضعیت: پیاده‌سازی اولیهٔ نوت‌بوک؛ بازتولید کامل هنوز انجام نشده است.** Full MIT-BIH/QTDB detector benchmarks are complete. Three targeted raw Chapman CSVs now pass structural QC; the paper-text cloud's General Position violation is confirmed analytically, but HomCloud sensitivity and fiducial validation remain pending. No detector is approved for final TDA features.
 
 The uploaded audit bundle reports a successful 22-record TDA pilot, partial features at N≥12, and no real classification run. The old executable notebook and its original run artifact have **not** been supplied in this workspace. Their reported results are preserved as historical evidence, not presented as independently rerun results.
 
