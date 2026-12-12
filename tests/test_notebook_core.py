@@ -412,6 +412,55 @@ class NotebookCore(unittest.TestCase):
                 self.scope['build_batch_manifest'](merged,markers,archive,root/'batch.json',
                                                     archive_fingerprint=fingerprint)
 
+    def test_checkpoint_bundle_roundtrip_and_checksum_validation(self):
+        import hashlib
+        import tempfile
+        import zipfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            audit = root/'audit'; cache = root/'cache'
+            audit.mkdir(); cache.mkdir()
+            (audit/'chunk.json').write_text('{"records":[1,2]}')
+            (cache/'tda.json').write_text('{"cycles":[0.1,0.2]}')
+            bundle = root/'checkpoint.zip'
+            exported = self.scope['export_checkpoint_bundle'](
+                bundle, {'audit':audit, 'cache':cache})
+            self.assertEqual(exported['files'], 2)
+            restored = root/'restored'
+            imported = self.scope['import_checkpoint_bundle'](bundle, restored)
+            self.assertEqual(imported['files'], 2)
+            self.assertEqual((restored/'audit'/'chunk.json').read_bytes(),
+                             (audit/'chunk.json').read_bytes())
+            self.assertEqual((restored/'cache'/'tda.json').read_bytes(),
+                             (cache/'tda.json').read_bytes())
+            with self.assertRaisesRegex(self.scope['InputError'], 'must not already exist'):
+                self.scope['import_checkpoint_bundle'](bundle, restored)
+
+            bad_bundle = root/'bad-checkpoint.zip'
+            payload = b'expected-content'
+            manifest = {'schema':1,'files':[{
+                'path':'cache/data.bin','bytes':len(payload),
+                'sha256':hashlib.sha256(payload).hexdigest()}]}
+            manifest['manifest_sha256'] = hashlib.sha256(
+                self.scope['_canonical_json'](manifest)).hexdigest()
+            with zipfile.ZipFile(bad_bundle,'w') as z:
+                z.writestr('cache/data.bin',b'tampered-content')
+                z.writestr('checkpoint_manifest.json',self.scope['_canonical_json'](manifest))
+            with self.assertRaisesRegex(self.scope['InputError'], 'checksum mismatch'):
+                self.scope['import_checkpoint_bundle'](bad_bundle,root/'bad-restore')
+            self.assertFalse((root/'bad-restore').exists())
+
+    def test_checkpoint_import_rejects_path_traversal(self):
+        import tempfile
+        import zipfile
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp)/'unsafe.zip'
+            with zipfile.ZipFile(bundle,'w') as archive:
+                archive.writestr('../escape.txt',b'no')
+            with self.assertRaisesRegex(self.scope['InputError'],'unsafe path'):
+                self.scope['import_checkpoint_bundle'](bundle,Path(tmp)/'restore')
+            self.assertFalse((Path(tmp)/'escape.txt').exists())
+
     def test_batch_reuses_open_zip_for_multiple_records(self):
         import tempfile
         import zipfile
