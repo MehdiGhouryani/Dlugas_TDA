@@ -58,3 +58,29 @@ The script reads signal 0 and dense `atr` beat annotations, resamples the physic
 اجرای اول از `scipy.signal.resample_poly(25,36)` برای تبدیل 360 به 250 Hz استفاده کرد. برای نزدیک‌تر شدن به pipeline ابزارهای WFDB و حذف ابهام resampling، workflow اکنون `xform` رسمی WFDB 10.7.0 را نیز build می‌کند. `xform` با interpolation خطی تبدیل فرکانس انجام می‌دهد و annotationهای `atr` را همراه سیگنال به رکورد 250 Hz منتقل می‌کند. نتیجهٔ جدید این روش جداگانه ثبت می‌شود؛ نتایج polyphase قبلی حذف یا بازنویسی نمی‌شوند.
 
 این دو روش از نظر interpolation یکسان نیستند؛ مقایسهٔ آن‌ها sensitivity analysis است و هیچ‌کدام بدون سند تکمیلی به‌عنوان روش قطعی نویسندگان فرض نمی‌شود.
+
+
+## نتایج واقعی full-database با WFDB bxb — 2026-12-12
+
+اجرای GitHub Actions روی تمام ۴۸ رکورد MIT-BIH نسخهٔ 1.0.0 موفق شد؛ ۱۰۹٬۴۹۴ annotation مرجع beat در مقایسهٔ full-record وارد شدند. ورودی ۳۶۰→۲۵۰ Hz این بار با ابزار رسمی WFDB `xform` (linear interpolation) تبدیل شد. دو source واقعی WQRS سال ۲۰۰۲ و ۲۰۱۰ با WFDB C 10.7.0 و ابزار رسمی `bxb` ساخته شدند.
+
+**مقایسهٔ full-record با `bxb -f 0`، mains=60 Hz، ورودی native 250 Hz:**
+
+| Source | Sensitivity | PPV |
+|---|---:|---:|
+| WQRS 2002 | 99.0045% | 99.7075% |
+| WQRS 2010 | 99.7461% | 99.0909% |
+| مقاله | 99.65% | 99.77% |
+
+در حالت internal resampling به 120 Hz برای WQRS 2010، Sensitivity برابر 99.6447% و PPV برابر 99.2297% شد. هیچ حالت بررسی‌شده هر دو عدد مقاله را هم‌زمان بازتولید نکرد.
+
+تفسیر:
+- نسخهٔ ۲۰۰۲ از نظر PPV به مقاله نزدیک‌تر است، اما Sensitivity حدود ۰٫۶۵ واحد درصد پایین‌تر است.
+- نسخهٔ ۲۰۱۰ در Sensitivity بسیار نزدیک است، اما PPV حدود ۰٫۶۸ واحد درصد پایین‌تر است.
+- چون مقاله روشن نمی‌کند که `bxb` با default پنج‌دقیقه‌ای اجرا شده یا از ابتدای رکورد، هر دو پنجرهٔ default و `-f 0` در JSON نگه‌داری شده‌اند.
+- این benchmark فقط beat-event detection است و جایگزین اعتبارسنجی onset روی QTDB یا Chapman نیست.
+
+خلاصهٔ پایدار و machine-readable: `research/WQRS_MITDB_BXB_SUMMARY_2026-12-12.json`. خروجی کامل per-record در artifact اجرای Actions با شناسهٔ `16597535972` ذخیره شده است.
+
+
+مقایسهٔ ۳۶۰→۲۵۰ Hz با SciPy polyphase نیز جداگانه اجرا شد؛ تغییر resampler به WFDB xform اختلاف‌ها را اندکی جابه‌جا کرد، اما نتیجهٔ علمی را عوض نکرد و هیچ‌کدام از sourceها هر دو معیار مقاله را بازتولید نکردند.
