@@ -70,3 +70,10 @@ The author feature export is 6N+14; model scripts remove per-cycle death columns
 | ID | Status | Decision | Consequence |
 |---|---|---|---|
 | D029 | confirmed | A cohort audit is official only when both ECGData.zip and the Diagnostics workbook match their pinned Figshare size and MD5. | Store both stable content receipts in each chunk; refuse TDA manifest creation if either source is unverified or the audit is incomplete. |
+
+
+## D030 — Explicit official-input audit orchestration (2026-12-12)
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D030 | confirmed | The download helper returns source paths separately from verification receipts; the audit wrapper accepts both receipts explicitly and retains both in the aggregate summary. | Avoid accidental use of receipt dictionaries as file paths and avoid re-hashing the 754 MB archive; record elapsed time, throughput and audit-output bytes for the real-data benchmark. |

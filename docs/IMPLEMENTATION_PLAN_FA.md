@@ -8,7 +8,7 @@
 | ۱ | دریافت و ممیزی خود v1.0.5 | نقشهٔ سلول‌ها، embedded worker، config و dependency graph | خطاهای گزارش‌شده با کد واقعی تطبیق داده شوند |
 | ۲ | آزمایش PH-tree، threshold، geometry و detector | جدول parity و حساسیت با provenance | هیچ تغییر علمی بی‌نام وارد main protocol نشود |
 | ۳ | مرتب‌سازی نوت‌بوک | Config واحد، worker تعبیه‌شده، توابع مستقل و runner پایانی | fresh-run با ترتیب سلولی روشن؛ وابستگی کد خارجی لازم نباشد |
-| ۴ | resume و cache چندلایه | manifest هر رکورد، Chunkهای QC با checksum، cache و export/import بستهٔ قابل‌انتقال | آزمون قطع/ادامه، بازیابی Chunk خراب، انتقال و بازیابی bundle، تغییر policy؛ مسیرهای مصنوعی پوشش دارند |
+| ۴ | resume و cache چندلایه | manifest هر رکورد، Chunkهای QC با checksum، cache، export/import بسته و wrapper اجرای Audit | آزمون قطع/ادامه، بازیابی Chunk خراب، انتقال bundle و گزارش زمان/throughput/حجم خروجی؛ مسیرهای مصنوعی پوشش دارند |
 | ۵ | اجرای واقعی `run_cohort_audit()` و benchmark صد رکورد | cohort واقعی، دلایل رد، runtime/RAM/disk | دانلود و MD5 واقعی، audit کامل ۱۰٬۶۴۶ رکورد، reconcile با ۱۰٬۶۰۵ و benchmark روی دادهٔ واقعی |
 | ۶ | feature extraction کامل | هر رکورد accounted، ۲۶ ماتریس و coverage | هیچ NaN/Inf خاموش؛ اختلاف cohort هر N صریح |
 | ۷ | سه Task و ده خانوادهٔ مدل | ledger کامل grid، folds و OOFها | تمام 4446 candidate و 22230 fold evaluation ثبت شوند یا علت failure حل شود |
@@ -27,6 +27,8 @@
 - اگر LP باقی ماند: early-stop دقیق، batch، benchmark worker و عدم parallelism تودرتو.
 - prefix/staged tree training فقط با برابری تحت seed و تنظیمات ثابت؛ جست‌وجوی threshold از OOF بدون retrain.
 - ابتدا smoke منتخب برای صحت مسیر مدل؛ grid کامل جدا و قابل‌ادامه، بدون معرفی smoke به‌عنوان بازتولید کامل.
+
+در خروجی Audit، زمان کل، رکورد بر ثانیه و حجم فایل‌های QC ثبت می‌شود؛ اندازه‌گیری RAM و benchmark واقعی روی ۱۰۰ رکورد هنوز انجام نشده است.
 
 ## وضعیت نسخهٔ بعدی
 
