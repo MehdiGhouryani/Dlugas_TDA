@@ -313,8 +313,14 @@ class NotebookCore(unittest.TestCase):
             fingerprint = self.scope['verify_official_ecg_archive'](
                 archive, raw_fingerprint, expected_size=archive.stat().st_size,
                 expected_md5=hashlib.md5(archive.read_bytes()).hexdigest())
-            audit(diagnostics, archive, first, 0, 2, archive_fingerprint=fingerprint)
-            audit(diagnostics, archive, second, 2, 2, archive_fingerprint=fingerprint)
+            diagnostics_raw_fp = self.scope['fingerprint_file'](diagnostics)
+            diagnostics_fp = self.scope['verify_official_diagnostics'](
+                diagnostics, diagnostics_raw_fp, expected_size=diagnostics.stat().st_size,
+                expected_md5=hashlib.md5(diagnostics.read_bytes()).hexdigest())
+            audit(diagnostics, archive, first, 0, 2, archive_fingerprint=fingerprint,
+                  diagnostics_fingerprint=diagnostics_fp)
+            audit(diagnostics, archive, second, 2, 2, archive_fingerprint=fingerprint,
+                  diagnostics_fingerprint=diagnostics_fp)
             summary = self.scope['merge_audit_chunks']([first, second], merged)
             self.assertTrue(summary['complete'])
             statuses = [r['status'] for r in json.loads(merged.read_text())['records']]
@@ -352,6 +358,8 @@ class NotebookCore(unittest.TestCase):
             kwargs = {
                 'expected_archive_size': archive.stat().st_size,
                 'expected_archive_md5': hashlib.md5(archive.read_bytes()).hexdigest(),
+                'expected_diagnostics_size': diagnostics.stat().st_size,
+                'expected_diagnostics_md5': hashlib.md5(diagnostics.read_bytes()).hexdigest(),
                 'chunk_size': 2
             }
             first = self.scope['run_cohort_audit'](diagnostics, archive, root/'audit', **kwargs)
@@ -394,9 +402,14 @@ class NotebookCore(unittest.TestCase):
                 z.writestr('a.csv',valid)
                 z.writestr('b.csv',valid)
             fingerprint = self.scope['fingerprint_file'](archive)
+            diagnostics_fp = self.scope['verify_official_diagnostics'](
+                diagnostics, self.scope['fingerprint_file'](diagnostics),
+                expected_size=diagnostics.stat().st_size,
+                expected_md5=hashlib.md5(diagnostics.read_bytes()).hexdigest())
             chunk = root/'chunk.json'
             self.scope['audit_cohort_chunk'](diagnostics,archive,chunk,0,1,
-                                               archive_fingerprint=fingerprint)
+                                               archive_fingerprint=fingerprint,
+                                               diagnostics_fingerprint=diagnostics_fp)
             merged = root/'merged.json'
             self.scope['merge_audit_chunks']([chunk],merged)
             markers = root/'markers.json'
@@ -406,7 +419,8 @@ class NotebookCore(unittest.TestCase):
                                                     archive_fingerprint=fingerprint)
             # Complete audit with only an unverified fingerprint is still insufficient.
             self.scope['audit_cohort_chunk'](diagnostics,archive,chunk,0,2,
-                                               archive_fingerprint=fingerprint)
+                                               archive_fingerprint=fingerprint,
+                                               diagnostics_fingerprint=diagnostics_fp)
             self.scope['merge_audit_chunks']([chunk],merged)
             with self.assertRaisesRegex(self.scope['InputError'],'pinned size and MD5'):
                 self.scope['build_batch_manifest'](merged,markers,archive,root/'batch.json',
