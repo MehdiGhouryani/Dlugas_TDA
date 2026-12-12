@@ -5,11 +5,11 @@ This file is authoritative over historical documents. Last update: deep paper/au
 ## Current repository state
 
 - Default branch: main. All current work is committed directly to main; no other branch is part of this workflow.
-- The development notebook implements paper-time-grid preprocessing, strict-filter TDA, a 5N+13 paper-text feature schema, record-level cache, chunk processing and diagnostic classification. It now has resumable Figshare intake and `run_cohort_audit()` with integrity-sealed chunks, cross-session content-based checkpoint reuse, and repair of corrupted chunks. These paths have synthetic CI coverage but no real 754 MB download or full cohort audit has been run in this workspace. It is not yet an end-to-end reproduction.
+- The development notebook implements paper-time-grid preprocessing, strict-filter TDA, a 5N+13 paper-text feature schema, record-level cache, chunk processing and diagnostic classification. It now has resumable Figshare intake, run_cohort_audit() with integrity-sealed cross-session reusable chunks, and portable checkpoint bundle export/import. These paths have synthetic CI coverage but no real 754 MB download or full cohort audit has been run in this workspace. It is not yet an end-to-end reproduction.
 - The historical v1.0.5 notebook and original run artifact remain absent; the current notebook is not an audited upgrade of those missing files.
 - The new deep review is in docs/PAPER_DEEP_REVIEW_FA.md. It distinguishes PAPER_TEXT from AUTHOR_CODE_COMPAT and records source-level defects and open scientific questions.
 - No full-cohort TDA or real-cohort classification has been executed in the current repository workflow.
-- CI: run 48912293340 on commit cfb7398 completed successfully: 43 tests passed. Coverage includes schema/grid assertions, archive fingerprint reuse, resumable Figshare download, integrity-sealed cohort chunks, resume after moving identical archive bytes, corruption repair, complete-audit gating and synthetic regression checks. CI does not validate a real network download, the 754 MB archive or full-cohort scientific validity.
+- CI: run 48912882081 on commit 28acee4 completed successfully: 45 tests passed. Coverage includes archive intake, integrity-sealed cohort audit/resume/corruption repair, portable checkpoint bundle round-trip, file-hash validation and path-traversal rejection. CI does not validate a real network download, the 754 MB archive or full-cohort scientific validity.
 
 ## Evidence levels
 

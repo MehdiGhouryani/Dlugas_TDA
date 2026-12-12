@@ -56,3 +56,10 @@ The author feature export is 6N+14; model scripts remove per-cycle death columns
 |---|---|---|---|
 | D027 | confirmed | Cohort QC chunks are reusable only when their canonical integrity digest, stable archive content receipt, Diagnostics digest, exact record IDs, offset and QC policy all match. | Resume across Kaggle sessions by content identity, recompute corrupt/stale chunks, merge only disjoint verified chunks, and require a complete merged audit plus officially verified archive before building a TDA batch manifest. Keep all record-level audit files local. |
 
+
+
+## D028 — Portable checkpoint bundles (2026-12-12)
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D028 | confirmed | Checkpoint transfer bundles contain only explicitly selected files/directories and carry a manifest of byte sizes and SHA-256 hashes. Import is allowed only after path, type, size and digest checks pass. | Never include ECGData.zip by default; restore into a new directory atomically; keep bundles private because record IDs and derived features may be sensitive. Checksums detect accidental corruption, not malicious tampering. |
