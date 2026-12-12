@@ -9,7 +9,7 @@ This file is authoritative over historical documents. Last update: deep paper/au
 - The historical v1.0.5 notebook and original run artifact remain absent; the current notebook is not an audited upgrade of those missing files.
 - The new deep review is in docs/PAPER_DEEP_REVIEW_FA.md. It distinguishes PAPER_TEXT from AUTHOR_CODE_COMPAT and records source-level defects and open scientific questions.
 - No full-cohort TDA or real-cohort classification has been executed in the current repository workflow.
-- CI: run 48910362664 on commit 0edb898 completed successfully after fixing two test-contract assertions and the archive-fingerprint test harness. CI validates offline tooling/specifications and synthetic fixtures, not full-cohort scientific validity.
+- CI: run 48910772888 on commit 4235765 completed successfully. The run includes the schema/grid assertion fixes, archive fingerprint reuse tests and a regression check that prevents the historical ECGData integrity claim from being promoted without a receipt. CI validates offline tooling/specifications and synthetic fixtures, not full-cohort scientific validity.
 
 ## Evidence levels
 

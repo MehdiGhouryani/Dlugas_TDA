@@ -158,11 +158,12 @@ Grid مقاله:
 متن مقاله ۱۰٬۶۰۵ سیگنال با Lead II غیرخالی گزارش می‌کند. مقالهٔ معرفی دیتاست ۱۰٬۶۴۶ ECG دوازده‌لیدی را گزارش می‌کند. توزیع rhythm مقالهٔ Dlugas نیز در مقایسه با جدول مقالهٔ دیتاست، ۴۱ رکورد کمتر دارد؛ اختلاف شمارش عمدتاً در SVT (۴۰) و SB (۱) دیده می‌شود. این اختلاف، به‌تنهایی شناسهٔ ۴۱ رکورد حذف‌شده را مشخص نمی‌کند.
 
 در مخزن فعلی یک ناسازگاری provenance وجود دارد:
-- evidence/COHORT_QC_AGGREGATE.json ادعا می‌کند ۱۰٬۶۴۶ رکورد Lead II از آزمون فیزیکی عبور کرده و archive size/MD5 معتبر بوده است.
-- evidence/SOURCES.json برای ECGData.zip هنوز full_file_downloaded=false و full_file_md5_verified=false دارد.
+- evidence/COHORT_QC_AGGREGATE.json نتیجهٔ تاریخی ۱۰٬۶۴۶/۱۰٬۶۴۶ را ثبت کرده و مقدار `official_size_and_md5_match` را به‌عنوان ادعای اجرای قبلی نگه داشته است؛ اما این فایل فقط رشتهٔ وضعیت را ذخیره کرده و digest/receipt واقعی یا Manifest رکوردی را در خود ندارد.
+- evidence/SOURCES.json برای ECGData.zip مقدارهای `full_file_downloaded=false` و `full_file_md5_verified=false` را ثبت می‌کند.
+- گزارش آمادگی قبلی نیز فایل آرشیو اصلی ECGData و اجرای اصلی را در workspace فعلی در دسترس نمی‌دانست.
 - مقالهٔ هدف ۱۰٬۶۰۵ Lead II غیرخالی را گزارش می‌کند.
 
-بنابراین نتیجهٔ ۱۰٬۶۴۶ در سطح aggregate ثبت شده، اما منبع و اجرای کامل آن در registry با همان ادعا سازگار نیست. تا دریافت/revalidation آرشیو و ساخت manifest شناسه‌به‌شناسه، هیچ‌یک از ۱۰٬۶۰۵ یا ۱۰٬۶۴۶ را به‌عنوان cohort نهایی بازتولید مقاله قفل نمی‌کنیم. حذف ۴۱ رکورد حدسی ممنوع است.
+پس ۱۰٬۶۴۶/۱۰٬۶۴۶ را فقط به‌عنوان **نتیجهٔ aggregate تاریخی گزارش‌شده** حفظ می‌کنیم، نه نتیجه‌ای که در workspace فعلی مستقل قابل‌بازتولید باشد. ادعای MD5 نیز تا دریافت فایل و ساخت receipt جدید تأییدشده محسوب نمی‌شود. هیچ‌یک از ۱۰٬۶۰۵ یا ۱۰٬۶۴۶ را بدون manifest شناسه‌به‌شناسه cohort نهایی قفل نمی‌کنیم؛ حذف ۴۱ رکورد حدسی ممنوع است.
 
 ## ۴. تحقیقات تکمیلی و پیامدهای فنی
 
@@ -222,3 +223,8 @@ Baseline insertion تعداد زیادی نقطهٔ دقیقاً هم‌خط ر�
 - [Alpha-complex degeneracy background](https://drops.dagstuhl.de/opus/volltexte/2020/12175/pdf/LIPIcs-SoCG-2020-17.pdf)
 
 این سند ممیزی و قفل‌کردن مسیر تحقیق است؛ به‌خودی‌خود اجرای Full Cohort یا اعتبارسنجی detector را ادعا نمی‌کند.
+
+
+## به‌روزرسانی اجرایی — archive fingerprinting (2026-12-12)
+
+در نوت‌بوک، `fingerprint_file()` اکنون SHA-256 و MD5 را در یک خواندن ترتیبی محاسبه می‌کند و نتیجه را با path، size، mtime، ctime و inode در حافظهٔ همان kernel cache می‌کند. `verify_official_ecg_archive()` همین fingerprint را با size/MD5 رسمی Figshare تطبیق می‌دهد. `audit_cohort_chunk()`، `merge_audit_chunks()` و `build_batch_manifest()` می‌توانند همان receipt را مصرف کنند؛ بنابراین پردازش chunkها نباید برای هر chunk دوباره آرشیو ۷۵۴ MB را hash کند. در شروع kernel جدید باید receipt دوباره از فایل موجود ساخته شود. Fingerprint عمومی به‌تنهایی تأیید رسمی نیست؛ status آن `fingerprinted_unverified` می‌ماند تا تابع رسمی آن را تأیید کند.
