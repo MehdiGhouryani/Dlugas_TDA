@@ -65,6 +65,73 @@ class HomCloudPDGMIntegration(unittest.TestCase):
         self.assertTrue(diagonal[0]["matched_to_diagonal"])
         self.assertIsNone(diagonal[0]["pair_index"])
 
+    def test_probe_loads_exact_paper_interleaving_and_reports_baseline_line(self):
+        import importlib.util
+        import numpy as np
+        import pandas as pd
+
+        path = Path(__file__).resolve().parents[1] / "research" / "probe_ecg_general_position.py"
+        spec = importlib.util.spec_from_file_location("gp_probe_geometry", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        raw = np.sin(np.linspace(0.0, 14.0 * np.pi, 5000)) + 0.07 * np.cos(np.linspace(0.0, 3.0 * np.pi, 5000))
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "synthetic.csv"
+            pd.DataFrame({" II ": raw}).to_csv(csv_path, index=False)
+            cloud, baseline = module.load_paper_cloud(csv_path)
+
+        normalized = (raw - raw.min()) / np.ptp(raw)
+        self.assertEqual(cloud.shape, (10000, 2))
+        np.testing.assert_allclose(cloud[:, 0], np.arange(1, 10001) / 1000.0, rtol=0, atol=0)
+        np.testing.assert_allclose(cloud[0::2, 1], baseline, rtol=0, atol=0)
+        np.testing.assert_allclose(cloud[1::2, 1], normalized, rtol=0, atol=0)
+        report = module.general_position_report(cloud, baseline)
+        self.assertEqual(report["status"], "known_violation")
+        self.assertEqual(report["baseline_line_points"], 5000)
+        self.assertEqual(report["baseline_line_collinear_triples_lower_bound"], 20820835000)
+
+    def test_probe_run_accepts_multiple_records_without_emitting_paths(self):
+        import importlib.util
+        from unittest.mock import patch
+        import numpy as np
+
+        path = Path(__file__).resolve().parents[1] / "research" / "probe_ecg_general_position.py"
+        spec = importlib.util.spec_from_file_location("gp_probe_multi", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        cloud = np.column_stack((np.arange(10000) / 1000.0, np.zeros(10000)))
+        base_result = {
+            "finite_h1": 1,
+            "top30_persistence": [0.2],
+            "top_pair_records": [{
+                "reference_rank": 1, "pair_index": 0, "birth": 0.1, "death": 0.3,
+                "persistence": 0.2, "birth_death_linf": 0.0,
+                "matched_to_diagonal": False, "boundary_indices": [1, 2],
+                "centroid": [0.0015, 0.2],
+            }],
+            "_finite_births": np.asarray([0.1]),
+            "_finite_deaths": np.asarray([0.3]),
+            "elapsed_seconds": 0.01,
+            "pdgm_bytes": 10,
+        }
+        candidate_result = dict(base_result)
+        candidate_result["top_pair_records"] = [dict(base_result["top_pair_records"][0])]
+        candidate_result["top_pair_records"][0]["birth_death_linf"] = 0.0
+        with patch.object(module, "load_paper_cloud", return_value=(cloud, 0.5)), \
+             patch.object(module, "run_variant", side_effect=[base_result, candidate_result, base_result, candidate_result]), \
+             patch.object(module, "compare", return_value={"bottleneck_linf": 0.0}):
+            result = module.run(
+                [Path("record_a.csv"), Path("record_b.csv")],
+                scales=[1e-10], seeds=[7], max_pairs=1
+            )
+        self.assertEqual(result["input_record_count"], 2)
+        self.assertEqual([item["input_index"] for item in result["records"]], [1, 2])
+        self.assertEqual(len(result["records"][0]["variants"]), 1)
+        self.assertNotIn("record_a.csv", json.dumps(result))
+        self.assertNotIn("record_b.csv", json.dumps(result))
+
     def test_pdgm_roundtrip_preserves_diagram_and_optimal_volume(self):
         import homcloud.interface as hc
         import numpy as np
