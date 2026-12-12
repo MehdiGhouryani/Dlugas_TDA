@@ -882,12 +882,13 @@ class NotebookCore(unittest.TestCase):
         def fake_preflight(**kwargs):
             calls.append(kwargs)
             return {'packages': {}, 'cpu_count': 2, 'memory_total_mb': 4096, 'disk_free_gb': 10}
-        def fake_probe(paths, scales, seeds, max_pairs, output_path):
+        def fake_probe(paths, scales, seeds, max_pairs, cache_dir, output_path):
             self.assertEqual(paths, ['local-a.csv'])
             return {
                 'status': 'exploratory_only_not_approved_for_paper_reproduction',
                 'input_record_count': 1, 'variant_count': len(scales) * len(seeds),
                 'promotion_decision': 'none',
+                'geometry_cache_hits': 0, 'representative_cache_hits': 0,
             }
         with tempfile.TemporaryDirectory() as tmp:
             config = dict(
