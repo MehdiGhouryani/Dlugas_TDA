@@ -86,3 +86,13 @@ The first complete 48-record run used a project one-to-one nearest matcher. Its 
 - pool TP and denominators across all records instead of averaging percentages.
 
 The paper's 99.65% / 99.77% will be compared primarily against the official bxb default-window aggregate. The custom matcher remains diagnostic only.
+
+
+## نتیجهٔ full MIT-BIH و گام بعدی
+
+اعتبارسنجی full MIT-BIH با WFDB `bxb` روی ۴۸ رکورد کامل شد. هیچ source/configuration بررسی‌شده هر دو معیار 99.65% Sensitivity و 99.77% PPV مقاله را هم‌زمان بازتولید نکرد:
+- WQRS 2002 native250/mains60: 99.0045% / 99.7075%.
+- WQRS 2010 native250/mains60: 99.7461% / 99.0909%.
+- WQRS 2010 internal120/mains60: 99.6447% / 99.2297%.
+
+نتایج در `research/WQRS_MITDB_BXB_SUMMARY_2026-12-12.json` ذخیره شده‌اند. گام بعدی، بررسی اختلاف paper-text با source کد (به‌ویژه ۱۰ ثانیه threshold learning و local min/max با آستانه‌های 1/100 و 1/20 و اصلاح ±۲۰ ms)، سپس اجرای QTDB onset validation گسترده‌تر است. هیچ detector هنوز به TDA batch متصل نمی‌شود.
