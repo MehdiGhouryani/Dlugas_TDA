@@ -385,6 +385,14 @@ class NotebookCore(unittest.TestCase):
             merged = json.loads(Path(third['merged_audit_path']).read_text())
             self.assertEqual(merged['records'][0]['status'], 'ok')
             self.assertTrue(merged['integrity_sha256'])
+            second_chunk = root/'audit'/'audit_000002_000004.json'
+            second_document = json.loads(second_chunk.read_text())
+            second_document['records'][0] = 'malformed-record-entry'
+            second_chunk.write_text(json.dumps(second_document))
+            fourth = self.scope['run_cohort_audit'](diagnostics, archive, root/'audit', **kwargs)
+            self.assertEqual((fourth['processed_chunks'], fourth['reused_chunks']), (1, 1))
+            repaired = json.loads(Path(fourth['merged_audit_path']).read_text())
+            self.assertEqual(repaired['records'][2]['status'], 'ok')
 
     def test_incomplete_or_unverified_audit_cannot_build_batch_manifest(self):
         import hashlib
