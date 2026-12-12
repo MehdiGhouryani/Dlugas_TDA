@@ -4,6 +4,7 @@ The same verified local MIT-BIH download is reused for both pinned WQRS
 revisions. The output is a research artifact, not an exact WFDB bxb result.
 """
 import argparse
+import hashlib
 import importlib.metadata
 import json
 import os
@@ -44,16 +45,26 @@ def download_records(destination):
     return paths
 
 
-def run_full(wqrs_2002, wqrs_2010, bxb_executable, xform_executable, data_dir, threshold_microvolts=100,
-             tolerance_seconds=0.15):
+def file_sha256(path):
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def run_full(wqrs_2002, wqrs_2010, wqrs_paper_text, bxb_executable, xform_executable,
+             data_dir, threshold_microvolts=100, tolerance_seconds=0.15):
     record_paths = download_records(data_dir)
     compiler = os.environ.get("MITDB_C_COMPILER_VERSION", "not-recorded")
     c_library = os.environ.get("MITDB_WFDB_C_VERSION", "10.7.0")
     detectors = {}
-    for name, executable in (
-        ("wqrs_2002", Path(wqrs_2002).resolve()),
-        ("wqrs_2010", Path(wqrs_2010).resolve()),
-    ):
+    detector_specs = (
+        ("wqrs_2002", Path(wqrs_2002).resolve(), SOURCE_COMMITS["wqrs_2002"]),
+        ("wqrs_2010", Path(wqrs_2010).resolve(), SOURCE_COMMITS["wqrs_2010"]),
+        ("wqrs_paper_text", Path(wqrs_paper_text).resolve(), SOURCE_COMMITS["wqrs_2010"]),
+    )
+    for name, executable, source_commit in detector_specs:
         if not executable.is_file():
             raise FileNotFoundError(f"Missing WQRS binary: {executable}")
         result = run(
@@ -61,7 +72,7 @@ def run_full(wqrs_2002, wqrs_2010, bxb_executable, xform_executable, data_dir, t
             executable,
             threshold_microvolts=threshold_microvolts,
             tolerance_seconds=tolerance_seconds,
-            source_commit=SOURCE_COMMITS[name],
+            source_commit=source_commit,
             bxb_executable=bxb_executable,
             xform_executable=xform_executable,
         )
@@ -71,6 +82,21 @@ def run_full(wqrs_2002, wqrs_2010, bxb_executable, xform_executable, data_dir, t
             "wfdb_c_library_version": c_library,
             "c_compiler": compiler,
         })
+        if name == "wqrs_paper_text":
+            variant_source = Path(__file__).with_name("wqrs_paper_text.c")
+            result["source_variant"] = {
+                "name": "paper_text_onset_candidate",
+                "base_source_commit": SOURCE_COMMITS["wqrs_2010"],
+                "source_file": "research/wqrs_paper_text.c",
+                "source_file_sha256": file_sha256(variant_source),
+                "changes": [
+                    "10-second initial threshold-learning interval",
+                    "local onset level Lmin + (Lmax-Lmin)/100",
+                    "local QRS-end level Lmax - (Lmax-Lmin)/20",
+                    "fixed -20 ms onset and +20 ms end corrections",
+                ],
+                "not_a_claim_of_complete_paper_reimplementation": True,
+            }
         detectors[name] = result
     return {
         "schema_version": 1,
@@ -98,6 +124,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wqrs-2002", type=Path, required=True)
     parser.add_argument("--wqrs-2010", type=Path, required=True)
+    parser.add_argument("--wqrs-paper-text", type=Path, required=True)
     parser.add_argument("--bxb", type=Path, required=True)
     parser.add_argument("--xform", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, default=Path("data/mitdb"))
@@ -110,6 +137,7 @@ if __name__ == "__main__":
     report = run_full(
         args.wqrs_2002,
         args.wqrs_2010,
+        args.wqrs_paper_text,
         args.bxb,
         args.xform,
         args.data_dir,

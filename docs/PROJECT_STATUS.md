@@ -85,3 +85,6 @@ A dedicated Actions workflow now builds the historical 2002 and maintained 2010 
 ## MIT-BIH full benchmark result — 2026-12-12
 
 All 48 MIT-BIH records and 109,494 beat references were processed with WFDB bxb. The 2002 native 250 Hz / 60 Hz mode produced 99.0045% sensitivity and 99.7075% PPV; the 2010 equivalent produced 99.7461% and 99.0909%. WQRS 2010 with internal 120 Hz resampling produced 99.6447% and 99.2297%. The paper reference is 99.65% / 99.77%; no tested configuration matches both simultaneously. The summary JSON stores all mode/window aggregates and exact source/binary provenance. Do not promote either detector to production based on MIT-BIH alone.
+
+
+A controlled paper-text WQRS candidate was added at `research/wqrs_paper_text.c`; the next full MIT-BIH Actions run compares it with both official source revisions using the same WFDB xform and bxb toolchain. It is explicitly research-only until the result is reviewed.

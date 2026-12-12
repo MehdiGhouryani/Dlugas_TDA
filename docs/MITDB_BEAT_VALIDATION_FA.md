@@ -84,3 +84,8 @@ The script reads signal 0 and dense `atr` beat annotations, resamples the physic
 
 
 مقایسهٔ ۳۶۰→۲۵۰ Hz با SciPy polyphase نیز جداگانه اجرا شد؛ تغییر resampler به WFDB xform اختلاف‌ها را اندکی جابه‌جا کرد، اما نتیجهٔ علمی را عوض نکرد و هیچ‌کدام از sourceها هر دو معیار مقاله را بازتولید نکردند.
+
+
+## کاندیدای paper-text برای onset
+
+یک نسخهٔ پژوهشی مشتق‌شده از WQRS سال ۲۰۱۰ در `research/wqrs_paper_text.c` اضافه شده است. این نسخه دورهٔ threshold learning را ۱۰ ثانیه می‌کند، onset را با سطح `Lmin + ΔL/100` و end را با `Lmax - ΔL/20` پیدا می‌کند و اصلاح ثابت `-20 ms` و `+20 ms` را اعمال می‌کند. بخش adaptive threshold، curve-length transform، filtering و eye-closing از source ۲۰۱۰ به ارث رسیده است؛ بنابراین این candidate، پیاده‌سازی کامل مقاله محسوب نمی‌شود. workflow آن را کنار دو source رسمی روی تمام MIT-BIH با bxb مقایسه می‌کند.

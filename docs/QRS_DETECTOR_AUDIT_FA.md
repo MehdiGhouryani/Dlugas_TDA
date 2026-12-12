@@ -149,3 +149,8 @@ source مرجع WFDB با commit ثبت‌شده به‌صورت محلی compil
 در resampling داخلی 120 Hz، WQRS 2010 به Sensitivity=99.6447% و PPV=99.2297% رسید. هیچ تنظیم بررسی‌شده هر دو معیار را هم‌زمان بازتولید نکرد. این فاصله را پنهان یا با انتخاب پسینی threshold تنظیم نمی‌کنیم؛ ابتدا باید اختلاف پیاده‌سازی paper-text، کالیبراسیون و پروتکل resampling بررسی شود.
 
 نتیجهٔ machine-readable در `research/WQRS_MITDB_BXB_SUMMARY_2026-12-12.json` است. این benchmark، onset timing و عملکرد Chapman را تأیید نمی‌کند.
+
+
+## ۱۰. کاندیدای اصلاح‌شده بر اساس متن مقاله
+
+برای بررسی فاصلهٔ source رسمی با توصیف مقاله، یک variant پژوهشی مشتق از source ۲۰۱۰ ساخته شد. تغییرها شامل learning interval برابر ۱۰ ثانیه، onset/end بر اساس local min/max و سطوح ΔL/100 و ΔL/20، و اصلاح زمانی ثابت -20/+20 ms هستند. فیلتر، curve-length transform و adaptive threshold همچنان از source ۲۰۱۰ هستند. این variant در `research/wqrs_paper_text.c` ثبت شده و workflow آن را روی تمام MIT-BIH با WFDB bxb مقایسه می‌کند؛ هنوز هیچ فرضی دربارهٔ بهتر بودن آن نداریم.
