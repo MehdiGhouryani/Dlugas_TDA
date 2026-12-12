@@ -416,12 +416,24 @@ class NotebookCore(unittest.TestCase):
             self.assertEqual((first['selected'], first['completed'], first['cache_hits']), (1, 1, 0))
             self.assertEqual(first['status'], 'PARTIAL')
             self.assertFalse(first['cohort_complete'])
-            config['record_limit'] = 2
+            # Process a disjoint second chunk; cohort completion aggregates both chunk receipts.
+            config['record_offset'] = 1
+            second_chunk = self.scope['run_batch'](config)
+            self.assertEqual((second_chunk['selected'], second_chunk['completed'], second_chunk['failed']), (1, 1, 0))
+            self.assertEqual(second_chunk['resumed_records'], 0)
+            self.assertEqual(second_chunk['cohort_completed_records'], 2)
+            self.assertEqual(second_chunk['cohort_remaining_records'], 0)
+            self.assertEqual(second_chunk['status'], 'COMPLETED')
+            self.assertTrue(second_chunk['cohort_complete'])
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(signature_calls), 2)
+
+            # Re-running an already completed chunk reuses its feature artifact without loading ECG.
+            config['record_offset'] = 0
             resumed = self.scope['run_batch'](config)
-            self.assertEqual((resumed['completed'], resumed['failed'], resumed['cache_hits']), (2, 0, 0))
+            self.assertEqual((resumed['completed'], resumed['failed'], resumed['cache_hits']), (1, 0, 0))
             self.assertEqual(resumed['resumed_records'], 1)
             self.assertEqual(resumed['feature_artifact_cache_hits'], 1)
-            self.assertEqual(resumed['status'], 'COMPLETED')
             self.assertTrue(resumed['cohort_complete'])
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(signature_calls), 2)
@@ -438,8 +450,9 @@ class NotebookCore(unittest.TestCase):
             state = json.loads(state_path.read_text())
             (tmp/'features'/state['artifact_name']).write_text('{}')
             repaired = self.scope['run_batch'](config)
-            self.assertEqual((repaired['completed'], repaired['failed']), (2, 0))
-            self.assertEqual(repaired['resumed_records'], 1)
+            self.assertEqual((repaired['completed'], repaired['failed']), (1, 0))
+            self.assertEqual(repaired['resumed_records'], 0)
+            self.assertTrue(repaired['cohort_complete'])
             self.assertEqual(len(calls), 2)  # TDA geometry/candidate cache avoids recomputation.
             self.assertEqual(len(signature_calls), 3)  # Corrupt feature artifact is rebuilt from cached TDA.
             self.assertEqual(repaired['cache_hits'], 1)
