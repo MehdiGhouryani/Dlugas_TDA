@@ -1,0 +1,84 @@
+name: QTDB channel-aware QRS onset benchmark
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "research/run_qtdb_onset_benchmark.py"
+      - "research/wqrs_paper_text.c"
+      - "tests/test_wqrs_research.py"
+      - ".github/workflows/qtdb-onset-benchmark.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qtdb-onset:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install native build prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential libcurl4-openssl-dev libexpat1-dev
+
+      - name: Build pinned WFDB C library
+        run: |
+          git clone https://github.com/bemoody/wfdb.git /tmp/wfdb
+          cd /tmp/wfdb
+          git checkout 10.7.0
+          ./configure --without-netfiles
+          sudo make -C lib install
+          sudo make -C data install
+          sudo ldconfig
+
+      - name: Compile WQRS 2010 and paper-text candidate
+        run: |
+          mkdir -p bin
+          cd /tmp/wfdb
+          git show dab2ba403d46648fa314667c9b5400daa0d77ff4:app/wqrs.c > /tmp/wqrs-2010.c
+          cd "$GITHUB_WORKSPACE"
+          gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-2010 /tmp/wqrs-2010.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
+          gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-paper-text research/wqrs_paper_text.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
+
+      - name: Install pinned Python WFDB
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "wfdb==6.2.0" "numpy==2.3.5"
+
+      - name: Download QTDB v1.0.0 records and q1c annotations
+        run: |
+          python - <<'PY'
+          import wfdb
+          wfdb.dl_database("qtdb", dl_dir="./data/qtdb", annotators=["q1c"], keep_subdirs=False)
+          PY
+
+      - name: Run independent channel-aware QTDB onset benchmark
+        env:
+          LD_LIBRARY_PATH: /usr/local/lib
+        run: |
+          mkdir -p results
+          python research/run_qtdb_onset_benchmark.py \
+            --data-dir ./data/qtdb \
+            --wqrs-2010 ./bin/wqrs-2010 \
+            --wqrs-paper-text ./bin/wqrs-paper-text \
+            --threshold-microvolts 100 \
+            --output ./results/qtdb_q1c_onset_benchmark.json
+
+      - name: Upload QTDB onset results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qtdb-q1c-onset-benchmark
+          path: results/
+          if-no-files-found: warn
+          retention-days: 30
