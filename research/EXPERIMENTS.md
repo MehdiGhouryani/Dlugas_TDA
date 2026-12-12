@@ -106,7 +106,7 @@ The paper-text point construction inserts 5,000 baseline points on one horizonta
 
 ## E17 — Real-ECG General Position perturbation sensitivity probe
 
-Use `research/probe_ecg_general_position.py` on one locally verified 5,000-sample Lead-II CSV. It preserves the exact paper-text cloud as the unperturbed baseline, then applies explicitly labeled deterministic Gaussian amplitude jitter to inserted baseline points only. It compares finite H1 count, top-30 persistence ranks, top-pair boundary-index Jaccard and centroid changes. The probe emits aggregate data only and does not write ECG samples or record IDs.
+Use `research/probe_ecg_general_position.py` on one locally verified 5,000-sample Lead-II CSV. It preserves the exact paper-text cloud as the unperturbed baseline, then applies explicitly labeled deterministic Gaussian amplitude jitter to inserted baseline points only. It compares finite H1 count, top-30 persistence ranks, top-pair boundary-index Jaccard and centroid changes. The probe emits record-level-derived geometry metrics, but no ECG samples or record IDs. Keep its JSON output local; do not commit it to the public repository.
 
 Example in Kaggle after official input verification:
 

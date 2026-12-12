@@ -113,7 +113,7 @@ The full QTDB q1c run (105 records, 3,623 expert-selected onsets) and full MIT-B
 
 ## Current detector decision
 
-WQRS 2010 is the strongest measured onset baseline on the independent QTDB q1c cohort (99.696% coverage at ±60 ms, 20 ms absolute-error p90). Paper-text v2 is source-method corrected but does not improve q1c onset coverage (92.161% at ±60 ms) and does not reproduce both MIT-BIH paper metrics. Neither is approved for Chapman TDA extraction. The exact target-domain fiducial check on Chapman SB records 15/16 and disagreement cases remains blocked until the historical v1.0.5 notebook, its original run artifact, and the exact 22-record audit CSV/manifest are restored.
+WQRS 2010 is the strongest measured onset baseline on the independent QTDB q1c cohort (99.696% coverage at ±60 ms, 20 ms absolute-error p90). Paper-text v2 is source-method corrected but does not improve q1c onset coverage (92.161% at ±60 ms) and does not reproduce both MIT-BIH paper metrics. Neither is approved for Chapman TDA extraction. The exact target-domain fiducial check on Chapman SB records 15/16 and disagreement cases remains blocked until the historical v1.0.5 notebook and original run artifact are restored. The Version 18 22-record audit CSV is now available in the user's uploaded audit bundle and retained locally; it is not published to this public repository.
 
 
 ## Split TDA geometry cache — implementation committed, runtime gate pending (2026-12-12)

@@ -2,7 +2,7 @@
 
 The exact paper-text cloud is preserved as the unperturbed baseline. Variants perturb
 only inserted baseline-point amplitudes by deterministic, explicitly non-paper jitter.
-The script emits aggregate summaries only; it never writes ECG samples or record IDs.
+The script emits record-level-derived geometry summaries only; it never writes ECG samples or record IDs. Its JSON output must remain local and must not be committed to this public repository.
 """
 import argparse
 import importlib.metadata
@@ -148,6 +148,7 @@ def run(path, scales, seeds, max_pairs):
         "variants": variants,
         "acceptance_thresholds_set": False,
         "promotion_decision": "none; all perturbation variants are explicit method deviations",
+        "output_handling": "record-level derived metrics; keep local and do not commit to public Git",
         "versions": {x: importlib.metadata.version(x) for x in ("homcloud", "numpy", "scipy", "pulp", "pandas")},
         "limitations": [
             "breaking the baseline line is not a proof of full General Position",
