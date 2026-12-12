@@ -17,7 +17,7 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 | Full-cohort TDA and feature matrices | 15% | 0% |
 | Full classification, tables and figures | 10% | 0% |
 
-Weighted estimate: 46.5%, rounded to 47%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 22-record historical TDA pilot, 4,446-candidate model engine and 82+5 passing CI tests are engineering/research readiness evidence. They are not full-cohort TDA or real-cohort classification results. The next major progress milestone is the three-record Chapman HomCloud sensitivity run, followed by the 100-record TDA resource benchmark and then resumable full-cohort execution.
+Weighted estimate: 46.5%, rounded to 47%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 4,446-candidate model engine and 82+5 passing CI tests are engineering/research readiness evidence. The historical TDA pilot covers 22/10,646 records (0.21%) and is not a current full-cohort run; real-cohort classification remains 0/4,446 candidates and 0/22,230 fold evaluations. No Tables 2–4 or Figures 8–13 have been reconstructed from a full real-cohort run. The next major progress milestone is the three-record Chapman HomCloud sensitivity run, followed by the 100-record TDA resource benchmark and then resumable full-cohort execution.
 
 
 ## Targeted Chapman raw-sample preflight — 2026-12-12
