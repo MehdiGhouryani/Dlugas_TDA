@@ -8,7 +8,11 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 
 ## Start here
 
-- [Development notebook](notebooks/DLUGAS_UNIFIED.ipynb) — first new implementation, including resumable Figshare intake, integrity-sealed resumable cohort QC and explicit archive verification; see current limitations.
+- [Development notebook](notebooks/DLUGAS_UNIFIED.ipynb) — current implementation for TDA, features, cache and diagnostic classification; see current limitations.
+- [Official cohort audit runner](notebooks/DLUGAS_COHORT_AUDIT_RUNNER.ipynb) — dedicated Kaggle intake and physical Lead-II QC runner.
+- [Executed cohort audit snapshot](notebooks/runs/2026-12-12/DLUGAS_COHORT_AUDIT_RUNNER_EXECUTED.ipynb) — the uploaded, output-bearing Kaggle notebook, preserved separately from the clean source.
+- [Version 18 audit archive receipt](research/archive/version18/README.md) — checksums, findings and public-repository handling.
+- [Cohort QC run summary](research/COHORT_AUDIT_RUN_2026-12-12.json) — aggregate execution metrics and provenance notes.
 - [Current project state](docs/PROJECT_STATUS.md) — the authoritative current status; read before historical notes.
 - [Deep paper and author-code review](docs/PAPER_DEEP_REVIEW_FA.md) — full method reconstruction, source-level discrepancies and external research.
 - [Paper-text method specification](docs/PAPER_METHOD_SPEC_FA.md) — formulas, exact feature schema, and distinctions from author-code behavior.
@@ -24,7 +28,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 
 | Path | Purpose |
 |---|---|
-| notebooks/ | One development notebook; previous v1.0.5 remains unavailable |
+| notebooks/ | Development notebook, cohort audit runner and immutable executed-run snapshots; previous v1.0.5 remains unavailable |
 | configs/ | Draft method contract and complete model grid |
 | docs/ | Current findings, decisions and handoff |
 | evidence/ | Small provenance and audit files; no ECG traces |
@@ -53,7 +57,7 @@ Author source: [hdlugas/ekg_tda_arrhythmia_detection](https://github.com/hdlugas
 
 Source data: official Figshare release metadata identifies 10,646 indexed records. The paper reports 10,605 non-empty Lead II signals. A historical aggregate QC file reports 10,646/10,646 passing, but it does not retain the archive digest receipt or record-level manifest; the source registry records the 754,581,129-byte ECGData.zip as not fully downloaded/MD5-verified. Treat both archive integrity and cohort membership as unresolved until the exact bytes and per-record manifest are revalidated. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
 
-This repository is public. It stores code, method decisions and small provenance/audit summaries. ECG archives, workbook patient metadata, runtime caches and large outputs stay outside Git. Original audit documents and record-level files are not published. The verification tool accepts a local private audit bundle and emits aggregate results only. No patient-level Diagnostics rows, ECG filenames, or private conversation transcript are committed.
+This repository is public. It stores code, method decisions, small aggregate evidence and non-sensitive execution snapshots. ECG archives, workbook patient metadata, record-level audit CSVs, runtime caches and large outputs stay outside Git. The Version 18 archive receipt and aggregate findings are committed; the per-record CSV remains local and is identified only by its SHA-256. No patient-level Diagnostics rows, ECG filenames, or private conversation transcript are committed.
 
 ## Completion means
 

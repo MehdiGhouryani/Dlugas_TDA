@@ -2,6 +2,17 @@
 
 This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed for WQRS 2010 and paper-text v1/v2; no detector approved for Chapman; CI passes 67 tests; paper GBM targets are captured in configs/paper_targets.json.
 
+
+## Newly archived user-provided evidence — 2026-12-12
+
+- The uploaded `dlugas-ecg-tda-full-reproduction.ipynb` has been preserved unchanged at `notebooks/runs/2026-12-12/DLUGAS_COHORT_AUDIT_RUNNER_EXECUTED.ipynb`. Its 21 cell source bodies match the clean `notebooks/DLUGAS_COHORT_AUDIT_RUNNER.ipynb`; the archived copy additionally retains Papermill execution metadata and the run output. Uploaded-file SHA-256: `6411070b7c53427eaa46de1fae2cf83b7382051b0d84ce7db1c9cd846803a402`.
+- The run metadata records Papermill 2.7.0, Python 3.13.16, start/end 03:16:28–03:17:56 UTC, duration 88.108 s and no exception. The output confirms 10,646/10,646 physical Lead-II QC records `ok`, 107 chunks, 0 reused chunks, 68.0524 s audit time, 156.438 records/s and 3,509,689 output bytes. This run is QC only; it does not run TDA or classification.
+- Kaggle metadata lists `nvidiaTeslaT4` as the accelerator but `isGpuEnabled=false`; do not describe this run as GPU-accelerated.
+- The uploaded Version 18 audit bundle is 124,011 bytes, SHA-256 `32eba5b6719ed59446b85d80e3bc56bc307e4971da0d855b83adcf5c8731790f`. Its five members and four declared SHA-256 checksums were independently checked; all four match. The archive receipt and integrity JSON are retained under `research/archive/version18/`.
+- The bundle's record-level CSV is not committed because this is a public repository and it contains record-level ECG-derived metadata. Its SHA-256 is retained in the archive checksum list. The full original Version 18 ZIP is therefore not copied into Git.
+- The bundle does not contain the original 2,852,847-byte v1.0.5 execution artifact; it contains an integrity receipt for that artifact. The historical v1.0.5 Notebook and its original ZIP remain unrecovered.
+- The file named `DLUGAS_FULL_REPRODUCTION_MASTER_v3_5.md` internally identifies itself as version 3.4 (2026-12-11). Its historical notes are not authoritative over this file; sections 35 onward supersede earlier sections, and this current status remains authoritative.
+
 ## Current repository state
 
 - Default branch: main. All current work is committed directly to main; no other branch is part of this workflow.

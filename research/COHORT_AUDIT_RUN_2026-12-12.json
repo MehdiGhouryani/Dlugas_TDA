@@ -3,8 +3,10 @@
   "run_date": "2026-12-12",
   "source": "user-provided Kaggle execution log",
   "environment": {
-    "accelerator": "GPU T4 x2",
-    "reported_output_mb": 759.07
+    "accelerator": "nvidiaTeslaT4",
+    "reported_output_mb": 759.07,
+    "gpu_enabled": false,
+    "metadata_note": "Kaggle notebook metadata reports nvidiaTeslaT4 but isGpuEnabled=false; the cohort QC run must not be described as GPU-accelerated."
   },
   "audit": {
     "complete": true,
@@ -48,5 +50,17 @@
   "outputs": {
     "summary_path": "/kaggle/working/dlugas_audit/cohort_audit_summary.json",
     "record_level_path": "/kaggle/working/dlugas_audit/cohort_audit.json"
+  },
+  "executed_notebook": {
+    "filename": "dlugas-ecg-tda-full-reproduction.ipynb",
+    "archived_path": "notebooks/runs/2026-12-12/DLUGAS_COHORT_AUDIT_RUNNER_EXECUTED.ipynb",
+    "sha256": "6411070b7c53427eaa46de1fae2cf83b7382051b0d84ce7db1c9cd846803a402",
+    "papermill_version": "2.7.0",
+    "python_version": "3.13.16",
+    "start_time_utc": "2026-12-12T03:16:28.319073+00:00",
+    "end_time_utc": "2026-12-12T03:17:56.42738+00:00",
+    "duration_seconds": 88.108307,
+    "exception": null,
+    "source_cells_match": "notebooks/DLUGAS_COHORT_AUDIT_RUNNER.ipynb"
   }
 }
