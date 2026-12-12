@@ -49,3 +49,16 @@
 ## Benchmarkهای مقاله
 
 اعداد مدل Gradient Boosted Decision Tree از جداول ۲ تا ۴ مقاله در `configs/paper_targets.json` ثبت شده‌اند. این‌ها میانگین و SD پنج fold هستند و فقط reference برای مقایسه‌اند؛ نباید با tuning نشت‌دار یا انتخاب روی test fold به آن‌ها برسیم. تست‌های CI اکنون صحت اعداد کلیدی F1 و N بهینه را هم کنترل می‌کنند.
+
+
+## فرصت بهینه‌سازی TDA پیش از Full Cohort
+
+بررسی API رسمی HomCloud نشان داد `PDList.from_alpha_filtration(..., save_to=...)` می‌تواند فایل diagram را ذخیره کند و همان فایل با `PDList(path)` دوباره باز شود؛ ذخیرهٔ `save_boundary_map=True` برای volume-optimal cycles و `save_phtrees=True` برای PH-tree نیز پشتیبانی شده است. مرجع: https://homcloud.dev/python-api/interface
+
+در notebook فعلی، `cached_tda` کلید cache را به QRS markerها وابسته می‌کند و PDGM داخل `TemporaryDirectory` ساخته و سپس حذف می‌شود. بنابراین تغییر detector یا QRS markers می‌تواند Alpha filtration گران‌قیمت را دوباره اجرا کند، با اینکه خود point cloud و persistence diagram تغییر نکرده‌اند.
+
+بهینه‌سازی بعدی باید دو لایهٔ مستقل بسازد:
+1. **Geometry cache:** source signal hash + preprocessing/time-grid policy + HomCloud version + Alpha options → فایل PDGM پایدار با boundary map و PH-tree؛ مستقل از QRS.
+2. **Candidate/feature cache:** PDGM hash + QRS marker hash + strict cycle filter + N + feature contract → representative/eligibility/effective coordinates/features.
+
+این تغییر باید پیش از full TDA اجرا و با تست ثابت شود که تغییر QRS markers باعث cache hit در geometry و recomputation فقط در downstream candidate layer می‌شود. تا وقتی round-trip واقعی PDGM و optimal-volume parity در محیط HomCloud تأیید نشده، cache فعلی را حذف یا مهاجرت خودکار نکن.
