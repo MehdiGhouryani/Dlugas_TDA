@@ -614,13 +614,17 @@ class NotebookCore(unittest.TestCase):
         np = self.scope['np']
         calls = []
         cycles = [{'p':.2,'birth':.1,'death':.3,'T':1.,'A':.2,'x':.1,'y':-.2,'index':i} for i in range(5)]
-        def fake_tda(cloud, baseline, qrs, max_cycles):
+        def fake_geometry(raw, fs, cache_dir, cloud=None, baseline=None, signature=None):
+            return Path(cache_dir) / 'fake.pdgm', baseline, signature, 'computed'
+        def fake_tda(*args):
             calls.append(1)
             return {'cycles':cycles,'persistence_all':[.2]*5,'finite_h1_count':5,
                     'candidates_examined':5,'all_candidates_examined':True,
                     'conditional_top_n_certificate':True,'elapsed_seconds':.01}
         with tempfile.TemporaryDirectory() as tmp, \
-             patch.dict(self.scope, {'extract_cycle_candidates':fake_tda, '_solver_fingerprint':lambda:'test'}), \
+             patch.dict(self.scope, {'cached_geometry':fake_geometry,
+                                     'extract_cycle_candidates_from_pdgm':fake_tda,
+                                     '_solver_fingerprint':lambda:'test'}), \
              patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
             tmp=Path(tmp); archive=tmp/'signals.zip'
             csv_text='II\n'+'\n'.join(map(str,np.linspace(0,1,5000)))+'\n'
