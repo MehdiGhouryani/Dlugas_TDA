@@ -16,7 +16,7 @@ Set `run_tda=True`, `run_mode='batch'`, `batch_manifest_path`, `record_offset`, 
 
 The marker values above are format examples, not annotations. Supply independently validated markers for every signal. Record IDs must be unique. Output files are atomic and local; persist the cache and output directories between Kaggle sessions. A cache hit requires matching source signal, QRS markers, exact TDA algorithm fingerprint, geometry/filter policy, CBC executable hash and dependency versions. Changing entropy mode or R peaks only recomputes features. Old v1.0.5 caches are not directly compatible with this new format.
 
-Chunk processing has been checked with synthetic input, interrupted/restarted orchestration and corruption tests. A single real signal with synthetic QRS markers was used to check that a second run hits the cache and returns identical TDA output. These checks are not detector validation or a full-cohort run. A portable checkpoint archive, complete dataset intake and classification remain to be built.
+Cohort QC now has a single `run_cohort_audit()` orchestration path, integrity-sealed chunk checkpoints, cross-session content-receipt reuse, and automatic recomputation of corrupt chunks. It has been checked with synthetic input, interrupted/restarted orchestration and corruption tests. A single real signal with synthetic QRS markers was used to check that a second run hits the cache and returns identical TDA output. These checks are not detector validation or a full-cohort run. A portable checkpoint export/import archive, automatic detector validation, real-cohort classification and final paper comparison remain to be built.
 
 ## Source-data quality audit
 
@@ -31,7 +31,19 @@ archive_fp = inputs['ecg_archive']
 
 The helper verifies exact byte size and MD5, resumes interrupted `.part` downloads using HTTP Range, and only promotes a completed file to its final path after checksum verification. The ECG archive is approximately 755 MB; the Kaggle session needs internet access and sufficient disk space. Use `include_ecg_archive=False` when only the Diagnostics workbook is needed. For files already present locally, call `verify_official_ecg_archive(zip_path)` instead.
 
-Pass the same verified `archive_fp` as `archive_fingerprint=archive_fp` to every `audit_cohort_chunk(...)` call and to `build_batch_manifest(...)`. Merge chunks with `merge_audit_chunks([chunk_paths], merged_path)` and inspect `complete` before treating the audit as cohort-wide. SHA-256 and MD5 are streamed together once per unchanged file per kernel; the cached receipt is invalidated when path/size/mtime/ctime/inode changes. A new Kaggle kernel must fingerprint the archive again. A generic fingerprint without `verify_official_ecg_archive` is explicitly unverified. All audit files are local and contain record IDs and source metadata. Call `build_batch_manifest(merged_path, markers_path, zip_path, output_path, archive_fingerprint=official_fp)` only with independently validated QRS and R-peak marker arrays; missing markers are counted, not fabricated. The XLSX reader requires `openpyxl`.
+Run the complete physical audit with one call:
+
+```python
+audit = run_cohort_audit(
+    diagnostics_path, zip_path, '/kaggle/working/dlugas_audit',
+    chunk_size=100, archive_fingerprint=archive_fp)
+print(audit['status_counts'], audit['complete'])
+```
+
+The runner validates the official archive receipt, loads Diagnostics once, opens the ZIP once, and writes deterministic 100-record chunks. Each chunk has a canonical SHA-256 integrity field. On restart it reuses only chunks matching the exact archive content hash, Diagnostics hash, record IDs, offset and QC policy; corrupted or stale chunks are recomputed. The stable content receipt deliberately excludes session-specific path/inode metadata, so verified checkpoints can be reused when identical archive bytes are restored in a new Kaggle session. The merged record-level audit and chunk files remain local; `cohort_audit_summary.json` contains aggregate counts only. The checksum detects accidental corruption, not a malicious editor who can rewrite the file and recompute its checksum.
+
+Only after `audit['complete'] is True` and the archive has passed the pinned MD5/size check may `build_batch_manifest(...)` be used. It still requires independently validated QRS-onset and R-wave marker arrays; missing markers are counted, never fabricated. A generic fingerprint without `verify_official_ecg_archive` is explicitly unverified. The XLSX reader requires `openpyxl`.
+
 
 The historical aggregate `evidence/COHORT_QC_AGGREGATE.json` records 10,646/10,646 Lead II records passing the 5,000-sample finite/nonconstant check. The original archive, digest receipt and per-record manifest are not retained in the current workspace, and `evidence/SOURCES.json` says the full archive was not downloaded/MD5-verified. Treat this as a historical aggregate claim until reproduced from the exact official bytes. The paper's 10,605 cohort still requires separate membership evidence.
 
