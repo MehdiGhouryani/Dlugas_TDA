@@ -18,5 +18,11 @@
     "no TDA or classifier execution",
     "QC pass is not clinical signal quality approval",
     "raw release only; paper cohort membership remains unresolved"
-  ]
+  ],
+  "archive_integrity_reconciliation": {
+    "status": "historical_claim_not_independently_reproducible",
+    "reported_claim": "official_size_and_md5_match",
+    "reason": "The aggregate does not retain the actual MD5/SHA-256 receipt or run log. evidence/SOURCES.json records ECGData.zip full_file_downloaded=false and full_file_md5_verified=false.",
+    "action": "Revalidate the exact official Figshare file and rerun the full cohort audit before treating 10,646/10,646 as independently verified."
+  }
 }

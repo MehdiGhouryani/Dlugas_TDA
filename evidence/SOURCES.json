@@ -155,8 +155,17 @@
     }
   ],
   "integrity_reconciliation": {
-    "status": "pending_revalidation",
-    "conflict": "COHORT_QC_AGGREGATE.json reports official archive size/MD5 match and 10,646 Lead-II passes; this registry previously recorded ECGData.zip full_file_downloaded=false and full_file_md5_verified=false.",
-    "action": "Revalidate the exact official ECGData.zip bytes and member manifest before locking 10,605 versus 10,646 paper cohort membership."
+    "status": "conflicting_unverified",
+    "historical_qc_claim": "COHORT_QC_AGGREGATE.json reports 10,646/10,646 Lead-II passes and labels archive integrity official_size_and_md5_match.",
+    "source_registry_record": "ECGData.zip article 8361860 version 1 file 15651326; size 754581129; full_file_downloaded=false; full_file_md5_verified=false.",
+    "missing_evidence": "The committed aggregate does not retain the actual MD5/SHA-256 receipt, source archive bytes, record-level audit manifest, or run log needed to reproduce the prior claim in the current workspace.",
+    "required_action": "Re-download or provide the exact pinned ECGData.zip; compute size, MD5 and SHA-256 in one pass; verify the archive; rerun the complete Lead-II audit and retain the private record manifest plus aggregate receipt. Reconcile the 10,605 versus 10,646 cohort membership before any final model run."
+  },
+  "implementation_note": {
+    "archive_fingerprint": "notebooks/DLUGAS_UNIFIED.ipynb::fingerprint_file",
+    "digest_strategy": "SHA-256 and MD5 streamed together in one read",
+    "reuse": "in-kernel cache keyed by resolved path, size, mtime_ns, ctime_ns and inode; pass the same receipt to all audit chunks and manifest join",
+    "trust_rule": "fingerprinted_unverified is not official verification; only verify_official_ecg_archive promotes it to verified",
+    "session_rule": "recompute after kernel/session restart or any file-stat change"
   }
 }

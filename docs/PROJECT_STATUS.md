@@ -1,15 +1,15 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last deep research update: paper-text and author-code source audit, QRS literature review, feature-schema reconciliation.
+This file is authoritative over historical documents. Last update: deep paper/author-code audit, CI repair, one-pass archive fingerprinting, and provenance reconciliation.
 
 ## Current repository state
 
 - Default branch: main. All current work is committed directly to main; no other branch is part of this workflow.
-- The development notebook implements paper-time-grid preprocessing, strict-filter TDA, a 5N+13 paper-text feature schema, record-level cache, chunk processing and diagnostic classification. It is not yet an end-to-end reproduction.
+- The development notebook implements paper-time-grid preprocessing, strict-filter TDA, a 5N+13 paper-text feature schema, record-level cache, chunk processing and diagnostic classification. It now fingerprints an unchanged archive once per kernel and reuses that receipt across cohort chunks; official MD5/size verification remains an explicit step. It is not yet an end-to-end reproduction.
 - The historical v1.0.5 notebook and original run artifact remain absent; the current notebook is not an audited upgrade of those missing files.
 - The new deep review is in docs/PAPER_DEEP_REVIEW_FA.md. It distinguishes PAPER_TEXT from AUTHOR_CODE_COMPAT and records source-level defects and open scientific questions.
 - No full-cohort TDA or real-cohort classification has been executed in the current repository workflow.
-- Latest verified CI before this update: run 48872473069 on commit 8bc8df7; 35/35 offline tests passed. These tests cover tooling/specifications and synthetic fixtures, not full scientific validity.
+- CI: run 48910362664 on commit 0edb898 completed successfully after fixing two test-contract assertions and the archive-fingerprint test harness. CI validates offline tooling/specifications and synthetic fixtures, not full-cohort scientific validity.
 
 ## Evidence levels
 
@@ -21,9 +21,9 @@ This file is authoritative over historical documents. Last deep research update:
 | V18 22-record audit arithmetic | Recomputed in prior audit | Record-level audit CSV |
 | Original V18 artifact CRC/SHA and 168 file checks | Reported, not reverified in current workspace | Original ZIP absent |
 | Previous notebook v1.0.5 and worker 0.6.5 | Missing | Not supplied in repository or current workspace |
-| Official ECG archive | Conflicting repository provenance | COHORT_QC aggregate says size/MD5 verified; SOURCES.json says full download/MD5 verification false |
+| Official ECG archive | Not currently reverified | The aggregate contains a historical size/MD5 claim but no retained digest receipt; SOURCES.json says the 754,581,129-byte archive was not fully downloaded or MD5-verified. Treat official integrity as unresolved until the exact file is rechecked. |
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
-| Full Lead-II physical QC | Aggregate claim only pending archive provenance reconciliation | COHORT_QC_AGGREGATE.json says 10,646/10,646; article reports 10,605 non-empty Lead II |
+| Full Lead-II physical QC | Historical aggregate result, not independently reproducible from current files | COHORT_QC_AGGREGATE.json records 10,646/10,646 passing; original archive, record manifest and run receipt are absent. The paper reports 10,605 non-empty Lead II. |
 | PH-tree/LP parity | Limited research feasibility | 40 selected boundary matches across four real ECGs; not exhaustive |
 | QRS detector | Not production-validated | QTDB selected-onset experiments; scale/rate and Chapman beat-level validation remain open |
 | Model engine | Implemented and tested on synthetic data | Full grid and real cohort not run; 4,446 candidates / 22,230 fold evaluations remain |
@@ -36,12 +36,12 @@ This file is authoritative over historical documents. Last deep research update:
 4. The author CV script swaps the stratification target for the AFIB and morphological fold files. The Paper Text implementation must stratify independently by each task's own labels.
 5. The author model scripts include KNN train/test independent scaling, QDA linear-combination filtering before folds, and last-fold F1/PPV/NPV aggregation in KNN/SVM scripts. The figure code also has ROC fold/task label issues. Rebuild diagnostics from fold-level OOF predictions.
 6. Table 2 reports RF N=4 although Methods says N=5..30; the figure script hard-codes RF/AFIB N=14. Preserve this discrepancy rather than silently changing the candidate grid.
-7. Dataset article reports 10,646 records; target paper reports 10,605 non-empty Lead II. The aggregate QC and source registry disagree about whether the ECG archive was fully downloaded and MD5-verified. Do not force the cohort count until the original archive is revalidated and 41-record membership is resolved.
+7. Dataset article reports 10,646 records; target paper reports 10,605 non-empty Lead II. A historical QC aggregate reports 10,646/10,646 passing and says the official size/MD5 matched, but no archive digest receipt or record-level manifest is retained; the source registry says the full archive was not downloaded/MD5-verified. Do not promote either claim or force the cohort count until the exact archive is re-fingerprinted and all 41 records are accounted for.
 8. The paper's Appendix A mixes Čech/union-of-balls language and Vietoris–Rips conditions; the published implementation uses HomCloud Alpha filtration. The computational reproduction must follow the pinned Alpha implementation and explicitly document the appendix ambiguity.
 
 ## Current scientific blockers
 
-- Reconcile the official raw ECG archive provenance and the paper's 10,605-record Lead-II cohort.
+- Revalidate the official raw ECG archive bytes/MD5 and reproduce the Lead-II manifest; reconcile the paper's 10,605-record cohort against the historical 10,646/10,646 QC claim.
 - Pin and validate QRS-onset and R-wave detectors on calibrated target signals at the correct sampling rate.
 - Complete geometry sensitivity and PH-tree/LP representative + feature parity on a broader set of real ECGs.
 - Measure strict-filter cycle coverage for every N and decide the insufficient-cycle policy without rescue or imputation in PAPER_TEXT.
