@@ -1,6 +1,23 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed for WQRS 2010 and paper-text v1/v2; three targeted raw Chapman CSVs now pass structural QC and the paper-text cloud's General Position violation is confirmed analytically, but HomCloud sensitivity and fiducial validation remain pending; no detector is approved for Chapman; the latest offline research suite passed 80 tests on main (run 48987907138); pinned HomCloud 5.4.0 integration passed its original 3 tests (run 48982948449). The expanded 5-test integration suite exposed one over-strict exact-float assertion (maximum CSV round-trip difference 2.22e-16); this assertion is now tolerance-based and awaits the rerun triggered by the current commit; paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 80 offline research tests and 5 pinned HomCloud integration tests (commit 2b5f9fe; runs 48988355375 and 48988355314); paper GBM targets are captured in configs/paper_targets.json.
+
+
+## Progress snapshot — 2026-12-12
+
+**Overall paper-reproduction progress: ~46% (weighted management estimate, not a percentage of published results reproduced).**
+
+| Workstream | Weight | Completion |
+|---|---:|---:|
+| Paper/source/method reconstruction | 10% | 100% |
+| Dataset intake and physical QC | 15% | 95% |
+| Detector validation | 15% | 35% |
+| TDA and feature validation | 20% | 25% |
+| Execution/cache/checkpoint infrastructure | 15% | 75% |
+| Full-cohort TDA and feature matrices | 15% | 0% |
+| Full classification, tables and figures | 10% | 0% |
+
+Weighted estimate: 45.75%, rounded to 46%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 22-record historical TDA pilot, 4,446-candidate model engine and 80+5 passing CI tests are engineering/research readiness evidence. They are not full-cohort TDA or real-cohort classification results. The next major progress milestone is the three-record Chapman HomCloud sensitivity run, followed by the 100-record TDA resource benchmark and then resumable full-cohort execution.
 
 
 ## Targeted Chapman raw-sample preflight — 2026-12-12
