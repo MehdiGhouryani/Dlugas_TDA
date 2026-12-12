@@ -30,6 +30,10 @@ CONFIG.update({
 
 Set these options in CONFIG before running all cells. For verified local inputs, set `download_official_inputs=False` and provide both `diagnostics_path` and `ecg_archive_path`. Set `build_batch_manifest=True` only when an independently validated marker JSON is available; `require_complete_marker_coverage=True` blocks a partial marker join. The default remains preflight-only. TDA and classification stages enforce the configured package pins and record CPU, RAM and free-disk diagnostics. A stable `run_id` resumes the stage ledger; record-level caches and classification checkpoints remain the authoritative computational resume mechanism.
 
+## General Position sensitivity probe
+
+To run the real-ECG geometry sensitivity experiment, set `run_geometry_sensitivity=True` and provide `general_position_paths` with local 5,000×12 Chapman CSV paths. The default probe compares the unmodified paper cloud with deterministic Gaussian jitter applied only to inserted baseline amplitudes (3 scales × 2 seeds per record). It measures HomCloud bottleneck/Wasserstein distances, top-pair persistence, representative-boundary Jaccard and centroid drift. PDGM and representative outputs are cached under `cache/general_position/`, so interrupted/repeated runs reuse expensive computations. The derived report is written under `outputs/research/` and contains no source filenames or raw ECG. This is exploratory only: jitter is an explicit method deviation, no acceptance thresholds are assumed, and no result is promoted to the production paper pipeline.
+
 ## Source-data quality audit
 
 For a fresh Kaggle session, the notebook can download the pinned official files directly from Figshare:
