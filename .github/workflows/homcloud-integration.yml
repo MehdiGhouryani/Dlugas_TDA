@@ -1,0 +1,33 @@
+name: HomCloud PDGM integration
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "notebooks/DLUGAS_UNIFIED.ipynb"
+      - "tests/test_homcloud_integration.py"
+      - ".github/workflows/homcloud-integration.yml"
+  pull_request:
+    paths:
+      - "notebooks/DLUGAS_UNIFIED.ipynb"
+      - "tests/test_homcloud_integration.py"
+      - ".github/workflows/homcloud-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pdgm-roundtrip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned TDA integration dependencies
+        run: python -m pip install numpy==2.3.5 scipy==1.17.0 pulp==2.9.0 homcloud==5.4.0
+      - name: Verify PDGM save/reopen and volume parity
+        run: python -m unittest discover -s tests -p "test_homcloud_integration.py" -v
