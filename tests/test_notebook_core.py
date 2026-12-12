@@ -181,7 +181,13 @@ class NotebookCore(unittest.TestCase):
             path = Path(tmp) / 'archive.bin'
             payload = b'controlled test archive bytes'
             path.write_bytes(payload)
-            fingerprint = self.scope['fingerprint_file'](path)
+            from unittest.mock import patch
+            original_open = Path.open
+            with patch.object(Path, 'open', wraps=original_open) as open_file:
+                fingerprint = self.scope['fingerprint_file'](path)
+                repeated = self.scope['fingerprint_file'](path)
+                self.assertEqual(open_file.call_count, 1)
+            self.assertEqual(fingerprint, repeated)
             self.assertEqual(fingerprint['bytes'], len(payload))
             self.assertEqual(fingerprint['md5'], hashlib.md5(payload).hexdigest())
             self.assertEqual(fingerprint['sha256'], hashlib.sha256(payload).hexdigest())
