@@ -9,7 +9,7 @@
 | ۲ | آزمایش PH-tree، threshold، geometry و detector | جدول parity و حساسیت با provenance | هیچ تغییر علمی بی‌نام وارد main protocol نشود |
 | ۳ | مرتب‌سازی نوت‌بوک | Config واحد، worker تعبیه‌شده، توابع مستقل و runner پایانی | fresh-run با ترتیب سلولی روشن؛ وابستگی کد خارجی لازم نباشد |
 | ۴ | resume و cache چندلایه | manifest هر رکورد، Chunkهای QC با checksum، cache، export/import بسته و wrapper اجرای Audit/TDA | آزمون قطع/ادامه، بازیابی Chunk خراب، انتقال bundle و گزارش زمان/throughput/حجم cache و feature/peak RSS؛ مسیرهای مصنوعی پوشش دارند |
-| ۵ | اجرای واقعی `run_cohort_audit()` و benchmark صد رکورد | cohort واقعی، دلایل رد، runtime/RAM/disk | دانلود و MD5 واقعی، audit کامل ۱۰٬۶۴۶ رکورد، reconcile با ۱۰٬۶۰۵ و benchmark روی دادهٔ واقعی |
+| ۵ | اجرای واقعی `run_cohort_audit()` و benchmark صد رکورد | **Audit واقعی کامل شد:** ۱۰٬۶۴۶/۱۰٬۶۴۶ `ok`؛ ۱۰۷ chunk؛ ۶۸٫۰۵ ثانیه؛ ۱۵۶٫۴۴ رکورد/ثانیه. خلاصهٔ دارای receipt و فایل record-level هنوز باید از Kaggle دریافت شود. | ممیزی فیزیکی کامل انجام شده؛ باقی‌مانده: آرشیو receiptهای دقیق، توضیح اختلاف ۴۱ رکورد با ۱۰٬۶۰۵ مقاله، و benchmark صد رکورد با RAM/disk |
 | ۶ | feature extraction کامل | هر رکورد accounted، ۲۶ ماتریس و coverage | هیچ NaN/Inf خاموش؛ اختلاف cohort هر N صریح |
 | ۷ | سه Task و ده خانوادهٔ مدل | ledger کامل grid، folds و OOFها | تمام 4446 candidate و 22230 fold evaluation ثبت شوند یا علت failure حل شود |
 | ۸ | بازسازی نتایج و تحویل | Tables/ROC/importance، اختلاف‌ها و manifest | بازاجرای قابل‌ردیابی از داده/کش تا گزارش |
@@ -28,7 +28,7 @@
 - prefix/staged tree training فقط با برابری تحت seed و تنظیمات ثابت؛ جست‌وجوی threshold از OOF بدون retrain.
 - ابتدا smoke منتخب برای صحت مسیر مدل؛ grid کامل جدا و قابل‌ادامه، بدون معرفی smoke به‌عنوان بازتولید کامل.
 
-در خروجی Audit، زمان کل، رکورد بر ثانیه و حجم فایل‌های QC ثبت می‌شود. Batch TDA نیز throughput و حجم cache/feature را گزارش می‌کند؛ peak RSS فعلی high-water mark کل پردازش Kaggle است، نه delta اختصاصی یک batch. اجرای benchmark واقعی روی ۱۰۰ رکورد و تحلیل RAM هنوز انجام نشده است.
+در اجرای واقعی ۱۰٬۶۴۶ رکورد، زمان ۶۸٫۰۵ ثانیه، throughput برابر ۱۵۶٫۴۴ رکورد/ثانیه و حجم خروجی QC برابر ۳٬۵۰۹٬۶۸۹ بایت گزارش شد. این لاگ peak RAM را ثبت نکرد. Batch TDA نیز throughput و حجم cache/feature را گزارش می‌کند؛ peak RSS فعلی high-water mark کل پردازش Kaggle است، نه delta اختصاصی یک batch. اجرای benchmark واقعی روی ۱۰۰ رکورد و تحلیل RAM هنوز انجام نشده است.
 
 ## وضعیت نسخهٔ بعدی
 

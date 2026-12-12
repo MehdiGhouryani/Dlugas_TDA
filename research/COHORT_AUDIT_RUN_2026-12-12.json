@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "run_date": "2026-12-12",
+  "source": "user-provided Kaggle execution log",
+  "environment": {
+    "accelerator": "GPU T4 x2",
+    "reported_output_mb": 759.07
+  },
+  "audit": {
+    "complete": true,
+    "total_records": 10646,
+    "scanned_records": 10646,
+    "status_counts": {
+      "ok": 10646
+    },
+    "processed_chunks": 107,
+    "reused_chunks": 0,
+    "elapsed_seconds": 68.05241250400002,
+    "records_per_second": 156.43824529180716,
+    "audit_output_bytes": 3509689,
+    "qc_policy": "lead_ii_5000_finite_nonconstant_v1"
+  },
+  "official_input_verification": {
+    "runner_requires_both_receipts_verified": true,
+    "ecg_archive": {
+      "figshare_file_id": 15651326,
+      "expected_bytes": 754581129,
+      "expected_md5": "2bf32d649e30c5648ba4a5938a1398f8"
+    },
+    "diagnostics": {
+      "figshare_file_id": 15653771,
+      "expected_bytes": 975796,
+      "expected_md5": "f9795256cd8590f8b22f2f8f6762d89e"
+    },
+    "exact_runtime_receipts_archived": false
+  },
+  "unresolved": {
+    "paper_reported_cohort_records": 10605,
+    "qc_pass_records": 10646,
+    "difference_records": 41,
+    "explanation": null,
+    "qrs_onset_validation": false,
+    "r_peak_validation": false,
+    "tda_full_cohort": false,
+    "classification_full_grid": false,
+    "peak_ram_measured": false
+  },
+  "outputs": {
+    "summary_path": "/kaggle/working/dlugas_audit/cohort_audit_summary.json",
+    "record_level_path": "/kaggle/working/dlugas_audit/cohort_audit.json"
+  }
+}

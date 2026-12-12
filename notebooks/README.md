@@ -64,3 +64,7 @@ The original ECG ZIP is not included unless explicitly selected; do not add it t
 ## Ready-to-run Kaggle cohort audit
 
 Use [DLUGAS_COHORT_AUDIT_RUNNER.ipynb](DLUGAS_COHORT_AUDIT_RUNNER.ipynb) for the next execution step. It is based on the canonical development notebook and defaults to downloading/verifying the official Diagnostics workbook and ECG archive, then running the resumable Lead-II cohort audit. Enable Kaggle Internet, keep at least 1.2 GB free under `/kaggle/working`, and run all cells. The runner does not claim to perform validated QRS/R detection, full TDA, or the complete model grid. After completion, download `cohort_audit_summary.json` from `/kaggle/working/dlugas_audit/` and share it for review.
+
+## Latest full-cohort audit result (2026-12-12)
+
+The Kaggle runner completed a full physical Lead-II audit: 10,646/10,646 records returned `ok`, with 107 chunks, 68.0524 s elapsed, 156.438 records/s, and 3,509,689 audit-output bytes. This is evidence of the current physical QC policy only; it does not validate QRS/R-wave markers, TDA features, or classification. The paper's stated cohort size of 10,605 still differs by 41 records. Obtain the generated `cohort_audit_summary.json` (for exact source fingerprints and rhythm/status counts) and `cohort_audit.json` (for record-level membership reconciliation) from `/kaggle/working/dlugas_audit/` before claiming that discrepancy is resolved.

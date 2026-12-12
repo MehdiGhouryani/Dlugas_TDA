@@ -1,15 +1,19 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: deep paper/author-code audit, CI repair, resumable verified data intake, integrity-sealed cohort audit checkpoints, portable checkpoint bundles, explicit path/receipt wiring, and QC/TDA benchmark instrumentation.
+This file is authoritative over historical documents. Last update: first user-run full 10,646-record Lead-II audit completed in Kaggle; all records passed the current physical QC policy. Exact receipts and cohort reconciliation remain to be archived.
 
 ## Current repository state
 
 - Default branch: main. All current work is committed directly to main; no other branch is part of this workflow.
-- The development notebook implements paper-time-grid preprocessing, strict-filter TDA, a 5N+13 paper-text feature schema, record-level cache, chunk processing and diagnostic classification. It now has resumable Figshare intake, run_downloaded_cohort_audit() to pass both verified paths and receipts without re-hashing the archive, integrity-sealed cross-session QC chunks, and portable checkpoint bundle export/import. The aggregate audit reports elapsed time, records/second, output bytes and both source receipts. TDA batch runs also report elapsed time, selected/completed throughput, feature/cache bytes and process-lifetime peak RSS. The code has synthetic CI coverage but no real 754 MB download or full cohort audit has been run in this workspace. It is not yet an end-to-end reproduction.
+- The development notebook implements paper-time-grid preprocessing, strict-filter TDA, a 5N+13 paper-text feature schema, record-level cache, chunk processing and diagnostic classification. It now has resumable Figshare intake, run_downloaded_cohort_audit() to pass both verified paths and receipts without re-hashing the archive, integrity-sealed cross-session QC chunks, and portable checkpoint bundle export/import. The aggregate audit reports elapsed time, records/second, output bytes and both source receipts. TDA batch runs also report elapsed time, selected/completed throughput, feature/cache bytes and process-lifetime peak RSS. The user has now run the Kaggle cohort audit end-to-end: 10,646/10,646 records scanned, all `ok`, 107 chunks, 68.05 s, 156.44 records/s. The runner's code requires verified pinned size/MD5 receipts for both official inputs before this audit can complete. The uploaded log does not include the exported `cohort_audit_summary.json`, so exact runtime receipt hashes have not yet been archived in this repository. This is a physical Lead-II QC result only, not detector validation or an end-to-end reproduction.
 - The historical v1.0.5 notebook and original run artifact remain absent; the current notebook is not an audited upgrade of those missing files.
 - The new deep review is in docs/PAPER_DEEP_REVIEW_FA.md. It distinguishes PAPER_TEXT from AUTHOR_CODE_COMPAT and records source-level defects and open scientific questions.
 - No full-cohort TDA or real-cohort classification has been executed in the current repository workflow.
-- CI: run 48922731768 on commit b891c7b completed successfully: 46 tests passed. Coverage includes download-path/receipt wiring, official ECG and Diagnostics receipt enforcement, cross-session resumable cohort chunks, repair of corrupted and malformed checkpoints, portable bundle round-trip, QC/TDA benchmark telemetry, file-hash validation and path-traversal rejection. CI does not validate a real network download, the 754 MB archive or full-cohort scientific validity.
+- CI: run 48923372370 on commit 986396f completed successfully: 46 tests passed. Coverage includes download-path/receipt wiring, official ECG and Diagnostics receipt enforcement, cross-session resumable cohort chunks, repair of corrupted and malformed checkpoints, portable bundle round-trip, QC/TDA benchmark telemetry, file-hash validation and path-traversal rejection. CI does not validate a real network download, the 754 MB archive or full-cohort scientific validity.
+
+## Latest real-data execution — 2026-12-12
+
+A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` completed with `complete=true` on the official cohort. The output reports 10,646 scanned of 10,646, `status_counts={"ok":10646}`, 107 processed chunks, 0 reused chunks, 68.0524 seconds, 156.438 records/second, and 3,509,689 audit-output bytes. The runner enforces the pinned ECG ZIP (754,581,129 bytes; MD5 `2bf32d649e30c5648ba4a5938a1398f8`) and Diagnostics workbook (975,796 bytes; MD5 `f9795256cd8590f8b22f2f8f6762d89e`) before it can return a complete audit. The actual `cohort_audit_summary.json` has not yet been uploaded, so the exact SHA-256 receipts and runtime summary object are not independently retained here. The paper's reported 10,605-record cohort still differs by 41 records; all 10,646 passing physical QC does not explain membership in the paper's analytic cohort.
 
 ## Evidence levels
 
@@ -23,7 +27,7 @@ This file is authoritative over historical documents. Last update: deep paper/au
 | Previous notebook v1.0.5 and worker 0.6.5 | Missing | Not supplied in repository or current workspace |
 | Official ECG archive | Not currently reverified | The aggregate contains a historical size/MD5 claim but no retained digest receipt; SOURCES.json says the 754,581,129-byte archive was not fully downloaded or MD5-verified. Treat official integrity as unresolved until the exact file is rechecked. |
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
-| Full Lead-II physical QC | Historical aggregate result, not independently reproducible from current files | COHORT_QC_AGGREGATE.json records 10,646/10,646 passing; original archive, record manifest and run receipt are absent. The paper reports 10,605 non-empty Lead II. |
+| Full Lead-II physical QC | **New user-run full audit completed** | Kaggle log: 10,646/10,646 `ok`, complete=true, 107 chunks. Exact runtime receipts and record-level audit file still need archiving. The paper reports 10,605 non-empty Lead II; 41-record membership difference remains unresolved. |
 | PH-tree/LP parity | Limited research feasibility | 40 selected boundary matches across four real ECGs; not exhaustive |
 | QRS detector | Not production-validated | QTDB selected-onset experiments; scale/rate and Chapman beat-level validation remain open |
 | Model engine | Implemented and tested on synthetic data | Full grid and real cohort not run; 4,446 candidates / 22,230 fold evaluations remain |
@@ -41,11 +45,11 @@ This file is authoritative over historical documents. Last update: deep paper/au
 
 ## Current scientific blockers
 
-- Revalidate the official raw ECG archive bytes/MD5 and reproduce the Lead-II manifest; reconcile the paper's 10,605-record cohort against the historical 10,646/10,646 QC claim.
+- Archive the new run's exact ECG/Diagnostics SHA-256 receipts and record-level manifest; reconcile the paper's 10,605-record cohort against the now-reproduced 10,646/10,646 physical QC result.
 - Pin and validate QRS-onset and R-wave detectors on calibrated target signals at the correct sampling rate.
 - Complete geometry sensitivity and PH-tree/LP representative + feature parity on a broader set of real ECGs.
 - Measure strict-filter cycle coverage for every N and decide the insufficient-cycle policy without rescue or imputation in PAPER_TEXT.
-- Run an interruption/resume and 100-record time/RAM/disk benchmark.
+- Run the 100-record time/RAM/disk benchmark (the full QC run reports elapsed time/throughput/output bytes but not isolated peak RAM).
 - Only then run full-cohort features and the full 4,446-candidate model grid.
 
 ## Next execution order
