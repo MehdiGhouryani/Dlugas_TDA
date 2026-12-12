@@ -60,3 +60,7 @@ Persist the private audit/cache/feature directories between Kaggle sessions with
 In a later Kaggle session, upload the ZIP and call import_checkpoint_bundle(bundle_path, destination_dir). Restore into a new directory that does not already exist. The importer verifies the manifest and every file before atomically creating the destination. It rejects duplicate names, path traversal, symlinks, oversized archives and excessive compression ratios.
 
 The original ECG ZIP is not included unless explicitly selected; do not add it to routine checkpoint bundles. Bundles may contain record IDs, derived ECG features and other sensitive research data, so keep them private and outside public Git. Checksums detect accidental corruption, not malicious tampering by someone able to rewrite both the files and manifest.
+
+## Ready-to-run Kaggle cohort audit
+
+Use [DLUGAS_COHORT_AUDIT_RUNNER.ipynb](DLUGAS_COHORT_AUDIT_RUNNER.ipynb) for the next execution step. It is based on the canonical development notebook and defaults to downloading/verifying the official Diagnostics workbook and ECG archive, then running the resumable Lead-II cohort audit. Enable Kaggle Internet, keep at least 1.2 GB free under `/kaggle/working`, and run all cells. The runner does not claim to perform validated QRS/R detection, full TDA, or the complete model grid. After completion, download `cohort_audit_summary.json` from `/kaggle/working/dlugas_audit/` and share it for review.
