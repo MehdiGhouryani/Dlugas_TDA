@@ -55,6 +55,19 @@ class EvidenceChecks(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'checksum mismatch'):
                 module('verify_evidence').verify(path)
 
+    def test_ecg_archive_integrity_claim_is_not_promoted_without_receipt(self):
+        cohort = json.loads((ROOT / 'evidence/COHORT_QC_AGGREGATE.json').read_text())
+        sources = json.loads((ROOT / 'evidence/SOURCES.json').read_text())
+        archive = next(item for item in sources['sources'] if item.get('id') == 'ECGData.zip')
+        self.assertEqual(cohort['archive_integrity'], 'official_size_and_md5_match')
+        self.assertEqual(
+            cohort['archive_integrity_reconciliation']['status'],
+            'historical_claim_not_independently_reproducible',
+        )
+        self.assertFalse(archive['full_file_downloaded'])
+        self.assertFalse(archive['full_file_md5_verified'])
+        self.assertEqual(sources['integrity_reconciliation']['status'], 'conflicting_unverified')
+
     def test_complete_model_grid(self):
         grid = json.loads((ROOT / 'configs/model_grid.json').read_text())
         candidates = sum(m['candidate_count'] for m in grid['models'].values()) * len(grid['N_values']) * len(grid['tasks'])

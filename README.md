@@ -51,7 +51,7 @@ Paper: [Electrocardiogram arrhythmia detection with novel signal processing and 
 
 Author source: [hdlugas/ekg_tda_arrhythmia_detection](https://github.com/hdlugas/ekg_tda_arrhythmia_detection), reviewed at commit 53ba479bb3f677de6244d615a0e2f6dfcbbe5a77.
 
-Source data: official Figshare release, 10,646 indexed records. The paper reports 10,605 non-empty Lead II signals. The repository contains an aggregate QC claim for all 10,646, but the source registry has a conflicting archive-verification status; cohort membership is therefore still unresolved. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
+Source data: official Figshare release metadata identifies 10,646 indexed records. The paper reports 10,605 non-empty Lead II signals. A historical aggregate QC file reports 10,646/10,646 passing, but it does not retain the archive digest receipt or record-level manifest; the source registry records the 754,581,129-byte ECGData.zip as not fully downloaded/MD5-verified. Treat both archive integrity and cohort membership as unresolved until the exact bytes and per-record manifest are revalidated. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
 
 This repository is public. It stores code, method decisions and small provenance/audit summaries. ECG archives, workbook patient metadata, runtime caches and large outputs stay outside Git. Original audit documents and record-level files are not published. The verification tool accepts a local private audit bundle and emits aggregate results only. No patient-level Diagnostics rows, ECG filenames, or private conversation transcript are committed.
 
