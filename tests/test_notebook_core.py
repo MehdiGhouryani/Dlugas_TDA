@@ -388,6 +388,10 @@ class NotebookCore(unittest.TestCase):
                         'zip_member': None, 'qrs_onset_seconds': [.5, 1.5],
                         'r_peak_seconds': [.6, 1.6]}
                        for i, p in enumerate(paths)]
+            for row in records:
+                _, _, row['fiducial_diagnostics'] = self.scope['validate_record_fiducials'](
+                    row['qrs_onset_seconds'], row['r_peak_seconds'],
+                )
             manifest_doc = {
                 'schema': 3, 'records': records, 'audit_complete': True,
                 'archive_fingerprint': {'status': 'verified', 'sha256': 'a' * 64},
@@ -896,6 +900,20 @@ class NotebookCore(unittest.TestCase):
             self.assertFalse(hit3)
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(list((Path(tmp) / 'probe_representatives').glob('*.json'))), 2)
+
+    def test_fiducial_contract_flags_count_mismatch_without_hiding_it(self):
+        qrs, r_peaks, report = self.scope['validate_record_fiducials'](
+            [.001, .5, 1.5], [.6, 1.6],
+        )
+        self.assertEqual((len(qrs), len(r_peaks)), (3, 2))
+        self.assertEqual(report['count_delta_qrs_minus_r'], 1)
+        self.assertFalse(report['count_match'])
+        self.assertTrue(report['first_qrs_near_start_5ms'])
+        self.assertTrue(report['r_peak_alignment_valid'])
+        with self.assertRaises(self.scope['InputError']):
+            self.scope['validate_record_fiducials']([.5, 1.5], [.4, 1.6])
+        with self.assertRaises(self.scope['InputError']):
+            self.scope['validate_record_fiducials']([.5, 1.5], [.6, 10.1])
 
     def test_baseline_perturbation_is_deterministic_and_preserves_ecg_points(self):
         raw = self.scope['np'].linspace(0, 1, 5000)
