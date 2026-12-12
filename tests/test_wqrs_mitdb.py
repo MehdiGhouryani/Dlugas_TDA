@@ -18,8 +18,13 @@ class MITBIHProbeTests(unittest.TestCase):
             "wqrs_mitdb_probe", ROOT / "research" / "probe_wqrs_mitdb.py"
         )
         cls.module = importlib.util.module_from_spec(spec)
-        with patch.dict(sys.modules, {"wfdb": types.ModuleType("wfdb")}):
-            spec.loader.exec_module(cls.module)
+        research_path = str(ROOT / "research")
+        sys.path.insert(0, research_path)
+        try:
+            with patch.dict(sys.modules, {"wfdb": types.ModuleType("wfdb")}):
+                spec.loader.exec_module(cls.module)
+        finally:
+            sys.path.remove(research_path)
 
     def test_reference_beat_times_excludes_nonbeat_annotations(self):
         annotation = types.SimpleNamespace(
