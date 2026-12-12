@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002/2010 source revisions pinned; QTDB probe expanded to 50/60 Hz; full 48-record MIT-BIH benchmark completed for both revisions using official WFDB bxb and WFDB xform; CI passes 60 tests; paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed for WQRS 2010 and paper-text v1/v2; no detector approved for Chapman; CI passes 67 tests; paper GBM targets are captured in configs/paper_targets.json.
 
 ## Current repository state
 
@@ -9,11 +9,11 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 - The historical v1.0.5 notebook and original run artifact remain absent; the current notebook is not an audited upgrade of those missing files.
 - The new deep review is in docs/PAPER_DEEP_REVIEW_FA.md. It distinguishes PAPER_TEXT from AUTHOR_CODE_COMPAT and records source-level defects and open scientific questions.
 - No full-cohort TDA or real-cohort classification has been executed in the current repository workflow.
-- CI: run 48926172073 on commit 07da57e completed successfully: 56 tests passed. Coverage includes notebook contracts, audit/resume integrity, cache behavior, method schema, WQRS probe timebase/matching, MIT-BIH benchmark metrics and paper target tables. CI does not execute real MIT-BIH/QTDB detector runs or validate Chapman scientific performance.
+- CI: run 48932604143 on commit 1597c9f82094efe3de68a470d731de1edbafb225 completed successfully: 67 tests passed. Separate GitHub Actions runs 48932069907 (MIT-BIH) and 48932069863 (QTDB) also completed successfully; they are real-data detector benchmarks, not Chapman validation.
 
 ## Latest engineering verification — 2026-12-12
 
-The detector research additions are committed: a historical WQRS 2002 source pin, explicit mains/threshold/resampling controls in QTDB probes, and a dense MIT-BIH beat-level benchmark with one-to-one TP/FP/FN accounting. The latest CI run (48926172073) passed 56 tests. Paper Tables 2–4 GBM reference metrics are now machine-readable in configs/paper_targets.json. These are code/test validations only; the full 48-record MIT-BIH run is complete and archived in research/WQRS_MITDB_BXB_SUMMARY_2026-12-12.json. No tested source/configuration matches both paper-reported sensitivity and PPV; expanded QTDB onset validation and Chapman target validation remain open.
+The detector research now includes WQRS 2002/2010, paper-text v1 and paper-text v2, with pinned source/binary hashes. Full MIT-BIH bxb and full QTDB q1c onset runs are complete and archived in research/WQRS_PAPER_TEXT_V2_VALIDATION_2026-12-12.json. Paper-text v2 is more faithful to the paper's local-search description but does not improve measured QTDB onset coverage; WQRS 2010 remains the stronger QTDB baseline. No tested configuration matches both paper beat-detection metrics, and no detector is approved for Chapman.
 
 ## Cohort policy decision — 2026-12-12
 
@@ -37,7 +37,7 @@ A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` complete
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
 | Full Lead-II physical QC | **New user-run full audit completed** | Kaggle log: 10,646/10,646 `ok`, complete=true, 107 chunks. Exact runtime receipts and record-level audit file still need archiving. The paper reports 10,605 non-empty Lead II; 41-record membership difference remains unresolved. |
 | PH-tree/LP parity | Limited research feasibility | 40 selected boundary matches across four real ECGs; not exhaustive |
-| QRS detector | Not production-validated | Full 48-record MIT-BIH bxb benchmark completed; QTDB onset rerun and Chapman target validation remain open |
+| QRS detector | Not production-validated | Full 48-record MIT-BIH bxb and 105-record QTDB q1c onset benchmarks completed; Chapman SB15/16 and disagreement-case validation remains blocked by missing v1.0.5 notebook/artifact and 22-record manifest |
 | Model engine | Implemented and tested on synthetic data | Full grid and real cohort not run; 4,446 candidates / 22,230 fold evaluations remain |
 
 ## Important findings from the deep review
@@ -98,3 +98,8 @@ The third source candidate compiled and completed the same 48-record MIT-BIH WFD
 ## WQRS validation decision — 2026-12-12
 
 The full QTDB q1c run (105 records, 3,623 expert-selected onsets) and full MIT-BIH bxb run (48 records, 109,494 reference beats) completed for WQRS 2010, paper-text v1 and v2. WQRS 2010 remains the stronger measured QTDB onset baseline. Paper-text v2 is more faithful to the 2003 local-search description, but does not improve aggregate QTDB onset metrics and does not reproduce both MIT-BIH paper metrics. No detector is approved for Chapman TDA extraction. The next gate is target-domain visual/time-based validation on Chapman SB records 15/16 and the previously identified disagreement cases; the exact source record manifest and original ECG/notebook artifacts are not currently present in the Library or repository.
+
+
+## Current detector decision
+
+WQRS 2010 is the strongest measured onset baseline on the independent QTDB q1c cohort (99.696% coverage at ±60 ms, 20 ms absolute-error p90). Paper-text v2 is source-method corrected but does not improve q1c onset coverage (92.161% at ±60 ms) and does not reproduce both MIT-BIH paper metrics. Neither is approved for Chapman TDA extraction. The exact target-domain fiducial check on Chapman SB records 15/16 and disagreement cases remains blocked until the historical v1.0.5 notebook, its original run artifact, and the exact 22-record audit CSV/manifest are restored.

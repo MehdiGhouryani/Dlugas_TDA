@@ -2,7 +2,7 @@
 
 بازتولید قابل‌ردیابی مقالهٔ Dlugas (2024)، با هدف اجرای تمام مراحل در **یک نوت‌بوک مستقل Python/Kaggle**.
 
-**وضعیت: پیاده‌سازی اولیهٔ نوت‌بوک؛ بازتولید کامل هنوز انجام نشده است.**
+**وضعیت: پیاده‌سازی اولیهٔ نوت‌بوک؛ بازتولید کامل هنوز انجام نشده است.** Detector benchmarks on full MIT-BIH and QTDB are complete, but Chapman fiducial validation remains blocked; no detector is approved for final TDA features.
 
 The uploaded audit bundle reports a successful 22-record TDA pilot, partial features at N≥12, and no real classification run. The old executable notebook and its original run artifact have **not** been supplied in this workspace. Their reported results are preserved as historical evidence, not presented as independently rerun results.
 
@@ -12,7 +12,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 - [Current project state](docs/PROJECT_STATUS.md) — the authoritative current status; read before historical notes.
 - [Deep paper and author-code review](docs/PAPER_DEEP_REVIEW_FA.md) — full method reconstruction, source-level discrepancies and external research.
 - [Paper-text method specification](docs/PAPER_METHOD_SPEC_FA.md) — formulas, exact feature schema, and distinctions from author-code behavior.
-- [QRS detector audit](docs/QRS_DETECTOR_AUDIT_FA.md) — exact author dependency gap and pinned official WFDB onset-detector candidate.
+- [QRS detector audit](docs/QRS_DETECTOR_AUDIT_FA.md) — source comparison, full MIT-BIH/QTDB results and current no-promotion decision.
 - [Previous notebook weaknesses](docs/NOTEBOOK_WEAKNESSES_FA.md) — severity, evidence and corrective actions.
 - [Implementation roadmap](docs/IMPLEMENTATION_PLAN_FA.md) — one notebook, staged execution, acceptance criteria.
 - [Research findings](docs/RESEARCH_FINDINGS_FA.md) — new source and experiment findings, including PH-tree feasibility.

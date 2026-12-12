@@ -8,7 +8,7 @@ The 2003 Zong–Moody–Jiang paper reports gross QRS sensitivity of 99.65% and 
 
 ## Run
 
-برای اجرای کامل، workflow اختصاصی GitHub Actions همهٔ ۴۸ رکورد MIT-BIH را از PhysioNet نسخهٔ 1.0.0 دریافت می‌کند، دو revision از WQRS و ابزار رسمی WFDB `bxb` را در برابر WFDB C library نسخهٔ 10.7.0 می‌سازد، و artifact نتایج را نگه می‌دارد. اجرای کامل از push به main یا دستی از تب Actions قابل شروع است. اسکریپت orchestrator: `research/run_full_mitdb_benchmark.py`.
+برای اجرای کامل، workflow اختصاصی GitHub Actions همهٔ ۴۸ رکورد MIT-BIH را از PhysioNet نسخهٔ 1.0.0 دریافت می‌کند، دو source رسمی WQRS (۲۰۰۲/۲۰۱۰)، دو candidate متن مقاله (v1/v2) و ابزار رسمی WFDB `bxb` را در برابر WFDB C library نسخهٔ 10.7.0 می‌سازد، و artifact نتایج را نگه می‌دارد. اجرای کامل از push به main یا دستی از تب Actions قابل شروع است. اسکریپت orchestrator: `research/run_full_mitdb_benchmark.py`.
 
 ```python
 import wfdb

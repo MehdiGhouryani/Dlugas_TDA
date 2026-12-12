@@ -1,6 +1,6 @@
 # ممیزی detector مربوط به مقالهٔ Dlugas
 
-**وضعیت:** بررسی منبع انجام شده؛ هیچ detector هنوز برای استخراج ویژگی‌های نهایی تأیید نشده است.
+**وضعیت:** source audit و benchmarkهای full MIT-BIH/QTDB انجام شده‌اند؛ WQRS 2010 بهترین baseline اندازه‌گیری‌شدهٔ QTDB است، اما هیچ detector برای استخراج ویژگی‌های Chapman تأیید نشده است.
 
 ## ۱. نیاز روش مقاله
 
@@ -192,3 +192,12 @@ source مرجع WFDB با commit ثبت‌شده به‌صورت محلی compil
 - مرجع مقاله: 99.65% / 99.77%.
 
 v2 به Sensitivity مقاله نزدیک است، ولی PPV حدود ۰٫۷۲ واحد درصد پایین‌تر باقی می‌ماند. هیچ candidate هر دو معیار را بازتولید نکرد. نتیجهٔ QTDB و MIT-BIH به‌تنهایی برای تأیید detector در Chapman کافی نیست.
+
+
+## تصمیم فعلی پس از benchmarkهای full
+
+- QTDB q1c: WQRS 2010 در ±۶۰ ms به coverage برابر ۹۹٫۶۹۶٪ و p90 خطای مطلق ۲۰ ms رسید؛ paper-text v1/v2 هر دو ۹۲٫۱۶۱٪ و p90 برابر ۲۸ ms داشتند.
+- MIT-BIH bxb: paper-text v2 به ۹۹٫۶۵۷۵٪ Sensitivity و ۹۹٫۰۵۲۳٪ PPV رسید؛ هر دو معیار مقاله را هم‌زمان بازتولید نکرد.
+- نتیجه: WQRS 2010 فقط baseline بهتر در QTDB است، نه detector تولیدی. تا تطبیق روی Chapman SB15/16 و موارد اختلاف‌دار، markerها نباید وارد TDA نهایی شوند.
+
+خلاصهٔ قابل‌ماشین: `research/WQRS_PAPER_TEXT_V2_VALIDATION_2026-12-12.json`.
