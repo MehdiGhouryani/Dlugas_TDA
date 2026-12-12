@@ -19,6 +19,15 @@ class WQRSProbeChecks(unittest.TestCase):
         with patch.dict(sys.modules, {'wfdb': types.ModuleType('wfdb')}):
             spec.loader.exec_module(cls.module)
 
+    def test_detector_command_pins_mains_threshold_and_resampling(self):
+        command = self.module.detector_command('/tmp/wqrs', '/tmp/derived', True, 50, 125)
+        self.assertEqual(command, ['/tmp/wqrs', '-r', 'derived', '-s', '0',
+                                   '-p', '50', '-m', '125', '-R'])
+        with self.assertRaises(ValueError):
+            self.module.detector_command('/tmp/wqrs', '/tmp/derived', False, 55, 100)
+        with self.assertRaises(ValueError):
+            self.module.detector_command('/tmp/wqrs', '/tmp/derived', False, 60, 0)
+
     def test_annotation_frequency_takes_precedence_over_signal_frequency(self):
         ann=types.SimpleNamespace(fs=120, sample=[120,240])
         self.assertEqual(self.module.annotation_seconds(ann,500).tolist(),[1.,2.])
