@@ -1,0 +1,23 @@
+{
+  "scope": "synthetic_general_position_pdgm_roundtrip_only",
+  "workflow_run_id": 48979742196,
+  "commit": "6a06a473fe6c6d017fcfbcee7ef277f47159746d",
+  "python": "3.12.16",
+  "homcloud": "5.4.0",
+  "pulp": "2.9.0",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "points": 32,
+  "seed": 20261212,
+  "pdgm_save_reopen": "pass",
+  "birth_death_arrays_exact": true,
+  "optimal_volume_boundary_exact": true,
+  "phtree_load": "pass",
+  "test_runtime_seconds": 3.103,
+  "limitations": [
+    "synthetic general-position cloud only",
+    "does not validate the baseline-interleaved ECG point cloud",
+    "does not establish General Position for paper preprocessing",
+    "does not validate full cohort or production PH-tree backend"
+  ]
+}

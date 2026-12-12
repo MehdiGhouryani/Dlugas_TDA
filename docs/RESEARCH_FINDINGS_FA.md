@@ -90,3 +90,15 @@
 بازخوانی بخش 2.2 مقاله نشان می‌دهد مؤلفه‌های آخر بردار entropy با عبارت centroid time/amplitude توصیف شده‌اند و در همان عبارت effective صریحاً تکرار نشده است؛ کد نویسنده از x/y مؤثر استفاده می‌کند. به همین دلیل قرارداد نسخهٔ ۳ هر دو حالت raw T/A و effective x/y را با برچسب متمایز و وضعیت نامعتبر ثبت می‌کند. ادعای قطعی‌بودن فقط یک تفسیر یا یک دامنهٔ پیش/پس از فیلتر برای global entropy حذف شد. [متن مقاله](https://journals.sagepub.com/doi/10.3233/DS-240061).
 
 خروجی تجمیعی و کد آزمایش محلی در `research/REAL_ECG_AGGREGATE_PARITY_RESULT.json` و `research/probe_real_ecg_parity.py` ثبت‌اند. زمان‌ها مربوط به این محیط هستند و تعمیم زمانی به Kaggle یا cohort کامل نیستند.
+
+
+## General Position limitation discovered from HomCloud's pinned API documentation — 2026-12-12
+
+The paper-text preprocessing inserts the normalized ECG and baseline in alternating order: `baseline, raw[0], baseline, raw[1], ...`. For a 5,000-sample record this creates 5,000 distinct points with exactly the same amplitude coordinate. Therefore at least three points lie on one horizontal line, violating the General Position condition documented by HomCloud for Alpha filtration. HomCloud's API documentation explicitly warns that Alpha filtration may not be computed correctly when three points are collinear.
+
+Consequences:
+
+- Existing real-ECG PH-tree/LP boundary parity (40 selected pairs across four records) compares two volume backends on the same computed PDGM. It does **not** establish that the underlying Alpha filtration is mathematically valid for the degenerate input.
+- The successful PDGM round-trip integration test uses a random 32-point general-position synthetic cloud; it verifies serialization/reopening and boundary-map/PH-tree persistence only.
+- Do not promote the real-ECG parity result to proof of geometry correctness, and do not run Full Cohort under an undocumented jitter or perturbation.
+- Next experiment: inspect the pinned HomCloud 5.4.0 implementation and the exact author code path; then compare the unmodified paper grid with explicitly named deterministic perturbation variants on a small, provenance-verified real ECG sample. Report persistence, representative, centroid and feature stability. No perturbation is accepted as the paper-text method without an explicit scientific decision.

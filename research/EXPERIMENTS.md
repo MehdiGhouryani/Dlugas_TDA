@@ -91,3 +91,14 @@ On a small frozen synthetic and then real feature table, verify:
 - Threshold sweeps and N-selection reproduce the documented author script separately from default estimator predictions.
 
 Acceptance: all metrics can be regenerated from saved OOF predictions; no test-fold data is used to fit transforms or choose features in the Paper Text pipeline.
+
+
+## E15 — PDGM persistence/reopen integration (2026-12-12)
+
+A dedicated GitHub Actions workflow installs the pinned HomCloud 5.4.0, PuLP 2.9.0, NumPy 2.3.5 and SciPy 1.17.0 on Python 3.12.16. Run 48979742196 passed one integration test on a seeded 32-point synthetic general-position cloud: birth/death arrays matched exactly after PDGM save/reopen, the selected pair's optimal-volume boundary matched exactly, and PH-tree data loaded after reopening. Runtime was 3.103 seconds.
+
+This confirms the PDGM serialization path only. It does not validate the 10,000-point baseline-interleaved ECG cloud, full geometry correctness, or a production PH-tree backend.
+
+## E16 — General Position audit for baseline-interleaved ECG geometry
+
+The paper-text point construction inserts 5,000 baseline points on one horizontal line for every 5,000-sample record. This violates HomCloud's documented Alpha-filtration General Position requirement (no three collinear points). Audit the pinned HomCloud 5.4.0 and author implementation, then run a small real-ECG sensitivity matrix: exact unmodified cloud plus explicitly labeled deterministic perturbation scales/seeds. Compare H1 counts and persistence ranks, matched representatives, boundary sets, centroids and downstream features. Preserve the unmodified output as the paper-text baseline; no perturbation becomes the reproduction protocol without an explicit decision. Do not start Full Cohort TDA until this gate is resolved or explicitly accepted as a documented limitation.
