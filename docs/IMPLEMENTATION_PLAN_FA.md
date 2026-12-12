@@ -9,7 +9,7 @@
 | ۲ | آزمایش PH-tree، threshold، geometry و detector | جدول parity و حساسیت با provenance | هیچ تغییر علمی بی‌نام وارد main protocol نشود |
 | ۳ | مرتب‌سازی نوت‌بوک | Config واحد، worker تعبیه‌شده، توابع مستقل و runner پایانی | fresh-run با ترتیب سلولی روشن؛ وابستگی کد خارجی لازم نباشد |
 | ۴ | resume و cache چندلایه | manifest هر رکورد، Chunkهای QC با checksum، cache، export/import بسته و wrapper اجرای Audit/TDA | آزمون قطع/ادامه، بازیابی Chunk خراب، انتقال bundle و گزارش زمان/throughput/حجم cache و feature/peak RSS؛ مسیرهای مصنوعی پوشش دارند |
-| ۵ | اجرای واقعی `run_cohort_audit()` و benchmark صد رکورد | **Audit واقعی کامل شد:** ۱۰٬۶۴۶/۱۰٬۶۴۶ `ok`؛ ۱۰۷ chunk؛ ۶۸٫۰۵ ثانیه؛ ۱۵۶٫۴۴ رکورد/ثانیه. خلاصهٔ دارای receipt و فایل record-level هنوز باید از Kaggle دریافت شود. | ممیزی فیزیکی کامل انجام شده؛ باقی‌مانده: آرشیو receiptهای دقیق، توضیح اختلاف ۴۱ رکورد با ۱۰٬۶۰۵ مقاله، و benchmark صد رکورد با RAM/disk |
+| ۵ | اجرای واقعی `run_cohort_audit()` و benchmark صد رکورد | **Audit واقعی کامل شد:** ۱۰٬۶۴۶/۱۰٬۶۴۶ `ok`؛ ۱۰۷ chunk؛ ۶۸٫۰۵ ثانیه؛ ۱۵۶٫۴۴ رکورد/ثانیه. خلاصهٔ دارای receipt و فایل record-level هنوز باید از Kaggle دریافت شود. | ممیزی فیزیکی کامل انجام شده؛ اختلاف ۴۱ رکورد (۰٫۳۸۵٪) non-blocking پذیرفته شده و هر ۱۰٬۶۴۶ رکورد حفظ می‌شوند. باقی‌مانده: benchmark صد رکورد با RAM/disk؛ آرشیو receiptهای دقیق پیگیری provenance غیرمسدودکننده است. |
 | ۶ | feature extraction کامل | هر رکورد accounted، ۲۶ ماتریس و coverage | هیچ NaN/Inf خاموش؛ اختلاف cohort هر N صریح |
 | ۷ | سه Task و ده خانوادهٔ مدل | ledger کامل grid، folds و OOFها | تمام 4446 candidate و 22230 fold evaluation ثبت شوند یا علت failure حل شود |
 | ۸ | بازسازی نتایج و تحویل | Tables/ROC/importance، اختلاف‌ها و manifest | بازاجرای قابل‌ردیابی از داده/کش تا گزارش |
