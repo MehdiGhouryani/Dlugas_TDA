@@ -124,6 +124,7 @@ class NotebookCore(unittest.TestCase):
         from unittest.mock import patch
         np = self.scope['np']
         alpha_calls = []
+        volume_calls = []
         class Volume:
             def __init__(self, i): self.i = i
             def boundary_points(self):
@@ -131,7 +132,9 @@ class NotebookCore(unittest.TestCase):
                 return [[.4, amp], [.6, amp]]
         class Pair:
             def __init__(self, i): self.i = i
-            def optimal_volume(self, **kwargs): return Volume(self.i)
+            def optimal_volume(self, **kwargs):
+                volume_calls.append(self.i)
+                return Volume(self.i)
         class Diagram:
             births = np.array([0., 0., 0., 0.])
             deaths = np.array([.9, .8, .8, .7])
@@ -163,6 +166,9 @@ class NotebookCore(unittest.TestCase):
             changed_qrs, status = self.scope['cached_tda'](raw, [.5, 1.6], 500, 2, tmp)
             self.assertEqual(status, 'geometry_cache')
             self.assertEqual(len(alpha_calls), 1)
+            self.assertEqual(len(volume_calls), 3)
+            representative_files = list((Path(tmp) / 'representatives').glob('*.json'))
+            self.assertEqual(len(representative_files), 3)
             self.assertEqual(changed_qrs['cycles'][0]['x'], 1.6 - .5)
             candidate_files = list((Path(tmp) / 'candidates').glob('*.json'))
             self.assertEqual(len(candidate_files), 2)
@@ -181,6 +187,87 @@ class NotebookCore(unittest.TestCase):
                 self.scope['cached_geometry'](raw, 500, tmp)
 
     def test_legacy_tda_cache_is_reused_without_geometry_rebuild(self):
+    def test_representative_cache_invalidates_when_solver_changes(self):
+        import sys
+        import tempfile
+        import types
+        from unittest.mock import patch
+        np = self.scope['np']
+        volume_calls = []
+        alpha_calls = []
+        class Volume:
+            def __init__(self, index): self.index = index
+            def boundary_points(self):
+                amp = .8 if self.index == 0 else .1
+                return [[.4, amp], [.6, amp]]
+        class Pair:
+            def __init__(self, index): self.index = index
+            def optimal_volume(self, **kwargs):
+                volume_calls.append(self.index)
+                return Volume(self.index)
+        class Diagram:
+            births = np.array([0., 0., 0., 0.])
+            deaths = np.array([.9, .8, .8, .7])
+            def pair(self, index): return Pair(index)
+        class FakePDList:
+            def __init__(self, path=None): self.path = path
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def dth_diagram(self, degree): return Diagram()
+            @staticmethod
+            def from_alpha_filtration(*args, **kwargs):
+                alpha_calls.append(1)
+                Path(kwargs['save_to']).write_bytes(b'fake-pdgm')
+                return FakePDList(kwargs['save_to'])
+        hc = types.ModuleType('homcloud.interface')
+        hc.PDList = FakePDList
+        package = types.ModuleType('homcloud')
+        package.interface = hc
+        solver = {'sha': 'solver-a'}
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(sys.modules, {'homcloud': package, 'homcloud.interface': hc}), \
+             patch.dict(self.scope, {'_solver_fingerprint': lambda: solver['sha']}), \
+             patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
+            raw = np.linspace(0, 1, 5000)
+            first, _ = self.scope['cached_tda'](raw, [.5, 1.5], 500, 2, tmp)
+            self.assertEqual(len(volume_calls), 3)
+            solver['sha'] = 'solver-b'
+            second, source = self.scope['cached_tda'](raw, [.5, 1.5], 500, 2, tmp)
+            self.assertEqual(source, 'geometry_cache')
+            self.assertEqual(len(alpha_calls), 1)
+            self.assertEqual(len(volume_calls), 6)
+            self.assertEqual(len(list((Path(tmp) / 'geometry').glob('*.pdgm'))), 1)
+            self.assertEqual(len(list((Path(tmp) / 'representatives').glob('*.json'))), 6)
+            self.assertEqual(first['cycles'], second['cycles'])
+
+    def test_structured_logger_and_run_ledger_resume(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            log_path = Path(tmp) / 'events.jsonl'
+            config = {
+                'run_id': 'unit-run',
+                'run_state_dir': str(Path(tmp) / 'runs'),
+                'log_path': str(log_path),
+                'log_console': False,
+                'entropy_mode': 'raw_centroid_TA',
+                'qrs_onset_seconds': [.5, 1.5],
+                'r_peak_seconds': [.6, 1.6],
+            }
+            self.scope['configure_logger'](config)
+            first = self.scope['RunLedger'](config)
+            first.stage('cohort_audit', 'COMPLETED', scanned=10)
+            resumed = self.scope['RunLedger'](config)
+            self.assertEqual(resumed.document['resume_count'], 1)
+            self.assertEqual(resumed.document['stages']['cohort_audit']['status'], 'COMPLETED')
+            self.scope['emit_log']('UNIT_TEST', metric=3)
+            records = [json.loads(line) for line in log_path.read_text().splitlines()]
+            self.assertEqual(records[-1]['event'], 'UNIT_TEST')
+            self.assertEqual(records[-1]['run_id'], 'unit-run')
+            self.assertNotIn('qrs_onset_seconds', log_path.read_text())
+            with self.assertRaisesRegex(self.scope['InputError'], 'identity mismatch'):
+                self.scope['RunLedger']({**config, 'entropy_mode': 'effective_xy'})
+            self.scope['LOG_STATE'].update({'run_id': None, 'path': None, 'console': False})
+
         import hashlib
         import tempfile
         from unittest.mock import patch
@@ -208,7 +295,10 @@ class NotebookCore(unittest.TestCase):
         from unittest.mock import patch
         np = self.scope['np']
         def fake_geometry(raw, fs, cache_dir, cloud=None, baseline=None, signature=None):
-            return Path(cache_dir) / 'fake.pdgm', baseline, signature, 'computed'
+            path = Path(cache_dir) / 'fake.pdgm'
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'fake-pdgm')
+            return path, baseline, signature, 'computed'
         def fail(*args): raise RuntimeError('injected failure')
         with tempfile.TemporaryDirectory() as tmp, \
              patch.dict(self.scope, {'cached_geometry': fake_geometry,
@@ -231,12 +321,16 @@ class NotebookCore(unittest.TestCase):
         cycles = [{'p': .2+i*.001, 'birth': .1, 'death': .3+i*.001, 'T': 1.,
                    'A': .2, 'x': .1, 'y': -.2, 'index': i} for i in range(5)]
         def fake_geometry(raw, fs, cache_dir, cloud=None, baseline=None, signature=None):
-            return Path(cache_dir) / 'fake.pdgm', baseline, signature, 'computed'
+            path = Path(cache_dir) / 'fake.pdgm'
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'fake-pdgm')
+            return path, baseline, signature, 'computed'
         def fake_tda(*args):
             calls.append(1)
             return {'cycles': cycles, 'persistence_all': [.2]*5, 'finite_h1_count': 5,
                     'candidates_examined': 5, 'all_candidates_examined': True,
-                    'conditional_top_n_certificate': True, 'elapsed_seconds': .01}
+                    'conditional_top_n_certificate': True, 'elapsed_seconds': .01,
+                    'representative_cache_hits': 0, 'representative_cache_misses': 0}
         def counted_signature(*args):
             signature_calls.append(1)
             return original_signature(*args)
@@ -646,7 +740,10 @@ class NotebookCore(unittest.TestCase):
         calls = []
         cycles = [{'p':.2,'birth':.1,'death':.3,'T':1.,'A':.2,'x':.1,'y':-.2,'index':i} for i in range(5)]
         def fake_geometry(raw, fs, cache_dir, cloud=None, baseline=None, signature=None):
-            return Path(cache_dir) / 'fake.pdgm', baseline, signature, 'computed'
+            path = Path(cache_dir) / 'fake.pdgm'
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b'fake-pdgm')
+            return path, baseline, signature, 'computed'
         def fake_tda(*args):
             calls.append(1)
             return {'cycles':cycles,'persistence_all':[.2]*5,'finite_h1_count':5,
@@ -684,9 +781,13 @@ class NotebookCore(unittest.TestCase):
                             or summary['process_peak_rss_mb'] > 0)
 
     def test_classification_does_not_silently_skip_when_requested(self):
-        config = dict(self.scope['CONFIG'], run_classification=True)
-        with self.assertRaises(self.scope['InputError']):
-            self.scope['main'](config)
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            config = dict(self.scope['CONFIG'], run_classification=True,
+                          run_id='test-classification', run_state_dir=tmp,
+                          log_path=None, log_console=False)
+            with self.assertRaises(self.scope['InputError']):
+                self.scope['main'](config)
 
 
 if __name__ == '__main__':
