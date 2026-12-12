@@ -102,3 +102,16 @@ This confirms the PDGM serialization path only. It does not validate the 10,000-
 ## E16 — General Position audit for baseline-interleaved ECG geometry
 
 The paper-text point construction inserts 5,000 baseline points on one horizontal line for every 5,000-sample record. This violates HomCloud's documented Alpha-filtration General Position requirement (no three collinear points). Audit the pinned HomCloud 5.4.0 and author implementation, then run a small real-ECG sensitivity matrix: exact unmodified cloud plus explicitly labeled deterministic perturbation scales/seeds. Compare H1 counts and persistence ranks, matched representatives, boundary sets, centroids and downstream features. Preserve the unmodified output as the paper-text baseline; no perturbation becomes the reproduction protocol without an explicit decision. Do not start Full Cohort TDA until this gate is resolved or explicitly accepted as a documented limitation.
+
+
+## E17 — Real-ECG General Position perturbation sensitivity probe
+
+Use `research/probe_ecg_general_position.py` on one locally verified 5,000-sample Lead-II CSV. It preserves the exact paper-text cloud as the unperturbed baseline, then applies explicitly labeled deterministic Gaussian amplitude jitter to inserted baseline points only. It compares finite H1 count, top-30 persistence ranks, top-pair boundary-index Jaccard and centroid changes. The probe emits aggregate data only and does not write ECG samples or record IDs.
+
+Example in Kaggle after official input verification:
+
+```bash
+python research/probe_ecg_general_position.py /kaggle/input/<verified-source>/<one-record>.csv --scales 1e-12 1e-10 1e-8 --seeds 7 11 --max-pairs 5 --output /kaggle/working/GP_SENSITIVITY.json
+```
+
+This is an exploratory sensitivity analysis, not an automatic repair. A broken baseline line is not proof of full General Position, rank-wise persistence is not a bottleneck-distance match, and no perturbation becomes the reproduction protocol without an explicit scientific decision.

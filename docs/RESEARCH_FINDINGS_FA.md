@@ -102,3 +102,8 @@ Consequences:
 - The successful PDGM round-trip integration test uses a random 32-point general-position synthetic cloud; it verifies serialization/reopening and boundary-map/PH-tree persistence only.
 - Do not promote the real-ECG parity result to proof of geometry correctness, and do not run Full Cohort under an undocumented jitter or perturbation.
 - Next experiment: inspect the pinned HomCloud 5.4.0 implementation and the exact author code path; then compare the unmodified paper grid with explicitly named deterministic perturbation variants on a small, provenance-verified real ECG sample. Report persistence, representative, centroid and feature stability. No perturbation is accepted as the paper-text method without an explicit scientific decision.
+
+
+### New implementation: explicit General Position warning and controlled probe
+
+The unified Notebook now records the guaranteed baseline-line degeneracy in each geometry signature and feature manifest. The diagnostic is deliberately limited to the inserted baseline line; it never reports a full General Position PASS. The real-ECG parity probe now includes the same warning in its aggregate output. A dedicated one-record sensitivity script tests deterministic perturbations of inserted baseline amplitudes only. These perturbations remain exploratory and are not part of the paper-text pipeline.

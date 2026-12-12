@@ -128,3 +128,10 @@ The main development notebook now separates the expensive Alpha geometry from QR
 - CI run 48979454003 on commit 60a17686a329ad3f971864fe7355560c455e3090 passed. Its tests exercise cache reuse across QRS changes, candidate invalidation, corruption rejection, legacy-cache reuse and batch resume using a mocked HomCloud interface.
 
 **Integration evidence:** pinned HomCloud 5.4.0/PuLP 2.9.0 workflow 48979742196 passed. On a 32-point synthetic general-position cloud, PDGM save/reopen preserved exact birth/death arrays and optimal-volume boundary points; PH-tree loading passed. This verifies the serialization/API path only. It does not validate the baseline-interleaved ECG cloud, its General Position condition, or full cache behavior on real ECG. The General Position issue remains a hard scientific gate before Full Cohort. LP remains the active volume backend; PH-tree has not been promoted.
+
+
+## General Position diagnostic and next scientific gate — 2026-12-12
+
+The exact paper-text baseline-first point cloud is now explicitly diagnosed in the development notebook and in the real-ECG PH-tree/LP probe. Every 5,000-sample ECG inserts 5,000 baseline points at identical amplitude coordinates; this yields at least 20,820,835,000 collinear baseline triplets. The diagnostic reports this as `known_violation`; it is not a full general-position proof and does not alter or perturb the point cloud.
+
+The previous real-ECG PH-tree/LP parity result must be interpreted conditionally: it showed zero boundary mismatches between two backends on the same PDGM, not correctness of the underlying Alpha filtration. A new one-record perturbation-sensitivity probe is available at `research/probe_ecg_general_position.py`. It preserves the unmodified paper-text result and labels every baseline-jitter variant as an explicit method deviation. Full Cohort TDA remains gated on review of this evidence and a documented scientific decision. No jitter has been enabled in the production pipeline.

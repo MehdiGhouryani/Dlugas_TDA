@@ -23,6 +23,7 @@ def run(files, sample_pairs):
     if not files or sample_pairs < 1:
         raise ValueError('At least one file and one selected pair are required')
     total_pairs=0; tested=0; mismatches=0; negative_y=0; tree_s=0.; lp_s=0.; alpha_s=0.
+    baseline_line_counts=[]
     for path in files:
         data=pd.read_csv(path,usecols=['II'])['II'].to_numpy(dtype=float)
         if data.shape!=(5000,) or not np.isfinite(data).all() or np.ptp(data)==0:
@@ -32,6 +33,7 @@ def run(files, sample_pairs):
             raise ValueError('Effective amplitude is undefined when baseline=1')
         amplitudes=np.empty(10000);amplitudes[0::2]=baseline;amplitudes[1::2]=data
         cloud=np.column_stack((np.arange(1,10001)/1000,amplitudes))
+        baseline_line_counts.append(int(np.count_nonzero(cloud[0::2,1] == baseline)))
         with tempfile.TemporaryDirectory() as tmp:
             start=time.perf_counter()
             with hc.PDList.from_alpha_filtration(cloud,no_squared=True,save_boundary_map=True,
@@ -67,9 +69,16 @@ def run(files, sample_pairs):
             'alpha_and_tree_build_total_s':alpha_s,
             'source_integrity':'zip_member_crc_verified_on_download_whole_archive_md5_not_checked',
             'selection':'highest persistence before amplitude and QRS filters',
+            'general_position':{
+                'status':'known_violation' if any(x >= 3 for x in baseline_line_counts) else 'not_proven',
+                'baseline_line_points_per_record':baseline_line_counts,
+                'baseline_line_collinear_triples_lower_bound_per_record':[int(x*(x-1)*(x-2)//6) if x >= 3 else 0 for x in baseline_line_counts],
+                'scope':'baseline_line_only_not_a_full_general_position_test'
+            },
             'caveats':['not exhaustive','no cycle eligibility or QRS validation',
-                       'no diagnostic label validation','no geometry stability proof',
-                       'timings are local research only','not full paper reproduction'],
+                       'no diagnostic label validation','the baseline-interleaved point cloud violates HomCloud General Position',
+                       'zero PH-tree/LP boundary mismatch is conditional on the same potentially degenerate PDGM',
+                       'no geometry correctness proof','timings are local research only','not full paper reproduction'],
             'versions':{x:importlib.metadata.version(x) for x in ('homcloud','numpy','scipy','pulp','pandas')}}
 
 

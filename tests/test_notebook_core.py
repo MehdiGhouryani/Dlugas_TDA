@@ -51,6 +51,20 @@ class NotebookCore(unittest.TestCase):
         self.assertEqual(feature_row(result, 6, [.5, 1.5], 'raw_centroid_TA')['status'], 'insufficient_cycles')
         self.assertEqual(feature_row(result, 5, [.5, 1.5], 'effective_xy')['status'], 'cycle_entropy_negative_component')
 
+    def test_general_position_diagnostic_reports_known_baseline_line(self):
+        np = self.scope['np']
+        cloud = np.column_stack((
+            np.arange(8, dtype=float),
+            np.array([.5, .1, .5, .2, .5, .3, .5, .4]),
+        ))
+        report = self.scope['general_position_diagnostic'](cloud, .5)
+        self.assertEqual(report['status'], 'known_violation')
+        self.assertEqual(report['baseline_line_points'], 4)
+        self.assertEqual(report['baseline_line_collinear_triples_lower_bound'], 4)
+        paper = self.scope['paper_grid_general_position_diagnostic'](5000)
+        self.assertEqual(paper['baseline_line_points'], 5000)
+        self.assertEqual(paper['baseline_line_collinear_triples_lower_bound'], 20820835000)
+
     def test_top_n_stops_only_after_all_cutoff_ties(self):
         import sys
         import types
