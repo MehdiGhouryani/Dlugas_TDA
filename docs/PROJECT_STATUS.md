@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002/2010 source revisions pinned; QTDB probe expanded to 50/60 Hz; full 48-record MIT-BIH benchmark workflow added for both revisions, including official WFDB bxb comparison; CI passes 56 tests; paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002/2010 source revisions pinned; QTDB probe expanded to 50/60 Hz; full 48-record MIT-BIH benchmark completed for both revisions using official WFDB bxb and WFDB xform; CI passes 60 tests; paper GBM targets are captured in configs/paper_targets.json.
 
 ## Current repository state
 
@@ -13,7 +13,7 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 
 ## Latest engineering verification — 2026-12-12
 
-The detector research additions are committed: a historical WQRS 2002 source pin, explicit mains/threshold/resampling controls in QTDB probes, and a dense MIT-BIH beat-level benchmark with one-to-one TP/FP/FN accounting. The latest CI run (48926172073) passed 56 tests. Paper Tables 2–4 GBM reference metrics are now machine-readable in configs/paper_targets.json. These are code/test validations only; the full 48-record MIT-BIH run is now automated in GitHub Actions; its latest artifact/result must be reviewed before detector selection. The expanded QTDB real-data sweep and Chapman target validation remain open.
+The detector research additions are committed: a historical WQRS 2002 source pin, explicit mains/threshold/resampling controls in QTDB probes, and a dense MIT-BIH beat-level benchmark with one-to-one TP/FP/FN accounting. The latest CI run (48926172073) passed 56 tests. Paper Tables 2–4 GBM reference metrics are now machine-readable in configs/paper_targets.json. These are code/test validations only; the full 48-record MIT-BIH run is complete and archived in research/WQRS_MITDB_BXB_SUMMARY_2026-12-12.json. No tested source/configuration matches both paper-reported sensitivity and PPV; expanded QTDB onset validation and Chapman target validation remain open.
 
 ## Cohort policy decision — 2026-12-12
 
@@ -37,7 +37,7 @@ A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` complete
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
 | Full Lead-II physical QC | **New user-run full audit completed** | Kaggle log: 10,646/10,646 `ok`, complete=true, 107 chunks. Exact runtime receipts and record-level audit file still need archiving. The paper reports 10,605 non-empty Lead II; 41-record membership difference remains unresolved. |
 | PH-tree/LP parity | Limited research feasibility | 40 selected boundary matches across four real ECGs; not exhaustive |
-| QRS detector | Not production-validated | Historical WQRS 2002/2010 source pins; QTDB 50/60 Hz sweep and dense MIT-BIH benchmark tools committed; real-data reruns and Chapman validation remain open |
+| QRS detector | Not production-validated | Full 48-record MIT-BIH bxb benchmark completed; QTDB onset rerun and Chapman target validation remain open |
 | Model engine | Implemented and tested on synthetic data | Full grid and real cohort not run; 4,446 candidates / 22,230 fold evaluations remain |
 
 ## Important findings from the deep review
@@ -80,3 +80,8 @@ Original audit bundles and record-level private-derived data remain outside publ
 ## Full MIT-BIH execution workflow
 
 A dedicated Actions workflow now builds the historical 2002 and maintained 2010 WQRS source revisions against WFDB C 10.7.0, downloads all 48 MIT-BIH records (database version 1.0.0), and runs the four-mode benchmark for each binary. The JSON artifact records exact record list, Python/C WFDB versions, compiler, source commits, WQRS/bxb binary SHA-256, custom matcher results, and official bxb per-record/aggregate metrics for default and full-record comparison windows. This workflow is an execution harness; no real benchmark result is claimed until its Actions run completes and its artifact is reviewed.
+
+
+## MIT-BIH full benchmark result — 2026-12-12
+
+All 48 MIT-BIH records and 109,494 beat references were processed with WFDB bxb. The 2002 native 250 Hz / 60 Hz mode produced 99.0045% sensitivity and 99.7075% PPV; the 2010 equivalent produced 99.7461% and 99.0909%. WQRS 2010 with internal 120 Hz resampling produced 99.6447% and 99.2297%. The paper reference is 99.65% / 99.77%; no tested configuration matches both simultaneously. The summary JSON stores all mode/window aggregates and exact source/binary provenance. Do not promote either detector to production based on MIT-BIH alone.
