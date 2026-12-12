@@ -40,6 +40,10 @@ To compare a detector's exported markers with expert/reference annotations, set 
 
 To run the real-ECG geometry sensitivity experiment, set `run_geometry_sensitivity=True` and provide `general_position_paths` with local 5,000×12 Chapman CSV paths. The default probe compares the unmodified paper cloud with deterministic Gaussian jitter applied only to inserted baseline amplitudes (3 scales × 2 seeds per record). It measures HomCloud bottleneck/Wasserstein distances, top-pair persistence, representative-boundary Jaccard and centroid drift. PDGM and representative outputs are cached under `cache/general_position/`, so interrupted/repeated runs reuse expensive computations. The derived report is written under `outputs/research/` and contains no source filenames or raw ECG. This is exploratory only: jitter is an explicit method deviation, no acceptance thresholds are assumed, and no result is promoted to the production paper pipeline.
 
+## Three-record General Position experiment
+
+Three private 5,000×12 Chapman CSVs have now been cross-checked against the Version 18 record audit: one AF contrast record and the two SB marker-disagreement records (samples 15 and 16). Their Lead-II values are finite and nonconstant, and recomputed normalized-median baselines agree with the historical audit to within 6.4e-9. The files are deliberately not committed to this repository. Use the private three-record input bundle and [the run guide](../docs/GENERAL_POSITION_3RECORD_RUN.md) to attach them to Kaggle and run only the exploratory sensitivity stage. The actual HomCloud sensitivity experiment is still pending.
+
 ## Source-data quality audit
 
 For a fresh Kaggle session, the notebook can download the pinned official files directly from Figshare:
