@@ -36,3 +36,10 @@ The CSV contains counts and first-marker times, not complete marker arrays or wa
 3. Obtain trustworthy beat-level onset and R-peak references for Chapman, then compare WQRS 2002, WQRS 2010 and paper-text v2 with predeclared tolerances.
 4. Inspect startup markers and the two SB count-disagreement cases after the marker-generation path is recovered.
 5. Do not approve a detector from marker-count agreement alone.
+
+
+## Three targeted raw Chapman files — structural preflight (2026-12-12)
+
+The three user-supplied 12-lead CSVs each contain 5,000 rows and 12 columns, with finite values and nonconstant Lead II. Across all three inputs there are 230 adjacent transitions where the entire 12-lead row is exactly repeated; 228 of these transitions occur in one SB sample. The longest exact constant run in Lead II is 21 samples (42 ms under the project 500 Hz contract). These repeated sections warrant visual review but do not, by themselves, establish signal corruption or dropout.
+
+The files contain waveform samples only; they do not include QRS-onset/R-wave arrays or expert beat annotations. Therefore this preflight is not a detector-accuracy result. No filenames, row-level values, or waveforms are retained in this public summary.

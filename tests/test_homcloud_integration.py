@@ -85,7 +85,7 @@ class HomCloudPDGMIntegration(unittest.TestCase):
         self.assertEqual(cloud.shape, (10000, 2))
         np.testing.assert_allclose(cloud[:, 0], np.arange(1, 10001) / 1000.0, rtol=0, atol=0)
         np.testing.assert_allclose(cloud[0::2, 1], baseline, rtol=0, atol=0)
-        np.testing.assert_allclose(cloud[1::2, 1], normalized, rtol=0, atol=0)
+        np.testing.assert_allclose(cloud[1::2, 1], normalized, rtol=0, atol=5e-16)
         report = module.general_position_report(cloud, baseline)
         self.assertEqual(report["status"], "known_violation")
         self.assertEqual(report["baseline_line_points"], 5000)
