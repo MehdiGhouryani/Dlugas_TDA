@@ -9,7 +9,7 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 - The historical v1.0.5 notebook and original run artifact remain absent; the current notebook is not an audited upgrade of those missing files.
 - The new deep review is in docs/PAPER_DEEP_REVIEW_FA.md. It distinguishes PAPER_TEXT from AUTHOR_CODE_COMPAT and records source-level defects and open scientific questions.
 - No full-cohort TDA or real-cohort classification has been executed in the current repository workflow.
-- CI: run 48923372370 on commit 986396f completed successfully: 46 tests passed. Coverage includes download-path/receipt wiring, official ECG and Diagnostics receipt enforcement, cross-session resumable cohort chunks, repair of corrupted and malformed checkpoints, portable bundle round-trip, QC/TDA benchmark telemetry, file-hash validation and path-traversal rejection. CI does not validate a real network download, the 754 MB archive or full-cohort scientific validity.
+- CI: run 48926172073 on commit 07da57e completed successfully: 56 tests passed. Coverage includes notebook contracts, audit/resume integrity, cache behavior, method schema, WQRS probe timebase/matching, MIT-BIH benchmark metrics and paper target tables. CI does not execute real MIT-BIH/QTDB detector runs or validate Chapman scientific performance.
 
 ## Latest engineering verification — 2026-12-12
 
@@ -37,7 +37,7 @@ A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` complete
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
 | Full Lead-II physical QC | **New user-run full audit completed** | Kaggle log: 10,646/10,646 `ok`, complete=true, 107 chunks. Exact runtime receipts and record-level audit file still need archiving. The paper reports 10,605 non-empty Lead II; 41-record membership difference remains unresolved. |
 | PH-tree/LP parity | Limited research feasibility | 40 selected boundary matches across four real ECGs; not exhaustive |
-| QRS detector | Not production-validated | QTDB selected-onset experiments; scale/rate and Chapman beat-level validation remain open |
+| QRS detector | Not production-validated | Historical WQRS 2002/2010 source pins; QTDB 50/60 Hz sweep and dense MIT-BIH benchmark tools committed; real-data reruns and Chapman validation remain open |
 | Model engine | Implemented and tested on synthetic data | Full grid and real cohort not run; 4,446 candidates / 22,230 fold evaluations remain |
 
 ## Important findings from the deep review
@@ -48,12 +48,12 @@ A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` complete
 4. The author CV script swaps the stratification target for the AFIB and morphological fold files. The Paper Text implementation must stratify independently by each task's own labels.
 5. The author model scripts include KNN train/test independent scaling, QDA linear-combination filtering before folds, and last-fold F1/PPV/NPV aggregation in KNN/SVM scripts. The figure code also has ROC fold/task label issues. Rebuild diagnostics from fold-level OOF predictions.
 6. Table 2 reports RF N=4 although Methods says N=5..30; the figure script hard-codes RF/AFIB N=14. Preserve this discrepancy rather than silently changing the candidate grid.
-7. Dataset article reports 10,646 records; target paper reports 10,605 non-empty Lead II. A historical QC aggregate reports 10,646/10,646 passing and says the official size/MD5 matched, but no archive digest receipt or record-level manifest is retained; the source registry says the full archive was not downloaded/MD5-verified. Do not promote either claim or force the cohort count until the exact archive is re-fingerprinted and all 41 records are accounted for.
+7. Dataset article reports 10,646 records; target paper reports 10,605 non-empty Lead II. The user accepted the 41-record (0.385%) difference as non-blocking. The completed Kaggle audit reports 10,646/10,646 passing after the runner's pinned official-input verification. Retain all 10,646 QC-pass records and report the deviation; do not guess an exclusion list. Exact runtime SHA-256 receipts and the record-level audit file are still not archived in Git, but obtaining them is a provenance follow-up, not a blocker to detector validation.
 8. The paper's Appendix A mixes Čech/union-of-balls language and Vietoris–Rips conditions; the published implementation uses HomCloud Alpha filtration. The computational reproduction must follow the pinned Alpha implementation and explicitly document the appendix ambiguity.
 
 ## Current scientific blockers
 
-- Archive the new run's exact ECG/Diagnostics SHA-256 receipts and record-level manifest; reconcile the paper's 10,605-record cohort against the now-reproduced 10,646/10,646 physical QC result.
+- Archive the new run's exact ECG/Diagnostics SHA-256 receipts and record-level manifest when available; this is provenance follow-up and does not block the accepted 10,646-record cohort from detector validation.
 - Execute the new dense MIT-BIH beat benchmark for the pinned 2002 and 2010 WQRS binaries; execute the QTDB onset sweep at 50/60 Hz; then validate onset and beat markers on Chapman target signals. R-wave semantics remain separate.
 - Complete geometry sensitivity and PH-tree/LP representative + feature parity on a broader set of real ECGs.
 - Measure strict-filter cycle coverage for every N and decide the insufficient-cycle policy without rescue or imputation in PAPER_TEXT.
@@ -62,7 +62,7 @@ A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` complete
 
 ## Next execution order
 
-1. Close archive provenance and cohort membership.
+1. Use the accepted 10,646-record QC-pass cohort; archive exact receipts/manifest when available as a non-blocking provenance follow-up.
 2. Freeze the two explicit method profiles and tests.
 3. Validate detector, geometry and representative backend.
 4. Complete durable cache/checkpoint and runtime benchmark.
