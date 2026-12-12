@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002 source recovered and pinned; detector probe expanded to 50/60 Hz and explicit threshold/resampling controls.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002 source pinned; QTDB probe expanded to 50/60 Hz; dense MIT-BIH beat benchmark added; CI passes 53 tests.
 
 ## Current repository state
 
@@ -10,6 +10,10 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 - The new deep review is in docs/PAPER_DEEP_REVIEW_FA.md. It distinguishes PAPER_TEXT from AUTHOR_CODE_COMPAT and records source-level defects and open scientific questions.
 - No full-cohort TDA or real-cohort classification has been executed in the current repository workflow.
 - CI: run 48923372370 on commit 986396f completed successfully: 46 tests passed. Coverage includes download-path/receipt wiring, official ECG and Diagnostics receipt enforcement, cross-session resumable cohort chunks, repair of corrupted and malformed checkpoints, portable bundle round-trip, QC/TDA benchmark telemetry, file-hash validation and path-traversal rejection. CI does not validate a real network download, the 754 MB archive or full-cohort scientific validity.
+
+## Latest engineering verification — 2026-12-12
+
+The detector research additions are committed: a historical WQRS 2002 source pin, explicit mains/threshold/resampling controls in QTDB probes, and a dense MIT-BIH beat-level benchmark with one-to-one TP/FP/FN accounting. The latest CI run (48926028673) passed 53 tests. These are code/test validations only; no new MIT-BIH or expanded QTDB real-data detector run has been executed yet.
 
 ## Cohort policy decision — 2026-12-12
 
@@ -50,7 +54,7 @@ A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` complete
 ## Current scientific blockers
 
 - Archive the new run's exact ECG/Diagnostics SHA-256 receipts and record-level manifest; reconcile the paper's 10,605-record cohort against the now-reproduced 10,646/10,646 physical QC result.
-- Validate the historical 2002 and maintained 2010 WQRS sources using explicit 50/60 Hz, native/resampled, and amplitude-scale sweeps; then validate onset and beat markers on Chapman target signals. R-wave semantics remain separate.
+- Execute the new dense MIT-BIH beat benchmark for the pinned 2002 and 2010 WQRS binaries; execute the QTDB onset sweep at 50/60 Hz; then validate onset and beat markers on Chapman target signals. R-wave semantics remain separate.
 - Complete geometry sensitivity and PH-tree/LP representative + feature parity on a broader set of real ECGs.
 - Measure strict-filter cycle coverage for every N and decide the insufficient-cycle policy without rescue or imputation in PAPER_TEXT.
 - Run the 100-record time/RAM/disk benchmark (the full QC run reports elapsed time/throughput/output bytes but not isolated peak RAM).
