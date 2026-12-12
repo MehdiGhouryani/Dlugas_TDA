@@ -51,6 +51,15 @@ class NotebookCore(unittest.TestCase):
         self.assertEqual(feature_row(result, 6, [.5, 1.5], 'raw_centroid_TA')['status'], 'insufficient_cycles')
         self.assertEqual(feature_row(result, 5, [.5, 1.5], 'effective_xy')['status'], 'cycle_entropy_negative_component')
 
+    def test_tda_execution_requires_explicit_scientific_gates(self):
+        config = dict(self.scope['CONFIG'])
+        with self.assertRaisesRegex(self.scope['InputError'], 'QRS-onset/R-wave detector'):
+            self.scope['require_tda_research_gates'](config)
+        config['allow_unvalidated_fiducials_for_research'] = True
+        with self.assertRaisesRegex(self.scope['InputError'], 'General Position violation'):
+            self.scope['require_tda_research_gates'](config)
+        config['allow_general_position_violation_for_research'] = True
+        self.scope['require_tda_research_gates'](config)
     def test_general_position_diagnostic_reports_known_baseline_line(self):
         np = self.scope['np']
         cloud = np.column_stack((
@@ -241,6 +250,8 @@ class NotebookCore(unittest.TestCase):
             manifest = tmp/'manifest.json'; manifest.write_text(json.dumps({'records': records}))
             config = dict(self.scope['CONFIG'], batch_manifest_path=str(manifest),
                           record_offset=0, record_limit=1, cycles_max=5, use_cache=True,
+                          allow_unvalidated_fiducials_for_research=True,
+                          allow_general_position_violation_for_research=True,
                           cache_dir=str(tmp/'cache'), features_dir=str(tmp/'features'))
             first = self.scope['run_batch'](config)
             self.assertEqual((first['selected'], first['completed'], first['cache_hits']), (1, 1, 0))
@@ -649,8 +660,10 @@ class NotebookCore(unittest.TestCase):
                      for i,name in enumerate(('one.csv','two.csv'))]
             path=tmp/'manifest.json'; path.write_text(json.dumps({'records':records}))
             cfg=dict(self.scope['CONFIG'],batch_manifest_path=str(path),record_offset=0,
-                     record_limit=None,cycles_max=5,use_cache=True,cache_dir=str(tmp/'cache'),
-                     features_dir=str(tmp/'features'))
+                     record_limit=None,cycles_max=5,use_cache=True,
+                     allow_unvalidated_fiducials_for_research=True,
+                     allow_general_position_violation_for_research=True,
+                     cache_dir=str(tmp/'cache'),features_dir=str(tmp/'features'))
             original_zipfile=zipfile.ZipFile
             with patch.object(zipfile,'ZipFile',wraps=original_zipfile) as zip_open:
                 summary=self.scope['run_batch'](cfg)
