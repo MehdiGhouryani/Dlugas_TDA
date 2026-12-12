@@ -63,3 +63,10 @@ The author feature export is 6N+14; model scripts remove per-cycle death columns
 | ID | Status | Decision | Consequence |
 |---|---|---|---|
 | D028 | confirmed | Checkpoint transfer bundles contain only explicitly selected files/directories and carry a manifest of byte sizes and SHA-256 hashes. Import is allowed only after path, type, size and digest checks pass. | Never include ECGData.zip by default; restore into a new directory atomically; keep bundles private because record IDs and derived features may be sensitive. Checksums detect accidental corruption, not malicious tampering. |
+
+
+## D029 — Pin both official cohort inputs (2026-12-12)
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D029 | confirmed | A cohort audit is official only when both ECGData.zip and the Diagnostics workbook match their pinned Figshare size and MD5. | Store both stable content receipts in each chunk; refuse TDA manifest creation if either source is unverified or the audit is incomplete. |
