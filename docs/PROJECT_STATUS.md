@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 99 offline research tests (run 49020155017) and 5 pinned HomCloud integration tests (run 49020155115); paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; three private Chapman pilot CSVs (AF sample 1 and SB samples 15/16) are now located and structurally verified against the Version 18 record audit, with baseline differences below 6.4e-9; the actual HomCloud sensitivity run is still pending; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 99 offline research tests (run 49020155017) and 5 pinned HomCloud integration tests (run 49020155115); paper GBM targets are captured in configs/paper_targets.json.
 
 
 ## Progress snapshot — 2026-12-12
@@ -154,6 +154,15 @@ The full QTDB q1c run (105 records, 3,623 expert-selected onsets) and full MIT-B
 
 WQRS 2010 is the strongest measured onset baseline on the independent QTDB q1c cohort (99.696% coverage at ±60 ms, 20 ms absolute-error p90). Paper-text v2 is source-method corrected but does not improve q1c onset coverage (92.161% at ±60 ms) and does not reproduce both MIT-BIH paper metrics. Neither is approved for Chapman TDA extraction. The exact target-domain fiducial check on Chapman SB records 15/16 and disagreement cases remains blocked until the historical v1.0.5 notebook and original run artifact are restored. The Version 18 22-record audit CSV is now available in the user's uploaded audit bundle and retained locally; it is not published to this public repository. It reports 14/22 QRS/R count mismatches, 17/22 first QRS markers at 0.001 s, and QRS-minus-R count differences of -9 and -5 in the two SB pilot records. The CSV has no complete marker arrays or raw waveforms, so beat-by-beat Chapman validation remains open.
 
+
+## Three-record General Position input verification — 2026-12-12
+
+- Located the exact Version 18 pilot files in the Library: AF sample 1 `MUSE_20180712_154113_48000.csv`, SB sample 15 `MUSE_20180116_124901_03000.csv`, and SB sample 16 `MUSE_20180113_182206_43000.csv`.
+- Each is 5,000×12 with named leads `I`, `II`, `III`, `aVR`, `aVL`, `aVF`, `V1`–`V6`; all values are finite and Lead II is nonconstant.
+- Recomputed median normalized Lead-II baselines match the Version 18 audit: AF 2.75e-9 absolute difference; SB sample 15 6.30e-9; SB sample 16 2.48e-9. The two SB records are exactly the historical marker-disagreement cases (11/20 and 10/15 QRS/R counts).
+- The audit ZIP passed CRC and all four listed SHA-256 checks. The Library notebook `dlugas-ecg-tda-full-reproduction.ipynb` is an Official Cohort Audit Runner, not the missing original v1.0.5 full-reproduction notebook; the original reproduction-artifact ZIP is not inside the five-file audit bundle.
+- A private Kaggle input bundle and run guide were prepared; raw CSVs are not committed. The current container lacks HomCloud/PuLP, so no real persistence-diagram sensitivity result is claimed. CI's pinned HomCloud integration is verified on Python 3.12; the stored Kaggle audit-runner output records Python 3.13.16, so runtime compatibility must pass preflight before running.
+- Next: run the 3-record exploratory baseline-jitter sensitivity with the exact pinned environment, inspect persistence-diagram and representative stability, then make a documented scientific decision. Do not promote jitter to production from this probe alone.
 
 ## Split TDA geometry cache — implementation committed, runtime gate pending (2026-12-12)
 
