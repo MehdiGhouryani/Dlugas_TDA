@@ -4,6 +4,19 @@
 
 ## Findings
 
+## New raw-sample preflight — 2026-12-12
+
+Three user-supplied raw 12-lead CSVs (two SB targets and one AF control) were inspected locally. All three passed structural checks: 5,000 samples × 12 leads, all finite and nonconstant. The project contract is 500 Hz / 10 s; the CSV header itself does not state the sampling rate.
+
+Aggregate signal QC found 230 adjacent identical full-row transitions across the three records. The longest exact constant run in Lead II was 21 samples (42 ms at 500 Hz). Treat this as a detector-review flag, not proof of corruption or dropout.
+
+The paper-text cloud was reconstructed exactly. Its 5,000 inserted baseline points all share the same normalized median amplitude, so each record contains at least 20,820,835,000 collinear triples. This confirms a deterministic General Position violation before Alpha filtration; it does not yet quantify the resulting persistence-diagram or representative error.
+
+The full HomCloud sensitivity matrix was **not run** in this environment. The existing multi-record `research/probe_ecg_general_position.py` should be run in Kaggle on the three local CSVs with scales `1e-12, 1e-10, 1e-8`, seeds `7, 11`, and `--max-pairs 5`. Keep its record-level JSON private. Jitter remains a labelled sensitivity variant, not an approved reproduction change.
+
+The raw CSVs contain no QRS/R marker arrays or expert beat annotations. They cannot resolve onset/peak accuracy or reconstruct the historical marker-count discrepancies. No detector is approved. No raw traces, filenames, hashes or per-record values are committed.
+
+
 - 22 selected pilot records were represented.
 - 14/22 records had different QRS-onset and R-wave marker counts.
 - 17/22 records had the first QRS-onset marker at 0.001 s.
@@ -18,8 +31,8 @@ The CSV contains counts and first-marker times, not complete marker arrays or wa
 
 ## Next validation
 
-1. Restore the historical v1.0.5 Notebook and its original execution artifact if possible.
-2. Retrieve the two SB raw ECG records from the verified official source.
-3. Plot QRS-onset and R-wave markers separately for the SB records and the other count-disagreement cases.
-4. Compare WQRS 2002, WQRS 2010 and paper-text v2 using a clearly specified onset/peak matching tolerance.
-5. Do not approve a detector for Chapman from count agreement alone.
+1. Run the existing multi-record General Position probe on the three supplied CSVs in Kaggle; compare full H1 diagrams, matched representatives, boundaries and centroids. Keep detailed output local.
+2. Restore the historical v1.0.5 Notebook/artifact or recover its exact QRS/R marker arrays; the raw CSVs do not contain those arrays.
+3. Obtain trustworthy beat-level onset and R-peak references for Chapman, then compare WQRS 2002, WQRS 2010 and paper-text v2 with predeclared tolerances.
+4. Inspect startup markers and the two SB count-disagreement cases after the marker-generation path is recovered.
+5. Do not approve a detector from marker-count agreement alone.
