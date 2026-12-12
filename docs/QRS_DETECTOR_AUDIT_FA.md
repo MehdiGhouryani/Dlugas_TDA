@@ -154,3 +154,13 @@ source مرجع WFDB با commit ثبت‌شده به‌صورت محلی compil
 ## ۱۰. کاندیدای اصلاح‌شده بر اساس متن مقاله
 
 برای بررسی فاصلهٔ source رسمی با توصیف مقاله، یک variant پژوهشی مشتق از source ۲۰۱۰ ساخته شد. تغییرها شامل learning interval برابر ۱۰ ثانیه، onset/end بر اساس local min/max و سطوح ΔL/100 و ΔL/20، و اصلاح زمانی ثابت -20/+20 ms هستند. فیلتر، curve-length transform و adaptive threshold همچنان از source ۲۰۱۰ هستند. این variant در `research/wqrs_paper_text.c` ثبت شده و workflow آن را روی تمام MIT-BIH با WFDB bxb مقایسه می‌کند؛ هنوز هیچ فرضی دربارهٔ بهتر بودن آن نداریم.
+
+
+## ۱۱. نتیجهٔ candidate متن مقاله روی MIT-BIH
+
+نسخهٔ پژوهشی `research/wqrs_paper_text.c` روی تمام ۴۸ رکورد MIT-BIH با همان WFDB `xform` و `bxb` اجرا شد. در native 250 Hz و mains=60 Hz، مقایسهٔ full-record:
+- WQRS 2010: Sensitivity=99.7461%، PPV=99.0909%.
+- paper-text candidate: Sensitivity=99.6685%، PPV=99.0120%.
+- مقاله: 99.65% / 99.77%.
+
+این variant حساسیت را به عدد مقاله نزدیک‌تر می‌کند، اما PPV اندکی بدتر می‌شود. چون `bxb` پنجرهٔ تطبیق ۱۵۰ ms دارد، این نتیجه دربارهٔ خطای دقیق onset نیست؛ فقط sanity check تشخیص beat-event است. خروجی کامل در artifact اجرای `48929949956` ذخیره شده است. candidate هنوز research-only است.

@@ -96,3 +96,10 @@ The paper's 99.65% / 99.77% will be compared primarily against the official bxb 
 - WQRS 2010 internal120/mains60: 99.6447% / 99.2297%.
 
 نتایج در `research/WQRS_MITDB_BXB_SUMMARY_2026-12-12.json` ذخیره شده‌اند. گام بعدی، بررسی اختلاف paper-text با source کد (به‌ویژه ۱۰ ثانیه threshold learning و local min/max با آستانه‌های 1/100 و 1/20 و اصلاح ±۲۰ ms)، سپس اجرای QTDB onset validation گسترده‌تر است. هیچ detector هنوز به TDA batch متصل نمی‌شود.
+
+
+### Paper-text candidate result and next gate
+
+The controlled paper-text WQRS candidate completed the full MIT-BIH bxb run. It does not reproduce both paper metrics; its native 250 Hz / 60 Hz full-record result is 99.6685% sensitivity and 99.0120% PPV. This cannot establish fine onset timing because bxb uses a 150 ms beat-event window.
+
+A new, independent QTDB v1.0.0 q1c benchmark is now defined. It retains q1c channel metadata, uses native calibrated signals without resampling or synthetic amplitude scaling, and compares official WQRS 2010 with the candidate at 20/40/60/150 ms onset tolerances. It does not overwrite the historical three-record QTDB outputs. After this gate, target-domain review on Chapman SB records 15/16 and the known disagreement cases remains required.

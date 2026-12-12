@@ -89,3 +89,20 @@ The script reads signal 0 and dense `atr` beat annotations, resamples the physic
 ## کاندیدای paper-text برای onset
 
 یک نسخهٔ پژوهشی مشتق‌شده از WQRS سال ۲۰۱۰ در `research/wqrs_paper_text.c` اضافه شده است. این نسخه دورهٔ threshold learning را ۱۰ ثانیه می‌کند، onset را با سطح `Lmin + ΔL/100` و end را با `Lmax - ΔL/20` پیدا می‌کند و اصلاح ثابت `-20 ms` و `+20 ms` را اعمال می‌کند. بخش adaptive threshold، curve-length transform، filtering و eye-closing از source ۲۰۱۰ به ارث رسیده است؛ بنابراین این candidate، پیاده‌سازی کامل مقاله محسوب نمی‌شود. workflow آن را کنار دو source رسمی روی تمام MIT-BIH با bxb مقایسه می‌کند.
+
+
+## Paper-text candidate — full MIT-BIH bxb result
+
+A third, explicitly research-only source candidate was added and run over the same 48-record MIT-BIH v1.0.0 benchmark. The workflow completed successfully, using WFDB C 10.7.0, WFDB Python 6.2.0, WFDB `xform` linear resampling, and official `bxb` comparison. The full-record comparison includes 109,494 reference beat annotations.
+
+**Full-record, native 250 Hz, mains 60 Hz:**
+
+| Candidate | Sensitivity | PPV |
+|---|---:|---:|
+| WQRS 2010 | 99.7461% | 99.0909% |
+| Paper-text candidate | 99.6685% | 99.0120% |
+| Paper reference | 99.65% | 99.77% |
+
+The candidate moves sensitivity closer to the paper reference, but PPV moves slightly farther away. It does not reproduce both metrics. The complete default-window/full-record and 50/60 Hz aggregates are preserved in `research/WQRS_MITDB_PAPER_TEXT_CANDIDATE_2026-12-12.json`; per-record outputs are in Actions artifact `16597915438` (run `48929949956`).
+
+This MIT-BIH result is a beat-event comparison under a 150 ms bxb window. It does not validate the candidate's fine QRS-onset timing. QTDB q1c onset validation is therefore a separate gate.

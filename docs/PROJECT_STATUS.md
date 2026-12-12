@@ -88,3 +88,8 @@ All 48 MIT-BIH records and 109,494 beat references were processed with WFDB bxb.
 
 
 A controlled paper-text WQRS candidate was added at `research/wqrs_paper_text.c`; the next full MIT-BIH Actions run compares it with both official source revisions using the same WFDB xform and bxb toolchain. It is explicitly research-only until the result is reviewed.
+
+
+## Paper-text onset candidate — MIT-BIH result
+
+The third source candidate compiled and completed the same 48-record MIT-BIH WFDB bxb benchmark successfully. Native 250 Hz / mains 60 Hz / full-record metrics: 99.6685% sensitivity and 99.0120% PPV, versus WQRS 2010 at 99.7461% / 99.0909% and paper reference 99.65% / 99.77%. The candidate improves closeness on sensitivity but not PPV. This is beat-event validation only; the separate full QTDB q1c onset benchmark is now running. No detector is approved for Chapman feature extraction.

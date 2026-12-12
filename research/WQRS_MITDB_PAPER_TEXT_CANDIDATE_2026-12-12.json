@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "title": "Paper-text WQRS candidate full MIT-BIH bxb addendum",
+  "protocol": "Same full 48-record MIT-BIH v1.0.0 benchmark and WFDB xform/bxb setup as the official WQRS 2002/2010 run; adds a third research-only source candidate.",
+  "run_id": 48929949956,
+  "project_commit": "2c5906410df8eb8d80e8905d39d800c7ab37eec8",
+  "artifact_id": 16597915438,
+  "artifact_sha256": "ad2b78d58e1c2edb4679bb11e99939ae452e116d627ccaf56205a97cd9415d75",
+  "dataset": {
+    "name": "MIT-BIH Arrhythmia Database",
+    "version": "1.0.0",
+    "records_completed": 48,
+    "reference_beat_annotations": 109494
+  },
+  "environment": {
+    "python_wfdb": "6.2.0",
+    "wfdb_c_library": "10.7.0",
+    "compiler": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "resampling": "WFDB C xform linear interpolation, 360 to 250 Hz",
+    "threshold_microvolts": 100,
+    "bxb_match_window_ms": 150
+  },
+  "source": {
+    "base_wqrs_2010_commit": "dab2ba403d46648fa314667c9b5400daa0d77ff4",
+    "paper_text_candidate_file": "research/wqrs_paper_text.c",
+    "paper_text_candidate_sha256": "acee5b11bfd3d46d6c49ff8a3c952c85087b30045b04a538ebc8c34274f5b3cd",
+    "paper_text_binary_sha256": "dfe7899aff635cc7573186ce417b7a14aabfa42205837c5b3a8285728ff50de9",
+    "changes": [
+      "10-second initial threshold-learning interval",
+      "local onset level Lmin + (Lmax-Lmin)/100",
+      "local QRS-end level Lmax - (Lmax-Lmin)/20",
+      "fixed -20 ms onset and +20 ms end corrections"
+    ],
+    "disclaimer": "Controlled research variant; not a complete or exact reimplementation of the 2003 paper."
+  },
+  "paper_reference": {
+    "sensitivity_percent": 99.65,
+    "positive_predictivity_percent": 99.77
+  },
+  "metric_order": [
+    "sensitivity_percent",
+    "positive_predictivity_percent"
+  ],
+  "bxb_aggregate": {
+    "native_250hz_mains_50hz": {
+      "default_5min_learning_exclusion": {
+        "tp": 90973,
+        "reference_beats": 91285,
+        "detected_beats": 93062,
+        "sensitivity_percent": 99.6582132880539,
+        "positive_predictivity_percent": 97.75525993423739
+      },
+      "full_record_from_zero": {
+        "tp": 109119,
+        "reference_beats": 109494,
+        "detected_beats": 111640,
+        "sensitivity_percent": 99.65751548030029,
+        "positive_predictivity_percent": 97.74184879971337
+      }
+    },
+    "native_250hz_mains_60hz": {
+      "default_5min_learning_exclusion": {
+        "tp": 90989,
+        "reference_beats": 91285,
+        "detected_beats": 91870,
+        "sensitivity_percent": 99.67574081174344,
+        "positive_predictivity_percent": 99.04103624687058
+      },
+      "full_record_from_zero": {
+        "tp": 109131,
+        "reference_beats": 109494,
+        "detected_beats": 110220,
+        "sensitivity_percent": 99.66847498493068,
+        "positive_predictivity_percent": 99.0119760479042
+      }
+    },
+    "resampled_150hz_mains_50hz": {
+      "default_5min_learning_exclusion": {
+        "tp": 90929,
+        "reference_beats": 91285,
+        "detected_beats": 91756,
+        "sensitivity_percent": 99.61001259790766,
+        "positive_predictivity_percent": 99.09869654300536
+      },
+      "full_record_from_zero": {
+        "tp": 109068,
+        "reference_beats": 109494,
+        "detected_beats": 110026,
+        "sensitivity_percent": 99.61093758562113,
+        "positive_predictivity_percent": 99.12929671168632
+      }
+    },
+    "resampled_120hz_mains_60hz": {
+      "default_5min_learning_exclusion": {
+        "tp": 90937,
+        "reference_beats": 91285,
+        "detected_beats": 91667,
+        "sensitivity_percent": 99.61877635975242,
+        "positive_predictivity_percent": 99.2036392594936
+      },
+      "full_record_from_zero": {
+        "tp": 109075,
+        "reference_beats": 109494,
+        "detected_beats": 109951,
+        "sensitivity_percent": 99.61733062998886,
+        "positive_predictivity_percent": 99.20328146174205
+      }
+    }
+  },
+  "primary_comparison_full_record_native_250hz_mains_60hz": {
+    "wqrs_2010": {
+      "sensitivity_percent": 99.74610480939594,
+      "positive_predictivity_percent": 99.090892594676
+    },
+    "paper_text_candidate": {
+      "sensitivity_percent": 99.66847498493068,
+      "positive_predictivity_percent": 99.0119760479042
+    },
+    "paper": {
+      "sensitivity_percent": 99.65,
+      "positive_predictivity_percent": 99.77
+    },
+    "candidate_minus_wqrs_2010_percentage_points": {
+      "sensitivity": -0.07762982446526,
+      "positive_predictivity": -0.0789165467718
+    },
+    "candidate_minus_paper_percentage_points": {
+      "sensitivity": 0.01847498493068,
+      "positive_predictivity": -0.7580239520958
+    }
+  },
+  "interpretation": [
+    "The paper-text candidate moved sensitivity closer to the paper reference than WQRS 2010 in native 250 Hz / 60 Hz mains, but PPV moved slightly farther away.",
+    "No tested configuration reproduces both paper-reported metrics simultaneously.",
+    "The candidate's 20 ms timing correction does not establish onset accuracy from MIT-BIH bxb; bxb is a beat-event comparison with a 150 ms match window.",
+    "q1c QTDB onset validation is a separate gate and is being run under an independent channel-aware protocol.",
+    "Do not connect this candidate to Chapman feature extraction based on this benchmark."
+  ]
+}
