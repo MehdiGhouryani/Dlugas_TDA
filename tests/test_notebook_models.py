@@ -29,6 +29,38 @@ class Models(unittest.TestCase):
         ids=[f'generated-{i:03d}' for i in range(len(y))]
         return ids,X,y
 
+    def test_classification_run_config_requires_literal_acknowledgement_and_integer_budget(self):
+        validate = self.scope['validate_classification_run_config']
+        with self.assertRaisesRegex(self.scope['InputError'], 'set acknowledgement to True'):
+            validate({'classification_diagnostic_acknowledged': 'yes', 'max_new_candidates': 1})
+        with self.assertRaisesRegex(self.scope['InputError'], 'nonnegative integer'):
+            validate({'classification_diagnostic_acknowledged': True, 'max_new_candidates': True})
+        with self.assertRaisesRegex(self.scope['InputError'], 'nonnegative integer'):
+            validate({'classification_diagnostic_acknowledged': True, 'max_new_candidates': 1.5})
+        self.assertEqual(validate({'classification_diagnostic_acknowledged': True, 'max_new_candidates': 0}), 0)
+        self.assertEqual(validate({'classification_diagnostic_acknowledged': True, 'max_new_candidates': 50}), 50)
+
+    def test_threshold_grid_rejects_invalid_positive_class(self):
+        with self.assertRaisesRegex(self.scope['InputError'], 'positive_class must be integer 0 or 1'):
+            self.scope['threshold_grid_evaluation']({'oof_predictions': []}, True)
+        with self.assertRaisesRegex(self.scope['InputError'], 'positive_class must be integer 0 or 1'):
+            self.scope['threshold_grid_evaluation']({'oof_predictions': []}, 2)
+
+    def test_runtime_candidate_grid_matches_versioned_json_contract(self):
+        from collections import Counter
+        contract = json.loads((ROOT/'configs'/'model_grid.json').read_text(encoding='utf-8'))
+        specs = self.scope['paper_candidate_grid'](38)
+        counts = Counter(spec['model'] for spec in specs)
+        expected = {name: item['candidate_count'] for name, item in contract['models'].items()}
+        self.assertEqual(dict(counts), expected)
+        self.assertEqual(len(specs), 57)
+        self.assertEqual(len(specs) * len(contract['N_values']) * len(contract['tasks']), contract['expected_candidates'])
+        self.assertEqual(contract['expected_fold_evaluations'], contract['expected_candidates'] * contract['folds'])
+        rf = [s['params']['max_features'] for s in specs if s['model'] == 'random_forest']
+        self.assertEqual(sorted(rf), sorted([9, 19, 28, 38] * 4))
+        gb_depths = {s['params']['max_depth'] for s in specs if s['model'] == 'gradient_boosting'}
+        self.assertEqual(gb_depths, {5, 10, 15, 20})
+
     def test_grid_and_metric_contracts(self):
         grid=self.scope['paper_candidate_grid'](38)
         self.assertEqual(len(grid),57)
