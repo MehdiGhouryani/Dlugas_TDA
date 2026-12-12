@@ -986,6 +986,40 @@ class NotebookCore(unittest.TestCase):
         with self.assertRaises(self.scope['InputError']):
             self.scope['perturb_baseline_cloud'](cloud, 0, 7, 1)
 
+    def test_main_invokes_reference_fiducial_benchmark_stage(self):
+        import tempfile
+        from unittest.mock import patch
+        calls = []
+        def fake_preflight(**kwargs):
+            return {'packages': {}, 'cpu_count': 2, 'memory_total_mb': 4096, 'disk_free_gb': 10}
+        def fake_benchmark(reference_path, candidate_path, tolerance_ms, output_path):
+            calls.append((reference_path, candidate_path, tolerance_ms, output_path))
+            return {
+                'status': 'diagnostic_only_not_detector_approval',
+                'shared_record_count': 2,
+                'qrs_onset': {'micro_f1': .9},
+                'r_peak': {'micro_f1': .95},
+                'promotion_decision': 'none',
+            }
+        with tempfile.TemporaryDirectory() as tmp:
+            config = dict(
+                self.scope['CONFIG'], run_fiducial_benchmark=True,
+                fiducial_reference_path='reference.json',
+                fiducial_candidate_path='candidate.json',
+                run_id='fiducial-benchmark-test', run_state_dir=tmp,
+                log_path=None, log_console=False,
+            )
+            with patch.dict(self.scope, {
+                'preflight_environment': fake_preflight,
+                'run_fiducial_benchmark': fake_benchmark,
+            }):
+                result = self.scope['main'](config)
+            self.assertEqual(result['status'], 'COMPLETED')
+            self.assertEqual(result['fiducial_benchmark']['status'],
+                             'diagnostic_only_not_detector_approval')
+            self.assertEqual(calls[0][:3], ('reference.json', 'candidate.json', 50.0))
+            self.scope['LOG_STATE'].update({'run_id': None, 'path': None, 'console': False})
+
     def test_main_runs_geometry_probe_as_explicit_exploratory_stage(self):
         import tempfile
         from unittest.mock import patch
