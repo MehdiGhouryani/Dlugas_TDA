@@ -65,8 +65,8 @@ class MITBIHProbeTests(unittest.TestCase):
 
     def test_bxb_output_parser_preserves_counts_and_percentages(self):
         output = (
-            "QRS sensitivity: 99.65% (9965/10000)\\n"
-            " QRS positive predictivity: 99.77% (9965/9988)\\n"
+            "QRS sensitivity: 99.65% (9965/10000)\n"
+            " QRS positive predictivity: 99.77% (9965/9988)\n"
         )
         result = self.module.parse_bxb_output(output)
         self.assertEqual(result["sensitivity_numerator"], 9965)
@@ -93,6 +93,10 @@ class MITBIHProbeTests(unittest.TestCase):
                     "sensitivity_numerator": 8, "reference_beat_denominator": 10,
                     "ppv_numerator": 8, "detected_beat_denominator": 10}}}},
         ]
+        for label, _, _ in self.module.MODE_SPECS:
+            if label != "native_250hz_mains_60hz":
+                for record in per_record:
+                    record["bxb_modes"][label] = record["bxb_modes"]["native_250hz_mains_60hz"]
         result = self.module.aggregate_bxb(per_record)["native_250hz_mains_60hz"]
         self.assertAlmostEqual(result["default_5min_learning_exclusion"]["sensitivity_percent"], 90 / 110 * 100)
         self.assertAlmostEqual(result["default_5min_learning_exclusion"]["positive_predictivity_percent"], 99 / 105 * 100)
