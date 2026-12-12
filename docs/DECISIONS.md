@@ -91,3 +91,10 @@ The author feature export is 6N+14; model scripts remove per-cycle death columns
 | ID | Status | Decision | Consequence |
 |---|---|---|---|
 | D032 | implemented; synthetic HomCloud 5.4.0 PDGM round-trip verified; real ECG geometry gate pending | Persist the exact Alpha PDGM (including boundary map and PH-tree data) independently of QRS markers. Keep QRS-dependent candidate selection in a separate cache; keep R-wave and entropy-dependent features downstream. | A detector/QRS change must reuse the same geometry cache and recompute only candidate selection. Legacy v1 TDA JSON caches remain readable only when their complete old signature matches. LP remains the production/default volume backend until broader PH-tree parity passes. No jitter or geometry-policy change is implied by this cache refactor. |
+
+
+## D033 — TDA execution must be gated by detector and geometry approval (2026-12-12)
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D033 | implemented | The unified Notebook and batch runner must refuse TDA by default until target-domain QRS/R-wave markers and the Alpha General Position policy are explicitly approved. Research-only overrides are allowed only for a clearly labeled pilot with an explicit batch limit of 1–10 records. | Prevents accidental expensive full-cohort runs on unvalidated markers or a known-degenerate point cloud. Full Cohort requires both approval flags; research overrides are not sufficient. |

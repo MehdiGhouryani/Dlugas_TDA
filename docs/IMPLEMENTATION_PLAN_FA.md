@@ -127,3 +127,8 @@ The development notebook now implements two persistent cache layers while preser
 The exact old v1 TDA cache lookup remains in place and is used only when its complete signature matches. New split-cache files are written separately under `cache_dir/geometry/` and `cache_dir/candidates/`. The LP volume solver remains active; PH-tree is persisted for research parity but is not promoted as the production backend.
 
 CI uses a mocked HomCloud API to test geometry reuse across QRS changes, candidate-cache invalidation/corruption, legacy-cache compatibility and batch resume. A separate optional HomCloud/PuLP integration test checks actual PDGM save/reopen and optimal-volume parity when those dependencies are installed. **The pinned HomCloud 5.4.0 integration workflow passed** (run 48979742196): one 32-point synthetic general-position cloud preserved the exact birth/death arrays and optimal-volume boundary after PDGM save/reopen; PH-tree loading also passed. This validates PDGM persistence, not the paper's baseline-interleaved ECG geometry. The independent General Position issue remains unresolved.
+
+
+## Execution safety gates
+
+The main TDA entry point and batch runner now require explicit approval of both target-domain fiducials and the General Position policy. Research-only overrides are separately named and capped at an explicit 1–10 records per batch. This prevents an accidental 10,646-record run while the scientific assumptions remain unresolved. Once the Chapman fiducial validation and geometry policy are signed off, set the two approval flags and proceed to the 100-record resource benchmark.

@@ -135,3 +135,13 @@ The main development notebook now separates the expensive Alpha geometry from QR
 The exact paper-text baseline-first point cloud is now explicitly diagnosed in the development notebook and in the real-ECG PH-tree/LP probe. Every 5,000-sample ECG inserts 5,000 baseline points at identical amplitude coordinates; this yields at least 20,820,835,000 collinear baseline triplets. The diagnostic reports this as `known_violation`; it is not a full general-position proof and does not alter or perturb the point cloud.
 
 The previous real-ECG PH-tree/LP parity result must be interpreted conditionally: it showed zero boundary mismatches between two backends on the same PDGM, not correctness of the underlying Alpha filtration. A new one-record perturbation-sensitivity probe is available at `research/probe_ecg_general_position.py`. It preserves the unmodified paper-text result and labels every baseline-jitter variant as an explicit method deviation. Full Cohort TDA remains gated on review of this evidence and a documented scientific decision. No jitter has been enabled in the production pipeline.
+
+
+## Explicit TDA execution gates — 2026-12-12
+
+The unified Notebook now blocks TDA execution by default unless both scientific gates are explicitly approved:
+
+- `fiducials_approved_for_paper_text`: QRS-onset and R-wave markers have passed target-domain validation.
+- `geometry_general_position_policy_approved`: the Alpha-filtration General Position policy has been resolved and documented.
+
+For exploratory work only, the two separate overrides `allow_unvalidated_fiducials_for_research` and `allow_general_position_violation_for_research` can be enabled. If either research override is used in batch mode, an explicit `record_limit` from 1 through 10 is mandatory. A research override cannot start a full-cohort batch. Full Cohort requires both approval flags, not research overrides.
