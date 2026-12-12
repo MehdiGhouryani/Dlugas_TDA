@@ -33,3 +33,14 @@
 ## وضعیت نسخهٔ بعدی
 
 نام «ارتقای v1.0.5» فقط پس از دریافت کد همان نسخه معتبر است. تا آن زمان این ریپو زیرساخت تحقیق و specification را دارد؛ نبود فایل با یک notebook نمایشی یا PASS مصنوعی پوشانده نمی‌شود.
+
+
+## ابزار benchmark تشخیص beat
+
+اسکریپت `research/probe_wqrs_mitdb.py` برای سنجش beat detection روی annotationهای متراکم MIT-BIH اضافه شد. ورودی ۳۶۰ Hz با حفظ gain و unit فیزیکی به ۲۵۰ Hz بازنمونه‌برداری می‌شود؛ سپس چهار حالت native 250 Hz و resampling داخلی WQRS به ۱۵۰/۱۲۰ Hz در mainsهای ۵۰/۶۰ آزمایش می‌شوند. خروجی TP/FP/FN، sensitivity و PPV را per-record و aggregate نگه می‌دارد. این benchmark معادل کامل WFDB bxb نیست و onset timing را ارزیابی نمی‌کند.
+
+ترتیب اجرای validation:
+1. MIT-BIH dense beat benchmark برای sensitivity/PPV؛
+2. QTDB q1c برای timing onset در پنجره‌های expert-marked؛
+3. Chapman target cohort برای domain transfer و fiducial semantics؛
+4. تنها پس از این گیت‌ها اتصال detector به TDA batch.
