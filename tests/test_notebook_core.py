@@ -187,6 +187,27 @@ class NotebookCore(unittest.TestCase):
                 self.scope['cached_geometry'](raw, 500, tmp)
 
     def test_legacy_tda_cache_is_reused_without_geometry_rebuild(self):
+        import hashlib
+        import tempfile
+        from unittest.mock import patch
+        np = self.scope['np']
+        payload = {'cycles': [], 'persistence_all': [.1], 'finite_h1_count': 1,
+                   'candidates_examined': 1, 'all_candidates_examined': True,
+                   'conditional_top_n_certificate': True, 'elapsed_seconds': .01}
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(self.scope, {'_solver_fingerprint': lambda: 'test-solver',
+                                     'cached_geometry': lambda *a, **k: self.fail('legacy cache should bypass geometry')}), \
+             patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
+            raw = np.linspace(0, 1, 5000)
+            signature = self.scope['tda_signature'](raw, [.5, 1.5], 500, 5)
+            signature_hash = hashlib.sha256(self.scope['_canonical_json'](signature)).hexdigest()
+            wrapper = {'signature': signature, 'payload': payload,
+                       'payload_sha256': hashlib.sha256(self.scope['_canonical_json'](payload)).hexdigest()}
+            (Path(tmp) / (signature_hash + '.json')).write_text(json.dumps(wrapper))
+            result, source = self.scope['cached_tda'](raw, [.5, 1.5], 500, 5, tmp)
+            self.assertEqual(source, 'cache')
+            self.assertEqual(result, payload)
+
     def test_representative_cache_invalidates_when_solver_changes(self):
         import sys
         import tempfile
@@ -267,27 +288,6 @@ class NotebookCore(unittest.TestCase):
             with self.assertRaisesRegex(self.scope['InputError'], 'identity mismatch'):
                 self.scope['RunLedger']({**config, 'entropy_mode': 'effective_xy'})
             self.scope['LOG_STATE'].update({'run_id': None, 'path': None, 'console': False})
-
-        import hashlib
-        import tempfile
-        from unittest.mock import patch
-        np = self.scope['np']
-        payload = {'cycles': [], 'persistence_all': [.1], 'finite_h1_count': 1,
-                   'candidates_examined': 1, 'all_candidates_examined': True,
-                   'conditional_top_n_certificate': True, 'elapsed_seconds': .01}
-        with tempfile.TemporaryDirectory() as tmp, \
-             patch.dict(self.scope, {'_solver_fingerprint': lambda: 'test-solver',
-                                     'cached_geometry': lambda *a, **k: self.fail('legacy cache should bypass geometry')}), \
-             patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
-            raw = np.linspace(0, 1, 5000)
-            signature = self.scope['tda_signature'](raw, [.5, 1.5], 500, 5)
-            signature_hash = hashlib.sha256(self.scope['_canonical_json'](signature)).hexdigest()
-            wrapper = {'signature': signature, 'payload': payload,
-                       'payload_sha256': hashlib.sha256(self.scope['_canonical_json'](payload)).hexdigest()}
-            (Path(tmp) / (signature_hash + '.json')).write_text(json.dumps(wrapper))
-            result, source = self.scope['cached_tda'](raw, [.5, 1.5], 500, 5, tmp)
-            self.assertEqual(source, 'cache')
-            self.assertEqual(result, payload)
 
     def test_cache_does_not_commit_failed_computation(self):
         import tempfile
