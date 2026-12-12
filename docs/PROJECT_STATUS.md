@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: first user-run full 10,646-record Lead-II audit completed in Kaggle; all records passed the current physical QC policy. Exact receipts and cohort reconciliation remain to be archived.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002 source recovered and pinned; detector probe expanded to 50/60 Hz and explicit threshold/resampling controls.
 
 ## Current repository state
 
@@ -11,9 +11,13 @@ This file is authoritative over historical documents. Last update: first user-ru
 - No full-cohort TDA or real-cohort classification has been executed in the current repository workflow.
 - CI: run 48923372370 on commit 986396f completed successfully: 46 tests passed. Coverage includes download-path/receipt wiring, official ECG and Diagnostics receipt enforcement, cross-session resumable cohort chunks, repair of corrupted and malformed checkpoints, portable bundle round-trip, QC/TDA benchmark telemetry, file-hash validation and path-traversal rejection. CI does not validate a real network download, the 754 MB archive or full-cohort scientific validity.
 
+## Cohort policy decision — 2026-12-12
+
+The 41-record difference between the paper's 10,605 and the physical audit's 10,646 (0.385%) is accepted as non-blocking for progress. Use all 10,646 QC-passing records in the current cohort; do not invent an exclusion list. Preserve 10,605 as the paper's reported analytic count and disclose the 41-record / 0.385% deviation in final comparisons. Revisit only if exact source membership evidence becomes available.
+
 ## Latest real-data execution — 2026-12-12
 
-A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` completed with `complete=true` on the official cohort. The output reports 10,646 scanned of 10,646, `status_counts={"ok":10646}`, 107 processed chunks, 0 reused chunks, 68.0524 seconds, 156.438 records/second, and 3,509,689 audit-output bytes. The runner enforces the pinned ECG ZIP (754,581,129 bytes; MD5 `2bf32d649e30c5648ba4a5938a1398f8`) and Diagnostics workbook (975,796 bytes; MD5 `f9795256cd8590f8b22f2f8f6762d89e`) before it can return a complete audit. The actual `cohort_audit_summary.json` has not yet been uploaded, so the exact SHA-256 receipts and runtime summary object are not independently retained here. The paper's reported 10,605-record cohort still differs by 41 records; all 10,646 passing physical QC does not explain membership in the paper's analytic cohort.
+A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` completed with `complete=true` on the official cohort. The output reports 10,646 scanned of 10,646, `status_counts={"ok":10646}`, 107 processed chunks, 0 reused chunks, 68.0524 seconds, 156.438 records/second, and 3,509,689 audit-output bytes. The runner enforces the pinned ECG ZIP (754,581,129 bytes; MD5 `2bf32d649e30c5648ba4a5938a1398f8`) and Diagnostics workbook (975,796 bytes; MD5 `f9795256cd8590f8b22f2f8f6762d89e`) before it can return a complete audit. The actual `cohort_audit_summary.json` has not yet been uploaded, so the exact SHA-256 receipts and runtime summary object are not independently retained here. The paper's reported 10,605-record cohort still differs by 41 records (0.385% of the 10,646 QC population). Per the agreed project decision, this is non-blocking: retain all 10,646 QC-passing records for the current research cohort, do not drop 41 records by guesswork, and report the difference as a protocol deviation unless exact membership evidence later resolves it.
 
 ## Evidence levels
 
@@ -46,7 +50,7 @@ A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` complete
 ## Current scientific blockers
 
 - Archive the new run's exact ECG/Diagnostics SHA-256 receipts and record-level manifest; reconcile the paper's 10,605-record cohort against the now-reproduced 10,646/10,646 physical QC result.
-- Pin and validate QRS-onset and R-wave detectors on calibrated target signals at the correct sampling rate.
+- Validate the historical 2002 and maintained 2010 WQRS sources using explicit 50/60 Hz, native/resampled, and amplitude-scale sweeps; then validate onset and beat markers on Chapman target signals. R-wave semantics remain separate.
 - Complete geometry sensitivity and PH-tree/LP representative + feature parity on a broader set of real ECGs.
 - Measure strict-filter cycle coverage for every N and decide the insufficient-cycle policy without rescue or imputation in PAPER_TEXT.
 - Run the 100-record time/RAM/disk benchmark (the full QC run reports elapsed time/throughput/output bytes but not isolated peak RAM).
