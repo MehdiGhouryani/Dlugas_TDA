@@ -9,7 +9,7 @@ This file is authoritative over historical documents. Last update: deep paper/au
 - The historical v1.0.5 notebook and original run artifact remain absent; the current notebook is not an audited upgrade of those missing files.
 - The new deep review is in docs/PAPER_DEEP_REVIEW_FA.md. It distinguishes PAPER_TEXT from AUTHOR_CODE_COMPAT and records source-level defects and open scientific questions.
 - No full-cohort TDA or real-cohort classification has been executed in the current repository workflow.
-- CI: run 48913469807 on commit 3e3c718 completed successfully: 45 tests passed. Coverage includes official ECG and Diagnostics receipt enforcement, resumable cohort chunks, corruption repair, portable checkpoint bundle round-trip, file-hash validation and path-traversal rejection. CI does not validate a real network download, the 754 MB archive or full-cohort scientific validity.
+- CI: run 48913713625 on commit d0cc063 completed successfully: 45 tests passed. Coverage includes official ECG and Diagnostics receipt enforcement, cross-session resumable cohort chunks, repair of corrupted and malformed checkpoints, portable bundle round-trip, file-hash validation and path-traversal rejection. CI does not validate a real network download, the 754 MB archive or full-cohort scientific validity.
 
 ## Evidence levels
 
