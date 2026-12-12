@@ -407,9 +407,13 @@ class NotebookCore(unittest.TestCase):
                           cache_dir=str(tmp/'cache'), features_dir=str(tmp/'features'))
             first = self.scope['run_batch'](config)
             self.assertEqual((first['selected'], first['completed'], first['cache_hits']), (1, 1, 0))
+            self.assertEqual(first['status'], 'PARTIAL')
+            self.assertFalse(first['cohort_complete'])
             config['record_limit'] = 2
             resumed = self.scope['run_batch'](config)
             self.assertEqual((resumed['completed'], resumed['failed'], resumed['cache_hits']), (2, 0, 1))
+            self.assertEqual(resumed['status'], 'COMPLETED')
+            self.assertTrue(resumed['cohort_complete'])
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(signature_calls), 3)  # one signature per selected record, not twice
             feature_files = list((tmp/'features').glob('*.json'))
