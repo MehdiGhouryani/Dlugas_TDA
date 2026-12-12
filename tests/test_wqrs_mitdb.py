@@ -53,6 +53,16 @@ class MITBIHProbeTests(unittest.TestCase):
         self.assertAlmostEqual(result["sensitivity"], 2 / 3)
         self.assertAlmostEqual(result["positive_predictive_value"], 0.5)
 
+    def test_full_mitbih_manifest_has_48_unique_standard_records(self):
+        records = self.module.MITBIH_RECORDS
+        self.assertEqual(len(records), 48)
+        self.assertEqual(len(set(records)), 48)
+        self.assertEqual(records[0], "100")
+        self.assertEqual(records[-1], "234")
+        self.assertNotIn("110", records)
+        self.assertIn("201", records)
+        self.assertIn("234", records)
+
     def test_mode_matrix_covers_native_and_two_wfdb_resample_rates(self):
         labels = [row[0] for row in self.module.MODE_SPECS]
         self.assertIn("native_250hz_mains_50hz", labels)

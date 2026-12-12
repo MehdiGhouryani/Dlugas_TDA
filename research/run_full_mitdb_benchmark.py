@@ -1,0 +1,123 @@
+"""Download and run the full 48-record MIT-BIH WQRS benchmark.
+
+The same verified local MIT-BIH download is reused for both pinned WQRS
+revisions. The output is a research artifact, not an exact WFDB bxb result.
+"""
+import argparse
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+
+import wfdb
+
+from probe_wqrs_mitdb import MITBIH_RECORDS, run
+
+SOURCE_COMMITS = {
+    "wqrs_2002": "fe7e0a7e89e27f0820694801a11e1e14048eb315",
+    "wqrs_2010": "de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1",
+}
+DATABASE_VERSION = "1.0.0"
+
+
+def download_records(destination):
+    destination = Path(destination).resolve()
+    destination.mkdir(parents=True, exist_ok=True)
+    wfdb.dl_database(
+        "mitdb",
+        str(destination),
+        records=MITBIH_RECORDS,
+        annotators=["atr"],
+        keep_subdirs=False,
+        overwrite=False,
+        version=DATABASE_VERSION,
+        verbose=True,
+    )
+    paths = [destination / record for record in MITBIH_RECORDS]
+    missing = []
+    for record, path in zip(MITBIH_RECORDS, paths):
+        for suffix in (".hea", ".atr"):
+            if not path.with_suffix(suffix).is_file():
+                missing.append(str(path.with_suffix(suffix)))
+    if missing:
+        raise FileNotFoundError("MIT-BIH download incomplete: " + ", ".join(missing[:12]))
+    return paths
+
+
+def run_full(wqrs_2002, wqrs_2010, data_dir, threshold_microvolts=100,
+             tolerance_seconds=0.15):
+    record_paths = download_records(data_dir)
+    compiler = os.environ.get("MITDB_C_COMPILER_VERSION", "not-recorded")
+    c_library = os.environ.get("MITDB_WFDB_C_VERSION", "10.7.0")
+    detectors = {}
+    for name, executable in (
+        ("wqrs_2002", Path(wqrs_2002).resolve()),
+        ("wqrs_2010", Path(wqrs_2010).resolve()),
+    ):
+        if not executable.is_file():
+            raise FileNotFoundError(f"Missing WQRS binary: {executable}")
+        result = run(
+            record_paths,
+            executable,
+            threshold_microvolts=threshold_microvolts,
+            tolerance_seconds=tolerance_seconds,
+            source_commit=SOURCE_COMMITS[name],
+        )
+        result.update({
+            "database": "MIT-BIH Arrhythmia Database",
+            "database_version": DATABASE_VERSION,
+            "wfdb_c_library_version": c_library,
+            "c_compiler": compiler,
+        })
+        detectors[name] = result
+    return {
+        "schema_version": 1,
+        "scope": "full_48_record_mitdb_dense_beat_benchmark",
+        "record_count_expected": 48,
+        "record_count_completed": len(record_paths),
+        "record_list": MITBIH_RECORDS,
+        "python_wfdb_version": importlib.metadata.version("wfdb"),
+        "wfdb_c_library_version": c_library,
+        "c_compiler": compiler,
+        "threshold_microvolts": threshold_microvolts,
+        "matching_tolerance_seconds": tolerance_seconds,
+        "detectors": detectors,
+        "interpretation": [
+            "This benchmark evaluates beat-event detection, not QRS-onset timing.",
+            "The custom one-to-one matcher is not a bit-for-bit WFDB bxb implementation.",
+            "WQRS NORMAL annotations mark QRS onset; MIT-BIH atr annotations mark reference beat events.",
+            "Use the published sensitivity and PPV as a sanity reference, not an exact parity claim.",
+            "No detector is approved for Chapman feature extraction from this benchmark alone.",
+        ],
+    }
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--wqrs-2002", type=Path, required=True)
+    parser.add_argument("--wqrs-2010", type=Path, required=True)
+    parser.add_argument("--data-dir", type=Path, default=Path("data/mitdb"))
+    parser.add_argument("--threshold-microvolts", type=int, default=100)
+    parser.add_argument("--tolerance", type=float, default=0.15)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if not 0 < args.tolerance <= 0.25:
+        parser.error("tolerance must lie in (0, 0.25]")
+    report = run_full(
+        args.wqrs_2002,
+        args.wqrs_2010,
+        args.data_dir,
+        args.threshold_microvolts,
+        args.tolerance,
+    )
+    if report["record_count_completed"] != report["record_count_expected"]:
+        raise RuntimeError("Full MIT-BIH benchmark did not process all 48 records")
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "records": report["record_count_completed"],
+        "detectors": {
+            name: result["aggregate"] for name, result in report["detectors"].items()
+        },
+        "output": str(args.output),
+    }, indent=2))

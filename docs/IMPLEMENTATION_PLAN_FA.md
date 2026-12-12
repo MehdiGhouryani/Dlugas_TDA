@@ -62,3 +62,15 @@
 2. **Candidate/feature cache:** PDGM hash + QRS marker hash + strict cycle filter + N + feature contract → representative/eligibility/effective coordinates/features.
 
 این تغییر باید پیش از full TDA اجرا و با تست ثابت شود که تغییر QRS markers باعث cache hit در geometry و recomputation فقط در downstream candidate layer می‌شود. تا وقتی round-trip واقعی PDGM و optimal-volume parity در محیط HomCloud تأیید نشده، cache فعلی را حذف یا مهاجرت خودکار نکن.
+
+
+## اجرای واقعی detector روی MIT-BIH
+
+یک workflow مستقل `.github/workflows/mitdb-benchmark.yml` و orchestrator به نام `research/run_full_mitdb_benchmark.py` اضافه می‌شود/شده است تا:
+- همهٔ ۴۸ رکورد استاندارد MIT-BIH از نسخهٔ 1.0.0 دریافت شوند؛
+- WQRS سال ۲۰۰۲ و نسخهٔ نگه‌داری‌شدهٔ ۲۰۱۰ با یک WFDB C library مشترک و ثبت‌شده build شوند؛
+- هر دو باینری روی native 250 Hz و internal resampling به 150/120 Hz، با mains 50/60، اجرا شوند؛
+- per-record TP/FP/FN و aggregate Sensitivity/PPV ذخیره شود؛
+- hash باینری، source commit، نسخهٔ WFDB و compiler در artifact باقی بماند.
+
+این benchmark هنوز جایگزین WFDB `bxb` نیست و نتیجهٔ آن را نباید به‌عنوان بازتولید دقیق 99.65% / 99.77% گزارش کرد. بعد از اتمام workflow باید artifact بررسی و هر discrepancy به تفکیک رکورد تحلیل شود.

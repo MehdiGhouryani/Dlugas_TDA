@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002 source pinned; QTDB probe expanded to 50/60 Hz; dense MIT-BIH beat benchmark added; CI passes 56 tests; paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002/2010 source revisions pinned; QTDB probe expanded to 50/60 Hz; full 48-record MIT-BIH benchmark workflow added for both revisions; CI passes 56 tests; paper GBM targets are captured in configs/paper_targets.json.
 
 ## Current repository state
 
@@ -13,7 +13,7 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 
 ## Latest engineering verification — 2026-12-12
 
-The detector research additions are committed: a historical WQRS 2002 source pin, explicit mains/threshold/resampling controls in QTDB probes, and a dense MIT-BIH beat-level benchmark with one-to-one TP/FP/FN accounting. The latest CI run (48926172073) passed 56 tests. Paper Tables 2–4 GBM reference metrics are now machine-readable in configs/paper_targets.json. These are code/test validations only; no new MIT-BIH or expanded QTDB real-data detector run has been executed yet.
+The detector research additions are committed: a historical WQRS 2002 source pin, explicit mains/threshold/resampling controls in QTDB probes, and a dense MIT-BIH beat-level benchmark with one-to-one TP/FP/FN accounting. The latest CI run (48926172073) passed 56 tests. Paper Tables 2–4 GBM reference metrics are now machine-readable in configs/paper_targets.json. These are code/test validations only; the full 48-record MIT-BIH run is now automated in GitHub Actions; its latest artifact/result must be reviewed before detector selection. The expanded QTDB real-data sweep and Chapman target validation remain open.
 
 ## Cohort policy decision — 2026-12-12
 
@@ -75,3 +75,8 @@ A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` complete
 The previous Research tool tests run on Python 3.12.16 and validate research tools/specifications only. Do not interpret them as detector validation, HomCloud geometry validation or clinical performance.
 
 Original audit bundles and record-level private-derived data remain outside public Git. Only code, method decisions, public source metadata and small aggregate findings are committed. ECG traces, patient workbook rows, large runtime outputs and secrets must never be added to this public repository.
+
+
+## Full MIT-BIH execution workflow
+
+A dedicated Actions workflow now builds the historical 2002 and maintained 2010 WQRS source revisions against WFDB C 10.7.0, downloads all 48 MIT-BIH records (database version 1.0.0), and runs the four-mode benchmark for each binary. The JSON artifact records exact record list, Python/C WFDB versions, compiler, source commits, binary SHA-256, per-record metrics, and aggregates. This workflow is an execution harness; no real benchmark result is claimed until its Actions run completes and its artifact is reviewed.

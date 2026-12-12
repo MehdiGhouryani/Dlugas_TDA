@@ -19,6 +19,7 @@ import wfdb
 from probe_wqrs_qtdb import run_detector
 
 SOURCE_COMMIT_2002 = "fe7e0a7e89e27f0820694801a11e1e14048eb315"
+MITBIH_RECORDS = ["100","101","102","103","104","105","106","107","108","109","111","112","113","114","115","116","117","118","119","121","122","123","124","200","201","202","203","205","207","208","209","210","212","213","214","215","217","219","220","221","222","223","228","230","231","232","233","234"]
 BEAT_SYMBOLS = {
     "N", "L", "R", "B", "A", "a", "J", "S", "V", "r", "F", "e",
     "j", "n", "E", "/", "f", "Q", "?"
@@ -185,6 +186,7 @@ def run(records, executable, threshold_microvolts=100, tolerance_seconds=0.15,
     return {
         "scope": "MIT_BIH_dense_beat_annotation_benchmark_not_qrs_onset_validation",
         "records": len(per_record),
+        "record_list": [record_base(record).name for record in records],
         "reference_annotation": "MIT-BIH atr",
         "source_commit": source_commit,
         "binary_sha256": hash_file(executable),

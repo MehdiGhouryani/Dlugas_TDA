@@ -8,7 +8,7 @@ The 2003 Zong–Moody–Jiang paper reports gross QRS sensitivity of 99.65% and 
 
 ## Run
 
-Download the MIT-BIH Arrhythmia Database using WFDB Python, then compile the pinned WQRS source against a recorded WFDB library/compiler version.
+برای اجرای کامل، workflow اختصاصی GitHub Actions همهٔ ۴۸ رکورد MIT-BIH را از PhysioNet نسخهٔ 1.0.0 دریافت می‌کند، دو revision از WQRS را در برابر WFDB C library نسخهٔ 10.7.0 می‌سازد، و artifact نتایج را نگه می‌دارد. اجرای کامل از push به main یا دستی از تب Actions قابل شروع است. اسکریپت orchestrator: `research/run_full_mitdb_benchmark.py`.
 
 ```python
 import wfdb
@@ -41,3 +41,10 @@ The script reads signal 0 and dense `atr` beat annotations, resamples the physic
 
 
 **Paper-comparison rule:** the three-record example is only a smoke test. Do not compare a subset's sensitivity/PPV to the paper's complete-database figures; use all 48 records and disclose the custom matching method versus WFDB `bxb`.
+
+
+## خروجی اجرای کامل
+
+فایل `wqrs_mitdb_full_benchmark.json` شامل فهرست ۴۸ رکورد، نسخهٔ دیتابیس، نسخهٔ WFDB Python و C، نسخهٔ compiler، hash مستقل هر باینری، نتایج per-record و aggregate برای هر دو source revision است. خروجی artifact در GitHub Actions ذخیره می‌شود و داخل repository commit نمی‌شود.
+
+در این مرحله مقایسهٔ مستقیم با 99.65% sensitivity و 99.77% PPV فقط یک sanity/reference comparison است؛ چون الگوریتم matching ما جایگزین کامل WFDB `bxb` نیست و WQRS annotation معنای onset دارد. اختلاف با مرجع باید بررسی شود، نه اینکه با تغییر threshold روی همان benchmark پنهان شود.
