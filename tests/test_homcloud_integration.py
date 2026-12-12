@@ -35,6 +35,36 @@ class HomCloudPDGMIntegration(unittest.TestCase):
         )
         self.assertGreater(wasserstein, 0.0)
 
+    def test_general_position_probe_matches_representatives_one_to_one_and_to_diagonal(self):
+        import importlib.util
+        import numpy as np
+
+        path = Path(__file__).resolve().parents[1] / "research" / "probe_ecg_general_position.py"
+        spec = importlib.util.spec_from_file_location("gp_probe", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        references = [
+            {"birth": 0.1, "death": 0.5},
+            {"birth": 0.2, "death": 0.6},
+        ]
+        targets = module._representative_targets(
+            references,
+            np.asarray([0, 1, 2]),
+            np.asarray([0.2, 0.1, 0.7]),
+            np.asarray([0.6, 0.5, 0.8]),
+        )
+        self.assertEqual([item["pair_index"] for item in targets], [1, 0])
+        self.assertEqual(len({item["pair_index"] for item in targets}), 2)
+        diagonal = module._representative_targets(
+            [{"birth": 0.1, "death": 0.11}],
+            np.asarray([0]),
+            np.asarray([1.0]),
+            np.asarray([1.1]),
+        )
+        self.assertTrue(diagonal[0]["matched_to_diagonal"])
+        self.assertIsNone(diagonal[0]["pair_index"])
+
     def test_pdgm_roundtrip_preserves_diagram_and_optimal_volume(self):
         import homcloud.interface as hc
         import numpy as np

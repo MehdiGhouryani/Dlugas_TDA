@@ -152,3 +152,8 @@ For exploratory work only, the two separate overrides `allow_unvalidated_fiducia
 The exploratory real-ECG probe now reports full finite-H1 persistence-diagram bottleneck and 2-Wasserstein distances using HomCloud's documented distance API. Representative tracking now uses a one-to-one minimum-L-infinity birth/death assignment from each unperturbed top pair to all finite pairs in the perturbed diagram, with an explicit diagonal option; boundary Jaccard and centroid movement are calculated only for matched finite pairs. This is still a subset representative analysis, not the full bottleneck matching. The unperturbed paper-text cloud remains unchanged, and no perturbation is enabled in production.
 
 The pinned HomCloud integration test now checks the distance API on known small diagrams before the real ECG probe is run.
+
+
+## Multi-record General Position sensitivity runner — 2026-12-12
+
+The local exploratory probe now accepts a small set of verified Lead-II CSVs in one run. It applies the same perturbation scales and seeds to each input using deterministic, record-specific random streams. Results are indexed by input order only; the output does not contain filenames, paths, record IDs or raw waveforms. The recommended initial set is the two SB marker-disagreement cases plus one contrasting rhythm. This remains an exploratory sensitivity experiment, not an approved production preprocessing change.

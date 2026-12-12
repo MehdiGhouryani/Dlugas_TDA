@@ -205,52 +205,66 @@ def _public_variant_result(result):
     return {key: value for key, value in result.items() if not key.startswith("_")}
 
 
-def run(path, scales, seeds, max_pairs, solver="PULP_CBC_CMD"):
-    if not scales or not seeds or max_pairs < 1:
-        raise ValueError("Scales/seeds must be nonempty and max_pairs positive")
+def run(paths, scales, seeds, max_pairs, solver="PULP_CBC_CMD"):
+    if isinstance(paths, (str, Path)):
+        paths = [paths]
+    paths = [Path(path) for path in paths]
+    if not paths:
+        raise ValueError("At least one ECG file is required")
+    resolved = [path.resolve() for path in paths]
+    if len(set(resolved)) != len(resolved):
+        raise ValueError("Duplicate input files are not allowed")
+    if not scales or not seeds or type(max_pairs) is not int or max_pairs < 1:
+        raise ValueError("Scales/seeds must be nonempty and max_pairs a positive integer")
     if any(scale <= 0 or not np.isfinite(scale) for scale in scales):
         raise ValueError("Perturbation scales must be finite and positive; use the base case separately")
     if any(type(seed) is not int for seed in seeds):
         raise ValueError("Seeds must be integers")
-    original, baseline = load_paper_cloud(path)
-    gp = general_position_report(original, baseline)
-    base = run_variant(original, max_pairs, solver=solver)
-    variants = []
-    baseline_mask = np.zeros(len(original), dtype=bool)
-    baseline_mask[0::2] = True
-    for scale in scales:
-        for seed in seeds:
-            rng = np.random.default_rng(seed)
-            variant = original.copy()
-            delta = rng.normal(0.0, scale, size=int(baseline_mask.sum()))
-            variant[baseline_mask, 1] += delta
-            candidate = run_variant(
-                variant, max_pairs, reference_pairs=base["top_pair_records"], solver=solver
-            )
-            variants.append({
-                "scale": float(scale),
-                "seed": int(seed),
-                "max_abs_baseline_jitter": float(np.max(np.abs(delta))),
-                "baseline_line_points_after_jitter": int(np.count_nonzero(variant[0::2, 1] == baseline)),
-                **_public_variant_result(candidate),
-                "difference_from_unperturbed": compare(base, candidate),
-            })
+    records = []
+    for input_index, path in enumerate(paths, start=1):
+        original, baseline = load_paper_cloud(path)
+        gp = general_position_report(original, baseline)
+        base = run_variant(original, max_pairs, solver=solver)
+        variants = []
+        baseline_mask = np.zeros(len(original), dtype=bool)
+        baseline_mask[0::2] = True
+        for scale in scales:
+            for seed in seeds:
+                rng = np.random.default_rng(np.random.SeedSequence([seed, input_index]))
+                variant = original.copy()
+                delta = rng.normal(0.0, scale, size=int(baseline_mask.sum()))
+                variant[baseline_mask, 1] += delta
+                candidate = run_variant(
+                    variant, max_pairs, reference_pairs=base["top_pair_records"], solver=solver
+                )
+                variants.append({
+                    "scale": float(scale),
+                    "seed": int(seed),
+                    "max_abs_baseline_jitter": float(np.max(np.abs(delta))),
+                    "baseline_line_points_after_jitter": int(np.count_nonzero(variant[0::2, 1] == baseline)),
+                    **_public_variant_result(candidate),
+                    "difference_from_unperturbed": compare(base, candidate),
+                })
+        records.append({
+            "input_index": int(input_index),
+            "point_count": int(len(original)),
+            "sampling_hz": 500,
+            "baseline": baseline,
+            "unperturbed_general_position_diagnostic": gp,
+            "unperturbed": _public_variant_result(base),
+            "variants": variants,
+        })
     return {
-        "scope": "one_local_real_ecg_general_position_sensitivity_only",
+        "scope": "multi_record_real_ecg_general_position_sensitivity_only",
         "status": "exploratory_only_not_approved_for_paper_reproduction",
-        "input_record_count": 1,
-        "point_count": int(len(original)),
-        "sampling_hz": 500,
-        "baseline": baseline,
-        "unperturbed_general_position_diagnostic": gp,
-        "unperturbed": _public_variant_result(base),
+        "input_record_count": int(len(records)),
+        "records": records,
         "perturbation_policy": "deterministic Gaussian amplitude jitter on inserted baseline points only; raw ECG points and time coordinates unchanged",
         "diagram_metrics": ["HomCloud bottleneck L-infinity distance", "HomCloud 2-Wasserstein distance with L-infinity ground metric"],
         "representative_matching": "one-sided minimum-Linf birth-death assignment for baseline top pairs, with diagonal option; separate from full bottleneck matching",
         "scales": [float(x) for x in scales],
         "seeds": [int(x) for x in seeds],
         "max_pairs": int(max_pairs),
-        "variants": variants,
         "acceptance_thresholds_set": False,
         "promotion_decision": "none; all perturbation variants are explicit method deviations",
         "output_handling": "record-level derived metrics; keep local and do not commit to public Git",
@@ -264,17 +278,16 @@ def run(path, scales, seeds, max_pairs, solver="PULP_CBC_CMD"):
         ],
     }
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("file", type=Path, help="Local official Lead-II CSV; identifier is not emitted")
+    parser.add_argument("files", type=Path, nargs="+", help="One or more local official Lead-II CSVs; paths are not emitted")
     parser.add_argument("--scales", nargs="+", type=float, default=[1e-12, 1e-10, 1e-8])
     parser.add_argument("--seeds", nargs="+", type=int, default=[7, 11])
     parser.add_argument("--max-pairs", type=int, default=5)
     parser.add_argument("--solver", default="PULP_CBC_CMD")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    result = run(args.file, args.scales, args.seeds, args.max_pairs, args.solver)
+    result = run(args.files, args.scales, args.seeds, args.max_pairs, args.solver)
     value = json.dumps(result, indent=2) + "\n"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(value, encoding="utf-8")

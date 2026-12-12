@@ -122,3 +122,14 @@ This is an exploratory sensitivity analysis, not an automatic repair. A broken b
 The General Position probe now computes HomCloud bottleneck distance and 2-Wasserstein distance (L-infinity ground metric) between the full finite H1 diagrams for the unperturbed paper-text cloud and each explicitly labeled perturbation. It also follows the unperturbed top pairs through a one-sided minimum-L-infinity birth/death assignment to all finite candidate pairs, with a diagonal option, before comparing boundary-point Jaccard and centroid displacement. Rank-wise top-30 persistence differences remain secondary diagnostics only.
 
 The representative assignment is deliberately not described as the full bottleneck matching; the bottleneck distance is reported separately. The output still contains no raw waveform or record identifier and must remain local. The production preprocessing is unchanged, and no jitter is approved as a reproduction method.
+
+
+## E19 — Multi-record General Position sensitivity runner
+
+The probe accepts one or more local official Lead-II CSVs in a single invocation. Each record retains its exact unperturbed paper-text baseline and runs the same scale/seed matrix with deterministic record-specific random streams. The output contains only an input index and derived metrics; it does not emit filenames, paths, waveform samples or record IDs. The intended first pass is a small, provenance-verified subset spanning the two SB disagreement cases and at least one contrasting rhythm. Keep the JSON output local.
+
+Example in Kaggle:
+
+```bash
+python research/probe_ecg_general_position.py /kaggle/input/<verified-source>/<record-a>.csv /kaggle/input/<verified-source>/<record-b>.csv /kaggle/input/<verified-source>/<record-c>.csv --scales 1e-12 1e-10 1e-8 --seeds 7 11 --max-pairs 5 --output /kaggle/working/GP_SENSITIVITY.json
+```
