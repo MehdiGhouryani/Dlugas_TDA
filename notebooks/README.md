@@ -2,7 +2,7 @@
 
 [DLUGAS_UNIFIED.ipynb](DLUGAS_UNIFIED.ipynb) is the first **new development implementation**. It loads a local official CSV, validates Lead II, normalizes and constructs the paper-style cloud, performs strict-filter LP cycle extraction, and computes 5N+13 features when externally validated QRS and R-peak markers are supplied.
 
-The default run is a configuration check. Real processing requires `homcloud==5.4.0`, `pulp==2.9.0`, NumPy, pandas, a local ECG CSV and validated marker arrays. Chunked local ZIP intake and physical Lead-II audit are implemented; automatic detector validation, real-cohort classification and final paper comparison remain unimplemented. Diagnostic model grid, OOF predictions, aggregate tables, ROC and GBM importance are implemented. Per-record TDA caching and chunk execution are available for testing with supplied marker manifests. The notebook does not claim full reproduction.
+The default run performs environment preflight and a safe configuration check. TDA requires pinned `homcloud==5.4.0`, `pulp==2.9.0`, `numpy==2.3.5` and `scipy==1.17.0`; classification additionally pins `scikit-learn==1.8.0`. Structured JSONL logs are written to `outputs/logs/dlugas.jsonl`; an atomic stage ledger is written to `outputs/runs/`. Set a stable `run_id` to resume the ledger across sessions. Automatic detector validation, real-cohort classification and final paper comparison remain unimplemented. The notebook does not claim full reproduction.
 
 The historical `DLUGAS_ECG_TDA_FULL_REPRODUCTION_UNIFIED_v1_0_5.ipynb` and its artifact remain unavailable. This is not an audited upgrade of that missing code. If recovered, preserve the checksum, inspect and compare before importing any cache.
 
@@ -14,9 +14,21 @@ Set `run_tda=True`, `run_mode='batch'`, `batch_manifest_path`, `record_offset`, 
 {"records":[{"record_id":"local-id","signal_path":"/local/ecg.csv","qrs_onset_seconds":[0.42,1.42],"r_peak_seconds":[0.48,1.48]}]}
 ```
 
-The marker values above are format examples, not annotations. Supply independently validated markers for every signal. Record IDs must be unique. Output files are atomic and local; persist the cache and output directories between Kaggle sessions. A cache hit requires matching source signal, QRS markers, exact TDA algorithm fingerprint, geometry/filter policy, CBC executable hash and dependency versions. Changing entropy mode or R peaks only recomputes features. Old v1.0.5 caches are not directly compatible with this new format.
+The marker values above are format examples, not annotations. Supply independently validated markers for every signal. Record IDs must be unique. Output files are atomic and local; persist the cache and output directories between Kaggle sessions. Cache layers are independent: Geometry/PDGM is signal-bound; Representative cache is keyed by PDGM, pair, HomCloud and CBC; Candidate cache is QRS/filter-bound; feature artifacts are marker/entropy/schema-bound. A QRS revision reuses computed pair representatives and recalculates only selection. Old v1.0.5 caches are not directly compatible with this new format.
 
-Cohort QC now has a single `run_cohort_audit()` orchestration path, integrity-sealed chunk checkpoints, cross-session content-receipt reuse, and automatic recomputation of corrupt chunks. It has been checked with synthetic input, interrupted/restarted orchestration and corruption tests. A single real signal with synthetic QRS markers was used to check that a second run hits the cache and returns identical TDA output. These checks are not detector validation or a full-cohort run. Portable checkpoint export/import is implemented and synthetically tested; automatic detector validation, real-cohort classification and final paper comparison remain to be built.
+Cohort QC has one `run_data_intake()` entrypoint for verified local inputs or direct Figshare download, then `run_cohort_audit()` with integrity-sealed chunk checkpoints and corruption recovery. `build_batch_manifest()` records eligible/ready counts, marker coverage, extra marker IDs and marker-file SHA-256; full coverage is required by default. These checks are not detector validation or a full-cohort run. Portable checkpoint export/import is implemented and synthetically tested.
+
+## Runtime preflight and stage orchestration
+
+```python
+CONFIG.update({
+    'run_cohort_audit': True,
+    'download_official_inputs': True,
+    'run_tda': False,
+})
+```
+
+Set these options in CONFIG before running all cells. For verified local inputs, set `download_official_inputs=False` and provide both `diagnostics_path` and `ecg_archive_path`. Set `build_batch_manifest=True` only when an independently validated marker JSON is available; `require_complete_marker_coverage=True` blocks a partial marker join. The default remains preflight-only. TDA and classification stages enforce the configured package pins and record CPU, RAM and free-disk diagnostics. A stable `run_id` resumes the stage ledger; record-level caches and classification checkpoints remain the authoritative computational resume mechanism.
 
 ## Source-data quality audit
 
