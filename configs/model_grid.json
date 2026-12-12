@@ -1,28 +1,178 @@
 {
   "schema_version": 1,
   "status": "specified_not_executed",
-  "N_values": [5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30],
+  "N_values": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30
+  ],
   "tasks": {
-    "afib": {"positive_raw_codes": ["AFIB"]},
-    "arrhythmia": {"negative_raw_codes": ["SR"]},
-    "morphological_operational": {"negative_raw_codes": ["SR","SB","ST"], "semantic_caveat": "SA meaning unresolved"}
+    "afib": {
+      "positive_raw_codes": [
+        "AFIB"
+      ]
+    },
+    "arrhythmia": {
+      "negative_raw_codes": [
+        "SR"
+      ]
+    },
+    "morphological_operational": {
+      "negative_raw_codes": [
+        "SR",
+        "SB",
+        "ST"
+      ],
+      "semantic_caveat": "SA meaning unresolved"
+    }
   },
   "folds": 5,
   "fold_seed": 1,
-  "metric_positive_classes": [0,1],
+  "metric_positive_classes": [
+    0,
+    1
+  ],
   "models": {
-    "logistic_regression": {"candidate_count": 1, "note": "unpenalized baseline; estimator implementation to be frozen"},
-    "lda": {"candidate_count": 1},
-    "qda": {"candidate_count": 1, "note": "rank handling trained on training fold only"},
-    "naive_bayes": {"candidate_count": 1, "note": "numeric Gaussian baseline; smoothing explicit"},
-    "random_forest": {"n_estimators": [500,1250,2000,3000], "mtry_fractions": [0.25,0.5,0.75,1.0], "candidate_count": 16},
-    "gradient_boosting": {"n_estimators": [500,1250,2000,3000], "interaction_depth": [5,10,15,20], "candidate_count": 16, "note": "R interaction.depth to sklearn max_depth only approximate"},
-    "knn": {"n_neighbors": [1,2,3,4,5,6,7,8,9,10], "candidate_count": 10},
-    "svm_linear": {"C": [1], "candidate_count": 1},
-    "svm_radial": {"C": [1], "gamma": [0.5,1,2,3,4,5], "candidate_count": 6},
-    "svm_polynomial": {"C": [1], "degree": [2,3,4,5], "gamma": "1 / number_of_features", "coef0": 0, "candidate_count": 4}
+    "logistic_regression": {
+      "candidate_count": 1,
+      "note": "unpenalized baseline; estimator implementation to be frozen"
+    },
+    "lda": {
+      "candidate_count": 1
+    },
+    "qda": {
+      "candidate_count": 1,
+      "note": "rank handling trained on training fold only"
+    },
+    "naive_bayes": {
+      "candidate_count": 1,
+      "note": "numeric Gaussian baseline; smoothing explicit"
+    },
+    "random_forest": {
+      "n_estimators": [
+        500,
+        1250,
+        2000,
+        3000
+      ],
+      "mtry_fractions": [
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "candidate_count": 16
+    },
+    "gradient_boosting": {
+      "n_estimators": [
+        500,
+        1250,
+        2000,
+        3000
+      ],
+      "interaction_depth": [
+        5,
+        10,
+        15,
+        20
+      ],
+      "candidate_count": 16,
+      "note": "R interaction.depth to sklearn max_depth only approximate"
+    },
+    "knn": {
+      "n_neighbors": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "candidate_count": 10
+    },
+    "svm_linear": {
+      "C": [
+        1
+      ],
+      "candidate_count": 1
+    },
+    "svm_radial": {
+      "C": [
+        1
+      ],
+      "gamma": [
+        0.5,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "candidate_count": 6
+    },
+    "svm_polynomial": {
+      "C": [
+        1
+      ],
+      "degree": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "gamma": "1 / number_of_features",
+      "coef0": 0,
+      "candidate_count": 4
+    }
   },
   "expected_candidates": 4446,
   "expected_fold_evaluations": 22230,
-  "execution_note": "Staged training may share fits, but each candidate/fold must have its own result. Both positive-class reports reuse predictions rather than doubling model fits."
+  "execution_note": "Staged training may share fits, but each candidate/fold must have its own result. Both positive-class reports reuse predictions rather than doubling model fits.",
+  "execution_optimization": {
+    "shared_prefix_fits": {
+      "enabled": true,
+      "models": [
+        "random_forest",
+        "gradient_boosting"
+      ],
+      "grouping_parameters": {
+        "random_forest": "max_features",
+        "gradient_boosting": "max_depth"
+      },
+      "exactness_contract": "Same random_state, training folds, estimator parameters and first-n estimator sequence; OOF predictions, fold metrics and GBM feature importances must match independent fits.",
+      "independent_tree_builds_full_grid": 21060000,
+      "shared_prefix_tree_builds_full_grid": 9360000,
+      "tree_build_reduction_fraction": 0.5555555555555556,
+      "candidate_count_unchanged": 4446,
+      "fold_evaluations_unchanged": 22230,
+      "note": "Tree-build reduction is not a wall-clock reduction guarantee. Partial candidate runs retain the independent per-candidate path; full runs use shared prefix fits."
+    }
+  }
 }

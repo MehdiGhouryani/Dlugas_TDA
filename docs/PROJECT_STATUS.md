@@ -183,3 +183,8 @@ The pinned HomCloud integration test now checks the distance API on known small 
 ## Multi-record General Position sensitivity runner — 2026-12-12
 
 The local exploratory probe now accepts a small set of verified Lead-II CSVs in one run. It applies the same perturbation scales and seeds to each input using deterministic, record-specific random streams. Results are indexed by input order only; the output does not contain filenames, paths, record IDs or raw waveforms. The recommended initial set is the two SB marker-disagreement cases plus one contrasting rhythm. This remains an exploratory sensitivity experiment, not an approved production preprocessing change.
+
+
+## Classification execution optimization — 2026-12-12
+
+The full-grid path now shares seeded Random Forest and Gradient Boosting prefix fits across the four paper tree counts while preserving all 4,446 candidate outputs and 22,230 fold evaluations. RF groups share `max_features`; GBM groups share `max_depth`. Prefix OOF predictions and fold metrics are checked against independent fits; GBM feature importance is also checked. Partial candidate-budget runs remain unchanged. Estimated RF+GBM tree construction falls from 21.06M to 9.36M (55.6% fewer trees); this is not a wall-clock claim. The change remains diagnostic-only until real cohort features are scientifically approved.

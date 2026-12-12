@@ -132,3 +132,10 @@ CI uses a mocked HomCloud API to test geometry reuse across QRS changes, candida
 ## Execution safety gates
 
 The main TDA entry point and batch runner now require explicit approval of both target-domain fiducials and the General Position policy. Research-only overrides are separately named and capped at an explicit 1–10 records per batch. This prevents an accidental 10,646-record run while the scientific assumptions remain unresolved. Once the Chapman fiducial validation and geometry policy are signed off, set the two approval flags and proceed to the 100-record resource benchmark.
+
+
+## Exact tree-prefix reuse for the full classification grid
+
+For the full grid only (`max_new_candidates=0`), Random Forest candidates sharing `max_features` and Gradient Boosting candidates sharing `max_depth` are fitted once at the largest requested tree count. Predictions and fold metrics are emitted at the exact paper grid prefixes 500/1250/2000/3000. Partial-budget diagnostic runs keep the original independent-candidate path. Random-state and parameter parity is tested against independent fits; the full candidate and fold counts do not change.
+
+For the complete 3-task × 26-N × 5-fold workload, independent RF+GBM fitting constructs 21,060,000 trees. Shared prefixes construct 9,360,000 trees (55.6% fewer tree builds). This is a construction-count reduction, not a guaranteed 55.6% wall-clock reduction. OOF predictions, fold metrics, and GBM feature importance must pass parity tests before this optimization is used.

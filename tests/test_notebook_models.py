@@ -70,6 +70,83 @@ class Models(unittest.TestCase):
         inverse=self.scope['binary_metrics']([0,0,1,1],[0,1,1,1],0)
         self.assertEqual((inverse['tp'],inverse['fp'],inverse['fn'],inverse['tn']),(1,0,1,2))
 
+    def test_shared_tree_prefixes_match_independent_candidate_fits(self):
+        ids, X, y = self.make_data()
+        from sklearn.model_selection import StratifiedKFold
+        folds = list(StratifiedKFold(5, shuffle=True, random_state=1).split(X, y))
+        for model, base in (
+            ('random_forest', {'max_features': 19}),
+            ('gradient_boosting', {'max_depth': 2}),
+        ):
+            specs = [
+                {'model': model, 'params': {**base, 'n_estimators': n}}
+                for n in (5, 10, 15)
+            ]
+            staged = self.scope['evaluate_tree_prefix_group'](ids, X, y, folds, specs)
+            for spec in specs:
+                n = spec['params']['n_estimators']
+                independent = self.scope['evaluate_candidate'](ids, X, y, folds, spec)
+                optimized = staged[n]
+                self.assertEqual(optimized['status'], 'success')
+                self.assertEqual(optimized['oof_predictions'], independent['oof_predictions'])
+                self.assertEqual(optimized['metrics_by_positive_class'], independent['metrics_by_positive_class'])
+                self.assertEqual(optimized['auc_class_1'], independent['auc_class_1'])
+                if model == 'gradient_boosting':
+                    np = self.scope['np']
+                    np.testing.assert_allclose(
+                        optimized['feature_importance_mean'],
+                        independent['feature_importance_mean'],
+                        rtol=0, atol=1e-15,
+                    )
+                    for left, right in zip(optimized['folds'], independent['folds']):
+                        np.testing.assert_allclose(
+                            left['feature_importance'], right['feature_importance'],
+                            rtol=0, atol=1e-15,
+                        )
+
+    def test_full_classification_run_uses_shared_prefix_groups_and_resumes(self):
+        ids, X, y = self.make_data()
+        pd = self.scope['pd']
+        columns = self.scope['model_feature_names'](5)
+        frame = pd.DataFrame(X, columns=columns)
+        frame.insert(0, 'raw_rhythm', ['AFIB' if label else 'SR' for label in y])
+        frame.insert(0, 'record_id', ids)
+        specs = [
+            {'model': 'naive_bayes', 'params': {}},
+            {'model': 'random_forest', 'params': {'n_estimators': 5, 'max_features': 19}},
+            {'model': 'random_forest', 'params': {'n_estimators': 10, 'max_features': 19}},
+            {'model': 'gradient_boosting', 'params': {'n_estimators': 5, 'max_depth': 2}},
+            {'model': 'gradient_boosting', 'params': {'n_estimators': 10, 'max_depth': 2}},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            data_path = tmp / 'features.csv'
+            frame.to_csv(data_path, index=False)
+            config = dict(
+                self.scope['CONFIG'],
+                classification_data_path=str(data_path),
+                classification_n=5,
+                classification_task='afib',
+                classification_diagnostic_acknowledged=True,
+                classification_output_dir=str(tmp / 'results'),
+                max_new_candidates=0,
+            )
+            original = self.scope['evaluate_tree_prefix_group']
+            calls = []
+            def counted(*args, **kwargs):
+                calls.append(len(args[4]))
+                return original(*args, **kwargs)
+            with patch.dict(self.scope, {
+                'paper_candidate_grid': lambda _: specs,
+                'evaluate_tree_prefix_group': counted,
+            }):
+                first = self.scope['run_classification_grid'](config)
+                self.assertEqual((first['new_success'], first['cache_hits'], first['failed']), (5, 0, 0))
+                self.assertEqual(calls, [2, 2])
+                second = self.scope['run_classification_grid'](config)
+                self.assertEqual((second['cache_hits'], second['new_success'], second['failed']), (5, 0, 0))
+                self.assertEqual(calls, [2, 2])
+
     def test_ten_models_return_one_oof_row_per_record(self):
         from sklearn.model_selection import StratifiedKFold
         ids,X,y=self.make_data();folds=list(StratifiedKFold(5,shuffle=True,random_state=1).split(X,y))
