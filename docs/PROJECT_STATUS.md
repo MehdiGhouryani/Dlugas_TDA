@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; three private Chapman pilot CSVs (AF sample 1 and SB samples 15/16) are now located and structurally verified against the Version 18 record audit, with baseline differences below 6.4e-9; the actual HomCloud sensitivity run is still pending; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 99 offline research tests (run 49020155017) and 5 pinned HomCloud integration tests (run 49020155115); paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; three private Chapman pilot CSVs (AF sample 1 and SB samples 15/16) are now located and structurally verified against the Version 18 record audit, with baseline differences below 6.4e-9; the actual HomCloud sensitivity run is still pending; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 99 offline research tests (run 49021201017) and 5 pinned HomCloud integration tests (run 49020155115); paper GBM targets are captured in configs/paper_targets.json.
 
 
 ## Progress snapshot — 2026-12-12
@@ -79,11 +79,11 @@ A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` complete
 |---|---|---|
 | Primary paper Sections 2.1–2.3 and Appendix A | Deeply reviewed | Publisher full text and PDF |
 | Author source repository | Reviewed at pinned commit | Processing, feature, model, fold and figure scripts |
-| Uploaded V18 audit bundle | Locally verified in prior workspace | Bundle CRC and four listed SHA-256 digests |
+| Uploaded V18 audit bundle | Reverified in current workspace | Bundle CRC pass; all four listed SHA-256 digests match |
 | V18 22-record audit arithmetic | Recomputed in prior audit | Record-level audit CSV |
 | Original V18 artifact CRC/SHA and 168 file checks | Reported, not reverified in current workspace | Original ZIP absent |
 | Previous notebook v1.0.5 and worker 0.6.5 | Missing | Not supplied in repository or current workspace |
-| Official ECG archive | Not currently reverified | The aggregate contains a historical size/MD5 claim but no retained digest receipt; SOURCES.json says the 754,581,129-byte archive was not fully downloaded or MD5-verified. Treat official integrity as unresolved until the exact file is rechecked. |
+| Official ECG archive | Kaggle runtime verification completed; no local copy retained | The saved audit runner downloads the pinned 754,581,129-byte Figshare file and calls `verify_official_ecg_archive()` against MD5 `2bf32d649e30c5648ba4a5938a1398f8` before scanning. The 10,646-record audit completed, so the runner's verified-receipt gate passed; however, the archive and exact runtime receipt JSON are not retained here for an independent local rehash. |
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
 | Full Lead-II physical QC | **New user-run full audit completed** | Kaggle log: 10,646/10,646 `ok`, complete=true, 107 chunks. Exact runtime receipts and record-level audit file still need archiving. The paper reports 10,605 non-empty Lead II; 41-record membership difference remains unresolved. |
 | PH-tree/LP parity | Limited research feasibility | 40 selected boundary matches across four real ECGs; not exhaustive |
