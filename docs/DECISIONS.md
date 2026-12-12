@@ -77,3 +77,10 @@ The author feature export is 6N+14; model scripts remove per-cycle death columns
 | ID | Status | Decision | Consequence |
 |---|---|---|---|
 | D030 | confirmed | The download helper returns source paths separately from verification receipts; the audit wrapper accepts both receipts explicitly and retains both in the aggregate summary. | Avoid accidental use of receipt dictionaries as file paths and avoid re-hashing the 754 MB archive; record elapsed time, throughput and audit-output bytes for the real-data benchmark. |
+
+
+## D031 — Runtime and storage telemetry (2026-12-12)
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D031 | confirmed | QC and TDA batch runners emit elapsed time, throughput and output-footprint metrics; TDA also records process-lifetime peak RSS where supported. | Use these observations for the 100-record Kaggle benchmark; do not interpret process-lifetime RSS as an isolated per-batch memory delta. |
