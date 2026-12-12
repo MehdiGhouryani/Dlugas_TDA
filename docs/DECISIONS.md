@@ -26,7 +26,7 @@ Status \`proposed\` is not a scientific conclusion. The paper-text protocol is p
 | D020 | confirmed | One fixed feature schema of 5N+13 | Select exactly N after deterministic tie handling; preserve cutoff-tie audit
 
 
-2026-12-11 update: official raw release physical QC passed for all 10,646 indexed signals. The prior suggestion that 41 signals have empty Lead II in this exact release is not supported; do not silently drop 41 records to force the paper count. See `evidence/COHORT_QC_AGGREGATE.json`.
+Historical note (2026-12-11): an earlier aggregate reported physical QC passing for all 10,646 indexed signals. The exact archive bytes, digest receipt and per-record manifest are not retained in the current workspace, and the source registry contradicts the archive-verification claim. Preserve this only as a historical aggregate, not as independently revalidated evidence. Do not silently drop 41 records or force the paper cohort count.
 
 
 ## D021–D025 — deep paper and author-code review (2026-12-12)
@@ -47,4 +47,12 @@ The author feature export is 6N+14; model scripts remove per-cycle death columns
 | ID | Status | Decision | Consequence |
 |---|---|---|---|
 | D026 | confirmed | The historical 10,646/10,646 QC result is preserved as a reported aggregate, but official archive integrity remains unverified until the exact ECGData.zip bytes are rechecked. | Never infer a verified official MD5 from the aggregate status string. Compute SHA-256 and MD5 in one pass, reuse the same stat-bound receipt across chunks within a kernel, and re-fingerprint after a new session or file change. |
+
+
+
+## D027 — Resumable cohort audit integrity (2026-12-12)
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D027 | confirmed | Cohort QC chunks are reusable only when their canonical integrity digest, stable archive content receipt, Diagnostics digest, exact record IDs, offset and QC policy all match. | Resume across Kaggle sessions by content identity, recompute corrupt/stale chunks, merge only disjoint verified chunks, and require a complete merged audit plus officially verified archive before building a TDA batch manifest. Keep all record-level audit files local. |
 
