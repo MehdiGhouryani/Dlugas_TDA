@@ -44,3 +44,8 @@
 2. QTDB q1c برای timing onset در پنجره‌های expert-marked؛
 3. Chapman target cohort برای domain transfer و fiducial semantics؛
 4. تنها پس از این گیت‌ها اتصال detector به TDA batch.
+
+
+## Benchmarkهای مقاله
+
+اعداد مدل Gradient Boosted Decision Tree از جداول ۲ تا ۴ مقاله در `configs/paper_targets.json` ثبت شده‌اند. این‌ها میانگین و SD پنج fold هستند و فقط reference برای مقایسه‌اند؛ نباید با tuning نشت‌دار یا انتخاب روی test fold به آن‌ها برسیم. تست‌های CI اکنون صحت اعداد کلیدی F1 و N بهینه را هم کنترل می‌کنند.
