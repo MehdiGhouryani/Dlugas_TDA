@@ -1,0 +1,38 @@
+# Dense MIT-BIH beat benchmark for WQRS
+
+This is a separate validation stage for beat-event detection. It does not validate QRS-onset timing; QTDB q1c remains the sparse onset reference.
+
+## Why this benchmark
+
+The 2003 Zong–Moody–Jiang paper reports gross QRS sensitivity of 99.65% and positive predictive accuracy of 99.77% on the complete single-channel MIT-BIH Arrhythmia Database after resampling to 250 Hz. This project adds a reproducible beat-level benchmark before any detector is connected to Chapman feature extraction.
+
+## Run
+
+Download the MIT-BIH Arrhythmia Database using WFDB Python, then compile the pinned WQRS source against a recorded WFDB library/compiler version.
+
+```python
+import wfdb
+wfdb.dl_database('mitdb', dl_dir='./data/mitdb')
+```
+
+Run on selected local record stems (no `.hea` extension required):
+
+```bash
+python research/probe_wqrs_mitdb.py \
+  --wqrs ./bin/wqrs-2002 \
+  --records ./data/mitdb/100 ./data/mitdb/101 ./data/mitdb/102 \
+  --source-commit fe7e0a7e89e27f0820694801a11e1e14048eb315 \
+  --threshold-microvolts 100 \
+  --tolerance 0.15 \
+  --output ./outputs/wqrs_mitdb_2002.json
+```
+
+The script reads signal 0 and dense `atr` beat annotations, resamples the physical signal from 360 Hz to 250 Hz while preserving WFDB gain/unit metadata, then compares WQRS in four modes: native 250 Hz with 50/60 Hz mains, and WFDB internal resampling to 150/120 Hz. Annotation timestamps use the annotation timebase when provided.
+
+## Interpretation
+
+- Sensitivity and PPV are computed from one-to-one nearest matches within the configured tolerance.
+- This is not the WFDB `bxb` executable and must not be described as an exact reproduction of the published 99.65% / 99.77% result.
+- MIT-BIH validates beat-event detection, not onset accuracy, R-wave peak placement, or performance on Chapman.
+- QTDB onset timing and Chapman target-domain validation remain separate gates.
+- Keep source commit, executable SHA-256, WFDB Python version, threshold, mains mode, and record list with every result.
