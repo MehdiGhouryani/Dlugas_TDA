@@ -110,7 +110,9 @@ def make_250hz_record(record_path, output_dir):
     gain = record.adc_gain[0]
     if gain is None or not np.isfinite(float(gain)) or float(gain) <= 0:
         raise ValueError("Original WFDB ADC gain is required for calibrated resampling")
-    baseline = record.baseline[0] if record.baseline and record.baseline[0] is not None else 0
+    baseline_values = getattr(record, 'baseline', None)
+    baseline = (baseline_values[0] if baseline_values is not None and len(baseline_values) > 0
+                and baseline_values[0] is not None else 0)
     unit = record.units[0]
     if not unit:
         raise ValueError("Original physical signal unit is required")
