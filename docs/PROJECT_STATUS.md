@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 89 offline research tests (run 49009800912) and 5 pinned HomCloud integration tests (run 49009796535); paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 93 offline research tests (run 49011271552) and 5 pinned HomCloud integration tests (run 49011156611); paper GBM targets are captured in configs/paper_targets.json.
 
 
 ## Progress snapshot — 2026-12-12
@@ -22,13 +22,13 @@ Weighted estimate: 48.0%, rounded to 48%. The 10,646-record QC, MIT-BIH/QTDB det
 
 ## Notebook engineering update — 2026-12-12
 
-- `notebooks/DLUGAS_UNIFIED.ipynb` includes compact JSONL diagnostics, an atomic stage ledger, environment/resource preflight, and a single entrypoint for optional official-data audit and marker-manifest construction.
-- TDA caching is split into Geometry/PDGM, per-pair Representative, QRS-dependent Candidate, and downstream Feature artifacts. Representative identity includes PDGM hash, pair identity, HomCloud version, CBC hash and representative algorithm hash; QRS changes reuse existing representative outputs.
-- `run_data_intake()` supports pinned local official files or verified Figshare download. Batch manifests use schema 3 and a manifest SHA-256; `run_batch()` validates the digest, archive receipt, provenance hashes, marker coverage, unique IDs and fiducials before processing.
-- `assemble_model_tables()` scans per-record feature artifacts once to build all requested N matrices. Matrix manifests retain audit/feature aggregate hashes, feature variant and table SHA-256. `run_full_classification()` verifies each matrix and orchestrates all task/N grids with resumable candidate checkpoints; full default scope is 4,446 candidates and 22,230 fold evaluations.
-- `main(CONFIG)` sequences environment, audit, manifest, TDA, feature-matrix and classification stages. Existing audits require an explicit `audit_path`; no guessed path is used. The default remains a safe preflight.
-- Verification: 89 offline tests passed in run 49009800912; all 5 pinned HomCloud PDGM integration tests passed in run 49009796535. Tests cover representative-cache reuse/invalidation, run-ledger resume, preflight, local intake, manifest tamper detection, one-pass matrix assembly and full-grid orchestration.
-- These are engineering and synthetic/integration tests only. Chapman fiducial approval, real-ECG General Position sensitivity, full-cohort TDA, all feature matrices, full 4,446-candidate classification and paper tables/figures remain incomplete.
+- `notebooks/DLUGAS_UNIFIED.ipynb` includes compact JSONL diagnostics, an atomic stage ledger, environment/resource preflight, sealed marker manifests and a single sequential pipeline entrypoint.
+- TDA caching is split into Geometry/PDGM, per-pair Representative, QRS-dependent Candidate and downstream Feature artifacts. QRS changes reuse geometry and representative outputs.
+- `assemble_model_tables()` scans feature artifacts once to build all requested N matrices with audit, artifact-aggregate and table hashes. `run_full_classification()` validates these manifests and orchestrates the full task/N grid with resumable candidate checkpoints.
+- The notebook now embeds the exploratory real-ECG General Position sensitivity probe. It uses persistent PDGM and representative caches, deterministic baseline-only jitter, diagram distances and top-pair representative comparisons. It does not approve jitter or alter the production cloud.
+- `main(CONFIG)` sequences environment, audit, manifest, geometry sensitivity, TDA, feature-matrix and classification stages. Existing audits require explicit `audit_path`; the default remains a safe preflight.
+- Verification: 93 offline tests passed in run 49011271552; all 5 pinned HomCloud PDGM integration tests passed in run 49011156611. Coverage includes manifest tamper detection, one-pass matrices, full-grid orchestration, pipeline immutability and geometry-probe cache invalidation.
+- These are engineering and synthetic/integration tests only. The Chapman geometry probe has not yet been run on the three local real ECGs; fiducial approval, full-cohort TDA, all feature matrices, full 4,446-candidate classification and paper tables/figures remain incomplete.
 
 
 ## Targeted Chapman raw-sample preflight — 2026-12-12
