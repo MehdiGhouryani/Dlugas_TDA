@@ -53,7 +53,7 @@ def file_sha256(path):
     return digest.hexdigest()
 
 
-def run_full(wqrs_2002, wqrs_2010, wqrs_paper_text, bxb_executable, xform_executable,
+def run_full(wqrs_2002, wqrs_2010, wqrs_paper_text, wqrs_paper_text_v2, bxb_executable, xform_executable,
              data_dir, threshold_microvolts=100, tolerance_seconds=0.15):
     record_paths = download_records(data_dir)
     compiler = os.environ.get("MITDB_C_COMPILER_VERSION", "not-recorded")
@@ -63,6 +63,7 @@ def run_full(wqrs_2002, wqrs_2010, wqrs_paper_text, bxb_executable, xform_execut
         ("wqrs_2002", Path(wqrs_2002).resolve(), SOURCE_COMMITS["wqrs_2002"]),
         ("wqrs_2010", Path(wqrs_2010).resolve(), SOURCE_COMMITS["wqrs_2010"]),
         ("wqrs_paper_text", Path(wqrs_paper_text).resolve(), SOURCE_COMMITS["wqrs_2010"]),
+        ("wqrs_paper_text_v2", Path(wqrs_paper_text_v2).resolve(), SOURCE_COMMITS["wqrs_2010"]),
     )
     for name, executable, source_commit in detector_specs:
         if not executable.is_file():
@@ -82,19 +83,20 @@ def run_full(wqrs_2002, wqrs_2010, wqrs_paper_text, bxb_executable, xform_execut
             "wfdb_c_library_version": c_library,
             "c_compiler": compiler,
         })
-        if name == "wqrs_paper_text":
-            variant_source = Path(__file__).with_name("wqrs_paper_text.c")
+        if name in ("wqrs_paper_text", "wqrs_paper_text_v2"):
+            variant_filename = "wqrs_paper_text.c" if name == "wqrs_paper_text" else "wqrs_paper_text_v2.c"
+            variant_source = Path(__file__).with_name(variant_filename)
             result["source_variant"] = {
-                "name": "paper_text_onset_candidate",
+                "name": "paper_text_onset_candidate_v1" if name == "wqrs_paper_text" else "paper_text_onset_candidate_v2",
                 "base_source_commit": SOURCE_COMMITS["wqrs_2010"],
-                "source_file": "research/wqrs_paper_text.c",
+                "source_file": f"research/{variant_filename}",
                 "source_file_sha256": file_sha256(variant_source),
                 "changes": [
                     "10-second initial threshold-learning interval",
                     "local onset level Lmin + (Lmax-Lmin)/100",
                     "local QRS-end level Lmax - (Lmax-Lmin)/20",
                     "fixed -20 ms onset and +20 ms end corrections",
-                ],
+                ] + (["v2: local Qb/Sb searches both restart from threshold-crossing sample tc; onset moves backward and end moves forward"] if name == "wqrs_paper_text_v2" else ["v1 retained as historical result; its local search was incorrectly anchored at the local maximum"]),
                 "not_a_claim_of_complete_paper_reimplementation": True,
             }
         detectors[name] = result
@@ -125,6 +127,7 @@ if __name__ == "__main__":
     parser.add_argument("--wqrs-2002", type=Path, required=True)
     parser.add_argument("--wqrs-2010", type=Path, required=True)
     parser.add_argument("--wqrs-paper-text", type=Path, required=True)
+    parser.add_argument("--wqrs-paper-text-v2", type=Path, required=True)
     parser.add_argument("--bxb", type=Path, required=True)
     parser.add_argument("--xform", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, default=Path("data/mitdb"))
@@ -138,6 +141,7 @@ if __name__ == "__main__":
         args.wqrs_2002,
         args.wqrs_2010,
         args.wqrs_paper_text,
+        args.wqrs_paper_text_v2,
         args.bxb,
         args.xform,
         args.data_dir,

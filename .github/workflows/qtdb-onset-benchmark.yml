@@ -6,6 +6,7 @@ on:
     paths:
       - "research/run_qtdb_onset_benchmark.py"
       - "research/wqrs_paper_text.c"
+      - "research/wqrs_paper_text_v2.c"
       - "tests/test_wqrs_research.py"
       - ".github/workflows/qtdb-onset-benchmark.yml"
   workflow_dispatch:
@@ -41,7 +42,7 @@ jobs:
           sudo make -C data install
           sudo ldconfig
 
-      - name: Compile WQRS 2010 and paper-text candidate
+      - name: Compile WQRS 2010 and paper-text v1/v2 candidates
         run: |
           mkdir -p bin
           cd /tmp/wfdb
@@ -49,6 +50,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-2010 /tmp/wqrs-2010.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-paper-text research/wqrs_paper_text.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
+          gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-paper-text-v2 research/wqrs_paper_text_v2.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
 
       - name: Install pinned Python WFDB
         run: |
@@ -71,6 +73,7 @@ jobs:
             --data-dir ./data/qtdb \
             --wqrs-2010 ./bin/wqrs-2010 \
             --wqrs-paper-text ./bin/wqrs-paper-text \
+            --wqrs-paper-text-v2 ./bin/wqrs-paper-text-v2 \
             --threshold-microvolts 100 \
             --output ./results/qtdb_q1c_onset_benchmark.json
 

@@ -108,3 +108,19 @@ class QTDBChannelAwareOnsetChecks(unittest.TestCase):
         self.assertEqual(len(result), 1)
         self.assertAlmostEqual(abs(result[0]), 50.0, places=6)
 
+
+
+class PaperTextWQRSV2SourceChecks(unittest.TestCase):
+    def test_v1_source_is_retained_as_historical_candidate(self):
+        source = (ROOT/'research/wqrs_paper_text.c').read_text(encoding='utf-8')
+        self.assertIn('for (tt = tmax; tt > t - EyeClosing/2; tt--)', source)
+        self.assertIn('for (tt = tmax; tt < t + EyeClosing/2; tt++)', source)
+
+    def test_v2_local_searches_restart_from_threshold_crossing(self):
+        source = (ROOT/'research/wqrs_paper_text_v2.c').read_text(encoding='utf-8')
+        self.assertIn('for (tt = t; tt > t - EyeClosing/2; tt--)', source)
+        self.assertIn('for (tt = t+1; tt < t + EyeClosing/2; tt++)', source)
+        self.assertIn('ltsamp(tt) >= end_level', source)
+        self.assertNotIn('for (tt = tmax;', source)
+        self.assertIn('v2 correction: the paper specifies', source)
+

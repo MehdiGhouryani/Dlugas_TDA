@@ -3,7 +3,7 @@
 This protocol is intentionally separate from the historical three-record probe.
 It downloads the full QTDB v1.0.0 cohort, uses only records with q1c expert
 waveform annotations, follows each annotation's channel field, and compares
-the pinned WFDB 2010 WQRS source with the research-only paper-text candidate.
+the pinned WFDB 2010 WQRS source with paper-text v1 and v2 candidates.
 
 Because q1c marks selected beats only, this script reports onset coverage and
 timing errors. It does not claim PPV, specificity, or a full-beat false-positive
@@ -139,11 +139,12 @@ def summarize_errors(errors, reference_count):
     }
 
 
-def run(data_dir, wqrs_2010, wqrs_paper_text, threshold_microvolts=100):
+def run(data_dir, wqrs_2010, wqrs_paper_text, wqrs_paper_text_v2, threshold_microvolts=100):
     data_dir = Path(data_dir).resolve()
     detectors = {
         "wqrs_2010": Path(wqrs_2010).resolve(),
         "wqrs_paper_text": Path(wqrs_paper_text).resolve(),
+        "wqrs_paper_text_v2": Path(wqrs_paper_text_v2).resolve(),
     }
     for name, executable in detectors.items():
         if not executable.is_file():
@@ -233,7 +234,7 @@ def run(data_dir, wqrs_2010, wqrs_paper_text, threshold_microvolts=100):
 
     return {
         "schema_version": 1,
-        "protocol_id": "QTDB_Q1C_ALL_AVAILABLE_CHANNEL_AWARE_2026-12-12",
+        "protocol_id": "QTDB_Q1C_ALL_AVAILABLE_CHANNEL_AWARE_V2_2026-12-12",
         "scope": "independent_full_qtdb_q1c_qrs_onset_validation",
         "database": "QT Database",
         "database_version": "1.0.0",
@@ -254,15 +255,28 @@ def run(data_dir, wqrs_2010, wqrs_paper_text, threshold_microvolts=100):
             "wqrs_paper_text": {
                 "base_source_commit": DETECTOR_SOURCE_COMMIT,
                 "source_file": "research/wqrs_paper_text.c",
-                "source_file_sha256": sha256_file(
-                    Path(__file__).with_name("wqrs_paper_text.c")
-                ),
+                "source_file_sha256": sha256_file(Path(__file__).with_name("wqrs_paper_text.c")),
                 "binary_sha256": sha256_file(detectors["wqrs_paper_text"]),
                 "changes": [
                     "10-second initial threshold-learning interval",
                     "local onset level Lmin + (Lmax-Lmin)/100",
                     "local QRS-end level Lmax - (Lmax-Lmin)/20",
                     "fixed -20 ms onset and +20 ms end corrections",
+                    "historical v1: local onset/end searches incorrectly anchored at local maximum",
+                ],
+                "research_only_not_a_complete_paper_reimplementation": True,
+            },
+            "wqrs_paper_text_v2": {
+                "base_source_commit": DETECTOR_SOURCE_COMMIT,
+                "source_file": "research/wqrs_paper_text_v2.c",
+                "source_file_sha256": sha256_file(Path(__file__).with_name("wqrs_paper_text_v2.c")),
+                "binary_sha256": sha256_file(detectors["wqrs_paper_text_v2"]),
+                "changes": [
+                    "10-second initial threshold-learning interval",
+                    "local onset level Lmin + (Lmax-Lmin)/100",
+                    "local QRS-end level Lmax - (Lmax-Lmin)/20",
+                    "fixed -20 ms onset and +20 ms end corrections",
+                    "v2 correction: both local searches restart from threshold-crossing sample tc; onset searches backward and end forward",
                 ],
                 "research_only_not_a_complete_paper_reimplementation": True,
             },
@@ -290,11 +304,12 @@ if __name__ == "__main__":
     parser.add_argument("--data-dir", type=Path, required=True)
     parser.add_argument("--wqrs-2010", type=Path, required=True)
     parser.add_argument("--wqrs-paper-text", type=Path, required=True)
+    parser.add_argument("--wqrs-paper-text-v2", type=Path, required=True)
     parser.add_argument("--threshold-microvolts", type=int, default=100)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     result = run(
-        args.data_dir, args.wqrs_2010, args.wqrs_paper_text,
+        args.data_dir, args.wqrs_2010, args.wqrs_paper_text, args.wqrs_paper_text_v2,
         args.threshold_microvolts,
     )
     rendered = json.dumps(result, indent=2) + "\n"

@@ -1,7 +1,7 @@
 # QTDB QRS-onset validation — independent protocol
 
 **Protocol ID:** `QTDB_Q1C_ALL_AVAILABLE_CHANNEL_AWARE_2026-12-12`  
-**Status:** independent benchmark added; results pending.  
+**Status:** v1 completed and rejected for onset timing; v2 correction added; rerun pending.  
 **Does not replace:** the historical three-record QTDB probe or any previously archived metrics.
 
 ## Why a separate protocol
@@ -32,3 +32,16 @@ The reproducible workflow is `.github/workflows/qtdb-onset-benchmark.yml`; the r
 ## Decision gate
 
 This benchmark can inform QRS-onset timing on the QTDB selected-beat annotations. It cannot by itself approve a detector for Chapman ECG feature extraction. The next target-domain gate remains visual/time-based reference validation on the Chapman SB records 15/16 and the identified disagreement cases, while preserving the existing cohort and preprocessing protocol.
+
+
+## Paper-text candidate v1 result and code audit
+
+The first independent full-cohort run completed on all 105 QTDB records and 3,623 q1c QRS-onset references (all annotations were on signal channel 0). It used native calibrated 250 Hz signals, threshold 100 microvolts, and 50/60 Hz mains.
+
+At 60 Hz:
+- Official WQRS 2010: 89.82% matched within 20 ms, 98.62% within 40 ms, 99.70% within 60 ms; median absolute error 8 ms and p90 20 ms at 60 ms tolerance.
+- Paper-text v1: 76.21% within 20 ms, 87.86% within 40 ms, 92.16% within 60 ms; median absolute error 8 ms and p90 28 ms at 60 ms tolerance.
+
+The v1 source audit found a method-conformance bug: the paper states that both local searches restart from the threshold-crossing point (t_c); onset is searched backward to (L_{min}+\Delta L/100), and end forward to (L_{max}-\Delta L/20). V1 incorrectly started both searches from the local maximum and used the wrong end-search direction. This explains why v1 is rejected; its source, report, and artifact remain unchanged.
+
+A separate v2 source file `research/wqrs_paper_text_v2.c` now corrects the search origin and direction from the paper's Methods section. V2 is a new candidate, not a retroactive correction to v1. The same 105-record QTDB cohort and all fixed settings will be rerun as a separately identified protocol. The relevant paper passage is in Zong, Moody & Jiang (2003), DOI `10.1109/CIC.2003.1291261`.

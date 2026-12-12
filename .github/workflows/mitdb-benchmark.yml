@@ -8,6 +8,7 @@ on:
       - "research/probe_wqrs_qtdb.py"
       - "research/run_full_mitdb_benchmark.py"
       - "research/wqrs_paper_text.c"
+      - "research/wqrs_paper_text_v2.c"
       - "tests/test_wqrs_mitdb.py"
       - ".github/workflows/mitdb-benchmark.yml"
   workflow_dispatch:
@@ -45,7 +46,7 @@ jobs:
           echo "MITDB_WFDB_C_VERSION=$(git describe --tags --exact-match)" >> "$GITHUB_ENV"
           echo "MITDB_C_COMPILER_VERSION=$(gcc --version | head -n 1)" >> "$GITHUB_ENV"
 
-      - name: Compile historical WQRS, maintained WQRS, paper-text candidate and WFDB tools
+      - name: Compile historical WQRS, paper-text v1/v2 candidates and WFDB tools
         run: |
           mkdir -p bin
           cd /tmp/wfdb
@@ -55,6 +56,7 @@ jobs:
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-2002 /tmp/wqrs-2002.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-2010 /tmp/wqrs-2010.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-paper-text research/wqrs_paper_text.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
+          gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-paper-text-v2 research/wqrs_paper_text_v2.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/bxb /tmp/wfdb/app/bxb.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/xform /tmp/wfdb/app/xform.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           ./bin/wqrs-2002 -h || true
@@ -65,7 +67,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "wfdb==6.2.0"
 
-      - name: Run all 48 MIT-BIH records for three WQRS candidates
+      - name: Run all 48 MIT-BIH records for four WQRS candidates
         env:
           LD_LIBRARY_PATH: /usr/local/lib
         run: |
@@ -74,6 +76,7 @@ jobs:
             --wqrs-2002 ./bin/wqrs-2002 \
             --wqrs-2010 ./bin/wqrs-2010 \
             --wqrs-paper-text ./bin/wqrs-paper-text \
+            --wqrs-paper-text-v2 ./bin/wqrs-paper-text-v2 \
             --bxb ./bin/bxb \
             --xform ./bin/xform \
             --data-dir ./data/mitdb \
