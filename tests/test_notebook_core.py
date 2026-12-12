@@ -366,6 +366,12 @@ class NotebookCore(unittest.TestCase):
             self.assertTrue(first['complete'])
             self.assertEqual((first['processed_chunks'], first['reused_chunks']), (2, 0))
             self.assertEqual(first['status_counts'], {'ok': 3, 'constant_lead_II': 1})
+            self.assertEqual(first['diagnostics_fingerprint']['status'], 'verified')
+            self.assertEqual(first['diagnostics_fingerprint']['sha256'],
+                             self.scope['file_sha256'](diagnostics))
+            self.assertGreaterEqual(first['elapsed_seconds'], 0)
+            self.assertGreater(first['audit_output_bytes'], 0)
+            self.assertGreater(first['records_per_second'], 0)
             second = self.scope['run_cohort_audit'](diagnostics, archive, root/'audit', **kwargs)
             self.assertEqual((second['processed_chunks'], second['reused_chunks']), (0, 2))
             # Stable content receipts permit reuse when identical bytes are restored
