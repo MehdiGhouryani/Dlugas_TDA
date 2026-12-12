@@ -580,7 +580,7 @@ class NotebookCore(unittest.TestCase):
                 self.scope['merge_audit_chunks']([first, first], tmp/'bad.json')
             marker = tmp/'markers.json'
             marker.write_text(json.dumps({
-                'a': {'qrs_onset_seconds':[.5,1.5], 'r_peak_seconds':[.6,1.6]},
+                'a': {'qrs_onset_seconds':[.001,.5,1.5], 'r_peak_seconds':[.6,1.6]},
                 'outside_audit': {'qrs_onset_seconds':[.5,1.5], 'r_peak_seconds':[.6,1.6]},
             }))
             out=tmp/'batch.json'
@@ -589,6 +589,8 @@ class NotebookCore(unittest.TestCase):
             self.assertEqual(joined['eligible_records'], 1)
             self.assertEqual(joined['extra_marker_records'], 1)
             self.assertEqual(joined['marker_coverage'], 1.0)
+            self.assertEqual(joined['fiducial_count_mismatch_records'], 1)
+            self.assertEqual(joined['first_qrs_near_start_records'], 1)
             member=json.loads(out.read_text())['records'][0]['zip_member']
             rows, total, meta = self.scope['batch_rows'](out, return_metadata=True)
             self.assertEqual((len(rows), total), (1, 1))
