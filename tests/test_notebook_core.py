@@ -360,6 +360,14 @@ class NotebookCore(unittest.TestCase):
             self.assertEqual(first['status_counts'], {'ok': 3, 'constant_lead_II': 1})
             second = self.scope['run_cohort_audit'](diagnostics, archive, root/'audit', **kwargs)
             self.assertEqual((second['processed_chunks'], second['reused_chunks']), (0, 2))
+            # Stable content receipts permit reuse when identical bytes are restored
+            # at a new path/inode in a fresh session.
+            import shutil
+            copied_archive = root/'copied-signals.zip'
+            shutil.copyfile(archive, copied_archive)
+            moved = self.scope['run_cohort_audit'](
+                diagnostics, copied_archive, root/'audit', **kwargs)
+            self.assertEqual((moved['processed_chunks'], moved['reused_chunks']), (0, 2))
             chunk = root/'audit'/'audit_000000_000002.json'
             document = json.loads(chunk.read_text())
             document['records'][0]['status'] = 'missing_file'
