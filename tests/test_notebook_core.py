@@ -38,6 +38,7 @@ class NotebookCore(unittest.TestCase):
 
     def test_data_intake_uses_verified_local_inputs(self):
         import tempfile
+        from unittest.mock import patch
         calls = []
         def fake_audit(diagnostics, archive, output_dir, chunk_size=100):
             calls.append((diagnostics, archive, str(output_dir), chunk_size))
