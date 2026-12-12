@@ -911,6 +911,54 @@ class NotebookCore(unittest.TestCase):
             self.assertEqual(len(calls), 2)
             self.assertEqual(len(list((Path(tmp) / 'probe_representatives').glob('*.json'))), 2)
 
+    def test_fiducial_matching_is_one_to_one_and_tolerance_bounded(self):
+        result = self.scope['compare_fiducial_series'](
+            [1.0, 2.0, 3.0], [1.02, 2.2, 2.98], tolerance_ms=50,
+        )
+        self.assertEqual((result['tp'], result['fp'], result['fn']), (2, 1, 1))
+        self.assertAlmostEqual(result['timing_mae_seconds'], .02, places=8)
+        self.assertAlmostEqual(result['timing_bias_seconds'], 0.0, places=8)
+
+    def test_fiducial_benchmark_reports_missing_and_extra_records_without_raw_ids(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            reference = {
+                'metadata': {'annotation_source': 'synthetic-reference', 'sampling_hz': 500},
+                'records': [
+                    {'record_id': 'a', 'qrs_onset_seconds': [1, 2],
+                     'r_peak_seconds': [1.1, 2.1]},
+                    {'record_id': 'b', 'qrs_onset_seconds': [3, 4],
+                     'r_peak_seconds': [3.1, 4.1]},
+                ],
+            }
+            candidate = {
+                'metadata': {'detector': 'synthetic', 'detector_version': '1'},
+                'records': [
+                    {'record_id': 'a', 'qrs_onset_seconds': [1.02, 2.3],
+                     'r_peak_seconds': [1.12, 2.1]},
+                    {'record_id': 'c', 'qrs_onset_seconds': [5, 6],
+                     'r_peak_seconds': [5.1, 6.1]},
+                ],
+            }
+            ref_path, cand_path = tmp / 'reference.json', tmp / 'candidate.json'
+            out = tmp / 'benchmark.json'
+            ref_path.write_text(json.dumps(reference))
+            cand_path.write_text(json.dumps(candidate))
+            result = self.scope['run_fiducial_benchmark'](
+                ref_path, cand_path, tolerance_ms=50, output_path=out,
+            )
+            self.assertEqual(result['shared_record_count'], 1)
+            self.assertEqual(result['missing_candidate_record_count'], 1)
+            self.assertEqual(result['extra_candidate_record_count'], 1)
+            self.assertEqual((result['qrs_onset']['tp'], result['qrs_onset']['fp'],
+                              result['qrs_onset']['fn']), (1, 3, 3))
+            self.assertEqual((result['r_peak']['tp'], result['r_peak']['fp'],
+                              result['r_peak']['fn']), (2, 2, 2))
+            self.assertNotIn('record_id', result['record_results'][0])
+            self.assertTrue(out.is_file())
+            self.assertEqual(result['status'], 'diagnostic_only_not_detector_approval')
+
     def test_fiducial_contract_flags_count_mismatch_without_hiding_it(self):
         qrs, r_peaks, report = self.scope['validate_record_fiducials'](
             [.001, .5, 1.5], [.6, 1.6],
