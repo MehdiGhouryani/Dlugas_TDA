@@ -115,3 +115,10 @@ python research/probe_ecg_general_position.py /kaggle/input/<verified-source>/<o
 ```
 
 This is an exploratory sensitivity analysis, not an automatic repair. A broken baseline line is not proof of full General Position, rank-wise persistence is not a bottleneck-distance match, and no perturbation becomes the reproduction protocol without an explicit scientific decision.
+
+
+## E18 — Persistence-diagram stability metrics and matched representative tracking
+
+The General Position probe now computes HomCloud bottleneck distance and 2-Wasserstein distance (L-infinity ground metric) between the full finite H1 diagrams for the unperturbed paper-text cloud and each explicitly labeled perturbation. It also follows the unperturbed top pairs through a one-sided minimum-L-infinity birth/death assignment to all finite candidate pairs, with a diagonal option, before comparing boundary-point Jaccard and centroid displacement. Rank-wise top-30 persistence differences remain secondary diagnostics only.
+
+The representative assignment is deliberately not described as the full bottleneck matching; the bottleneck distance is reported separately. The output still contains no raw waveform or record identifier and must remain local. The production preprocessing is unchanged, and no jitter is approved as a reproduction method.

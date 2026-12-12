@@ -15,6 +15,26 @@ HAS_DEPS = all(importlib.util.find_spec(name) is not None for name in ("numpy", 
 
 @unittest.skipUnless(HAS_DEPS, "HomCloud and PuLP are required for the real PDGM integration test")
 class HomCloudPDGMIntegration(unittest.TestCase):
+    def test_homcloud_bottleneck_and_wasserstein_diagram_distances(self):
+        import homcloud.interface as hc
+        import numpy as np
+
+        left = hc.PD.from_birth_death(
+            1, np.asarray([0.1, 0.2]), np.asarray([0.5, 0.7])
+        )
+        identical = hc.PD.from_birth_death(
+            1, np.asarray([0.1, 0.2]), np.asarray([0.5, 0.7])
+        )
+        shifted = hc.PD.from_birth_death(
+            1, np.asarray([0.11, 0.2]), np.asarray([0.51, 0.7])
+        )
+        self.assertAlmostEqual(hc.distance.bottleneck(left, identical, delta=0.0), 0.0)
+        self.assertAlmostEqual(hc.distance.bottleneck(left, shifted, delta=0.0), 0.01)
+        wasserstein = hc.distance.wasserstein(
+            left, shifted, power=2, internal_p=float("inf"), delta=0.0
+        )
+        self.assertGreater(wasserstein, 0.0)
+
     def test_pdgm_roundtrip_preserves_diagram_and_optimal_volume(self):
         import homcloud.interface as hc
         import numpy as np

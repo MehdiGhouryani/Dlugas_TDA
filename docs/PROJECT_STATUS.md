@@ -145,3 +145,10 @@ The unified Notebook now blocks TDA execution by default unless both scientific 
 - `geometry_general_position_policy_approved`: the Alpha-filtration General Position policy has been resolved and documented.
 
 For exploratory work only, the two separate overrides `allow_unvalidated_fiducials_for_research` and `allow_general_position_violation_for_research` can be enabled. If either research override is used in batch mode, an explicit `record_limit` from 1 through 10 is mandatory. A research override cannot start a full-cohort batch. Full Cohort requires both approval flags, not research overrides.
+
+
+## General Position probe upgraded — 2026-12-12
+
+The exploratory real-ECG probe now reports full finite-H1 persistence-diagram bottleneck and 2-Wasserstein distances using HomCloud's documented distance API. Representative tracking now uses a one-to-one minimum-L-infinity birth/death assignment from each unperturbed top pair to all finite pairs in the perturbed diagram, with an explicit diagonal option; boundary Jaccard and centroid movement are calculated only for matched finite pairs. This is still a subset representative analysis, not the full bottleneck matching. The unperturbed paper-text cloud remains unchanged, and no perturbation is enabled in production.
+
+The pinned HomCloud integration test now checks the distance API on known small diagrams before the real ECG probe is run.
