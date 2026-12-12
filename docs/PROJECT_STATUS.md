@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed for WQRS 2010 and paper-text v1/v2; no detector approved for Chapman; CI passes 72 offline research tests (run 48981275481); the pinned HomCloud 5.4.0 PDGM round-trip integration also passes (run 48980924672); paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed for WQRS 2010 and paper-text v1/v2; no detector approved for Chapman; CI passes 73 offline research tests (run 48981486475); the pinned HomCloud 5.4.0 PDGM round-trip integration also passes (run 48981404938); paper GBM targets are captured in configs/paper_targets.json.
 
 
 ## Newly archived user-provided evidence — 2026-12-12
@@ -125,9 +125,9 @@ The main development notebook now separates the expensive Alpha geometry from QR
 - R-wave and entropy-dependent feature extraction remains downstream.
 - Existing v1 TDA JSON caches are still checked first and reused only if their complete legacy signature matches. New split caches are stored under `cache/geometry/` and `cache/candidates/`.
 - The batch runner now passes the precomputed legacy signature into the cache function, avoiding a second CBC binary hash/package fingerprint pass per record. Solver and PDGM file digests are stat-bound memoized within a process.
-- CI run 48981275481 on commit ad9b07b5b03df22d36cf3efd465366068a6f8b4a passed all 72 offline research tests in 2.054 seconds. The suite covers cache reuse across QRS changes, candidate invalidation, corruption rejection, legacy-cache reuse, batch resume, execution gates, general-position diagnostics and syntax of all research scripts using a mocked HomCloud interface.
+- CI run 48981486475 on commit a93cba71f605cfc8413457dfdbdafee182d34290 passed all 73 offline research tests in 2.511 seconds. The suite covers cache reuse across QRS changes, candidate invalidation, corruption rejection, legacy-cache reuse, batch resume, execution gates, general-position diagnostics and syntax of all research scripts using a mocked HomCloud interface.
 
-**Integration evidence:** pinned HomCloud 5.4.0/PuLP 2.9.0 workflow 48980924672 passed. On a 32-point synthetic general-position cloud, PDGM save/reopen preserved exact birth/death arrays and optimal-volume boundary points; PH-tree loading passed. This verifies the serialization/API path only. It does not validate the baseline-interleaved ECG cloud, its General Position condition, or full cache behavior on real ECG. The General Position issue remains a hard scientific gate before Full Cohort. LP remains the active volume backend; PH-tree has not been promoted.
+**Integration evidence:** pinned HomCloud 5.4.0/PuLP 2.9.0 workflow 48981404938 passed. On a 32-point synthetic general-position cloud, PDGM save/reopen preserved exact birth/death arrays and optimal-volume boundary points; PH-tree loading passed. This verifies the serialization/API path only. It does not validate the baseline-interleaved ECG cloud, its General Position condition, or full cache behavior on real ECG. The General Position issue remains a hard scientific gate before Full Cohort. LP remains the active volume backend; PH-tree has not been promoted.
 
 
 ## General Position diagnostic and next scientific gate — 2026-12-12
