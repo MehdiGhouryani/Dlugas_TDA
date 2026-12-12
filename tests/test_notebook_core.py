@@ -573,6 +573,12 @@ class NotebookCore(unittest.TestCase):
                 self.assertEqual(zip_open.call_count,1)
             self.assertEqual((summary['completed'],summary['failed']),(2,0))
             self.assertEqual(len(calls),1)
+            self.assertGreaterEqual(summary['elapsed_seconds'], 0)
+            self.assertGreater(summary['feature_output_bytes'], 0)
+            self.assertGreater(summary['cache_output_bytes'], 0)
+            self.assertGreater(summary['records_per_second'], 0)
+            self.assertTrue(summary['process_peak_rss_mb'] is None
+                            or summary['process_peak_rss_mb'] > 0)
 
     def test_classification_does_not_silently_skip_when_requested(self):
         config = dict(self.scope['CONFIG'], run_classification=True)
