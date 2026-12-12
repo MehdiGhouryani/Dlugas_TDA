@@ -1,11 +1,11 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 87 offline research tests (run 49007905259) and 5 pinned HomCloud integration tests (run 49007881111); paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 89 offline research tests (run 49008885160) and 5 pinned HomCloud integration tests (run 49008885109); paper GBM targets are captured in configs/paper_targets.json.
 
 
 ## Progress snapshot — 2026-12-12
 
-**Overall paper-reproduction progress: ~47% (weighted management estimate, not a percentage of published results reproduced).**
+**Overall paper-reproduction progress: ~48% (weighted management estimate, not a percentage of published results reproduced).**
 
 | Workstream | Weight | Completion |
 |---|---:|---:|
@@ -13,21 +13,23 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 | Dataset intake and physical QC | 15% | 95% |
 | Detector validation | 15% | 35% |
 | TDA and feature validation | 20% | 25% |
-| Execution/cache/checkpoint infrastructure | 15% | 85% |
+| Execution/cache/checkpoint infrastructure | 15% | 90% |
 | Full-cohort TDA and feature matrices | 15% | 0% |
 | Full classification, tables and figures | 10% | 0% |
 
-Weighted estimate: 47.25%, rounded to 47%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 4,446-candidate model engine and 87+5 passing CI tests are engineering/research readiness evidence. The historical TDA pilot covers 22/10,646 records (0.21%) and is not a current full-cohort run; real-cohort classification remains 0/4,446 candidates and 0/22,230 fold evaluations. No Tables 2–4 or Figures 8–13 have been reconstructed from a full real-cohort run. The next major progress milestone is the three-record Chapman HomCloud sensitivity run, followed by the 100-record TDA resource benchmark and then resumable full-cohort execution.
+Weighted estimate: 48.0%, rounded to 48%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 4,446-candidate model engine and 89+5 passing CI tests are engineering/research readiness evidence. The historical TDA pilot covers 22/10,646 records (0.21%) and is not a current full-cohort run; real-cohort classification remains 0/4,446 candidates and 0/22,230 fold evaluations. No Tables 2–4 or Figures 8–13 have been reconstructed from a full real-cohort run. The next major progress milestone is the three-record Chapman HomCloud sensitivity run, followed by the 100-record TDA resource benchmark and then resumable full-cohort execution.
 
 
 ## Notebook engineering update — 2026-12-12
 
-- `notebooks/DLUGAS_UNIFIED.ipynb` now includes compact JSONL diagnostics, an atomic stage ledger, environment/resource preflight, and a single entrypoint for optional official-data audit and marker-manifest construction.
-- TDA caching is split into Geometry/PDGM, per-pair Representative, QRS-dependent Candidate, and downstream Feature artifacts. Representative identity includes PDGM hash, pair identity, HomCloud version, CBC hash and representative algorithm hash; QRS changes reuse the existing representative outputs.
-- `run_data_intake()` supports either pinned local official files or the verified Figshare download helper. Batch manifests now record eligible records, ready records, missing/extra marker IDs, marker-file SHA-256 and coverage; complete marker coverage is required by default.
-- `main(CONFIG)` records environment, audit, manifest, TDA and classification stage outcomes. The default remains a safe preflight; no unvalidated detector or geometry override was promoted.
-- Verification: 87 offline tests passed in run 49007905259; all 5 pinned HomCloud PDGM integration tests passed in run 49007881111. New tests cover representative-cache reuse/invalidation, run-ledger resume, dependency preflight, local intake orchestration and marker coverage.
+- `notebooks/DLUGAS_UNIFIED.ipynb` includes compact JSONL diagnostics, an atomic stage ledger, environment/resource preflight, and a single entrypoint for optional official-data audit and marker-manifest construction.
+- TDA caching is split into Geometry/PDGM, per-pair Representative, QRS-dependent Candidate, and downstream Feature artifacts. Representative identity includes PDGM hash, pair identity, HomCloud version, CBC hash and representative algorithm hash; QRS changes reuse existing representative outputs.
+- `run_data_intake()` supports pinned local official files or verified Figshare download. Batch manifests record eligible/ready counts, missing/extra marker IDs, marker-file SHA-256 and coverage; complete marker coverage is required by default.
+- `assemble_model_tables()` scans per-record feature artifacts once to build all requested N matrices. `run_full_classification()` orchestrates all configured task/N grids, validates matrix manifests and resumes candidate checkpoints; the complete default scope is 4,446 candidates and 22,230 fold evaluations.
+- `main(CONFIG)` sequences environment, audit, manifest, TDA, feature-matrix and classification stages. The default remains a safe preflight; no unvalidated detector or geometry override was promoted.
+- Verification: 89 offline tests passed in run 49008885160; all 5 pinned HomCloud PDGM integration tests passed in run 49008885109. Tests cover representative-cache reuse/invalidation, run-ledger resume, dependency preflight, local intake, marker coverage, one-pass matrix assembly and full-grid orchestration.
 - These are engineering and synthetic/integration tests only. Chapman fiducial approval, real-ECG General Position sensitivity, full-cohort TDA, all feature matrices, full 4,446-candidate classification and paper tables/figures remain incomplete.
+
 
 ## Targeted Chapman raw-sample preflight — 2026-12-12
 
