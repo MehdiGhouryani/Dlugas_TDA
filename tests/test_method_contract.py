@@ -69,7 +69,7 @@ class PaperMethodContractTests(unittest.TestCase):
 
     def test_detector_is_not_misrepresented_as_already_validated(self):
         qrs = self.contract["qrs"]
-        self.assertEqual(qrs["implementation_status"], "not_yet_pinned_or_validated_on_real_ecg")
+        self.assertEqual(qrs["implementation_status"], "historical_2002_and_maintained_2010_wqrs_sources_pinned; neither validated_on_target_chapman_ecg")
         author = qrs["author_code_path"]
         self.assertEqual(author["processed_input_sampling_hz"], 1000)
         self.assertEqual(author["author_constructor_sampling_hz"], 500)
@@ -82,6 +82,20 @@ class PaperMethodContractTests(unittest.TestCase):
         self.assertEqual(candidate["status"], "fidelity_candidate_pending_real_ecg_and_unit_scaling_validation")
         self.assertEqual(candidate["output_semantics"]["normal_annotation"], "QRS onset time")
         self.assertEqual(candidate["signal_scale"]["status"], "unresolved")
+
+    def test_historical_wqrs_2002_source_is_pinned_but_not_promoted(self):
+        candidate = self.contract["qrs"]["historical_wqrs_2002_candidate"]
+        self.assertEqual(candidate["source_commit"], "fe7e0a7e89e27f0820694801a11e1e14048eb315")
+        self.assertEqual(candidate["source_blob_sha"], "ef61fbbe01db15ea1ef7a93198f7f5a0196b0cdd")
+        self.assertEqual(candidate["output_semantics"]["normal_annotation"], "QRS onset time")
+        self.assertTrue(candidate["remaining_differences_from_paper_text"])
+        self.assertEqual(candidate["status"], "historically_closer_fidelity_candidate_pending_rebuild_and_validation")
+
+    def test_detector_sensitivity_sweep_covers_mains_and_resampling(self):
+        sweep = self.contract["qrs"]["detector_sensitivity_plan"]
+        self.assertEqual(sweep["mains_frequency_hz"], [50, 60])
+        self.assertIn("WFDB_R_120_or_150_Hz", sweep["wqrs_resampling_modes"])
+        self.assertEqual(sweep["normalized_signal_scale_mV_sensitivity"], [0.25, 1, 4])
 
     def test_author_code_cv_and_metric_issues_remain_explicit(self):
         author = self.contract["classification"]["author_code_compat"]
