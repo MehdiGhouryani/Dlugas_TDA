@@ -858,6 +858,31 @@ class NotebookCore(unittest.TestCase):
             self.assertTrue(summary['process_peak_rss_mb'] is None
                             or summary['process_peak_rss_mb'] > 0)
 
+    def test_main_pipeline_does_not_mutate_caller_config(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            config = dict(
+                self.scope['CONFIG'], run_cohort_audit=True,
+                run_id='pipeline-test', run_state_dir=tmp,
+                log_path=None, log_console=False,
+            )
+            def fake_intake(_config):
+                return {
+                    'audit_path': str(Path(tmp) / 'audit.json'),
+                    'archive_path': 'verified.zip',
+                    'diagnostics_path': 'diagnostics.xlsx',
+                    'audit': {
+                        'total_records': 2, 'scanned_records': 2,
+                        'complete': True, 'processed_chunks': 1, 'reused_chunks': 0,
+                    },
+                }
+            with patch.dict(self.scope, {'run_data_intake': fake_intake}):
+                result = self.scope['main'](config)
+            self.assertEqual(result['status'], 'COMPLETED')
+            self.assertIsNone(config.get('audit_path'))
+            self.assertIsNone(config.get('batch_manifest_path'))
+            self.scope['LOG_STATE'].update({'run_id': None, 'path': None, 'console': False})
+
     def test_classification_does_not_silently_skip_when_requested(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
