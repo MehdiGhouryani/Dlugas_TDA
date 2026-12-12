@@ -863,6 +863,7 @@ class NotebookCore(unittest.TestCase):
                             or summary['process_peak_rss_mb'] > 0)
 
     def test_geometry_probe_representative_cache_reuses_and_invalidates_solver(self):
+        import tempfile
         from unittest.mock import patch
         calls = []
         class Volume:
