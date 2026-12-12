@@ -135,3 +135,17 @@ source مرجع WFDB با commit ثبت‌شده به‌صورت محلی compil
 - مرجع رسمی و canonical برای نسخهٔ ۲۰۱۰ از این پس commit سال ۲۰۱۰ است.
 - خروجی‌های QTDB قدیمی که با checkout سال ۲۰۲۲ ساخته شده‌اند provenance خود را حفظ می‌کنند؛ آن‌ها به‌عنوان build از commit ۲۰۲۲ ثبت می‌شوند، اما از نظر منطق detector با فایل ۲۰۱۰ یکسان‌اند.
 - benchmark کامل MIT-BIH مجدداً با source commit دقیق ۲۰۱۰ اجرا می‌شود.
+
+
+## ۹. نتیجهٔ واقعی MIT-BIH با WFDB bxb
+
+در full run تمام ۴۸ رکورد و ۱۰۹٬۴۹۴ beat annotation بررسی شد. دو revision WQRS (۲۰۰۲ و ۲۰۱۰) با WFDB C 10.7.0 build شدند و خروجی هر دو با ابزار رسمی `bxb` و پنجرهٔ استاندارد ۱۵۰ ms سنجیده شد. ورودی ۳۶۰→۲۵۰ Hz با `xform` رسمی WFDB تبدیل شد.
+
+در mains=60 Hz و native 250 Hz:
+- WQRS 2002: Sensitivity=99.0045%، PPV=99.7075%.
+- WQRS 2010: Sensitivity=99.7461%، PPV=99.0909%.
+- مرجع مقاله: Sensitivity=99.65%، PPV=99.77%.
+
+در resampling داخلی 120 Hz، WQRS 2010 به Sensitivity=99.6447% و PPV=99.2297% رسید. هیچ تنظیم بررسی‌شده هر دو معیار را هم‌زمان بازتولید نکرد. این فاصله را پنهان یا با انتخاب پسینی threshold تنظیم نمی‌کنیم؛ ابتدا باید اختلاف پیاده‌سازی paper-text، کالیبراسیون و پروتکل resampling بررسی شود.
+
+نتیجهٔ machine-readable در `research/WQRS_MITDB_BXB_SUMMARY_2026-12-12.json` است. این benchmark، onset timing و عملکرد Chapman را تأیید نمی‌کند.
