@@ -86,7 +86,7 @@ def run_detector(executable, record, resample=False, mains_hz=60, threshold_micr
     return annotation_seconds(output, header.fs)
 
 
-def probe(record_paths, executable, tolerance, threshold_microvolts=100):
+def probe(record_paths, executable, tolerance, threshold_microvolts=100, source_commit='de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1'):
     mode_specs=[('raw_250_mains_50hz',False,50),('raw_250_mains_60hz',False,60),
         ('processed_500_mains_50hz',False,50),('processed_500_mains_60hz',False,60),
         ('processed_resample_150hz',True,50),('processed_resample_120hz',True,60)]
@@ -134,7 +134,7 @@ def probe(record_paths, executable, tolerance, threshold_microvolts=100):
         'records':len(record_paths),'tolerance_seconds':tolerance,'threshold_microvolts':threshold_microvolts,
         'mains_frequency_sweep_hz':[50,60],'qtdb_annotation':'q1c expert 1 second pass',
         'baseline_source':'manually annotated onsets directly preceding beat symbols',
-        'source_commit':'de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1','binary_sha256':hash_file(executable),
+        'source_commit':source_commit,'binary_sha256':hash_file(executable),
         'python_wfdb_version':importlib.metadata.version('wfdb'),
         'processed_calibration_assumption':'dimensionless normalized amplitude treated numerically as mV, gain 1000 ADU/mV; not validated',
         'processed_signal':'whole 15-minute channel min-max normalized and baseline interleaved, not paper 10-second normalization',
@@ -150,9 +150,10 @@ if __name__=='__main__':
     p.add_argument('--records',nargs='+',type=Path,required=True)
     p.add_argument('--tolerance',type=float,default=.15)
     p.add_argument('--threshold-microvolts',type=int,default=100)
+    p.add_argument('--source-commit',default='de6b1d3981d69060e6a4d1b4e86375fb0d3ed2d1')
     p.add_argument('--output',type=Path)
     a=p.parse_args()
     if not 0 < a.tolerance <= .25:p.error('tolerance must lie in (0, 0.25]')
-    text=json.dumps(probe(a.records,a.wqrs,a.tolerance,a.threshold_microvolts),indent=2)+'\n'
+    text=json.dumps(probe(a.records,a.wqrs,a.tolerance,a.threshold_microvolts,a.source_commit),indent=2)+'\n'
     if a.output:a.output.write_text(text)
     print(text)
