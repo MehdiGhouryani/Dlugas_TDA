@@ -14,7 +14,7 @@ The audit bundle itself passed ZIP CRC validation and all four entries in its SH
 
 ## Kaggle run
 
-1. Upload the private input ZIP `DLUGAS_GP_SENSITIVITY_3RECORD_INPUTS.zip` as a private Kaggle Dataset and attach it to the canonical notebook.
+1. Upload the private input ZIP `DLUGAS_GP_SENSITIVITY_3RECORD_INPUTS.zip` as a private Kaggle Dataset. Run the canonical repository notebook `notebooks/DLUGAS_UNIFIED.ipynb`; do not use the Library file `dlugas-ecg-tda-full-reproduction.ipynb`, which is an audit-only runner and does not contain the current General Position sensitivity stage.
 2. The HomCloud integration workflow has been verified on Python 3.12. A saved audit-runner notebook records Python 3.13.16, so HomCloud 5.4.0 compatibility on that Kaggle runtime is not established. Keep the exact pins; if the runtime cannot install them, use a Python 3.12 environment rather than changing versions.
 3. Install the pinned packages if needed: `numpy==2.3.5`, `pandas==2.2.3`, `scipy==1.17.0`, `homcloud==5.4.0`, `pulp==2.9.0`.
 4. Set the following in CONFIG, replacing the dataset slug:
