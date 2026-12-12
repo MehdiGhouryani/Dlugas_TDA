@@ -249,6 +249,9 @@ class Models(unittest.TestCase):
             manifest = {
                 'N': 5, 'complete_for_N': True,
                 'table_sha256': self.scope['file_sha256'](table),
+                'feature_variant': [self.scope['CONFIG']['entropy_mode'], 'stable-feature-code'],
+                'feature_artifacts_sha256': 'd' * 64,
+                'audit_file_sha256': 'e' * 64,
             }
             Path(str(table) + '.manifest.json').write_text(json.dumps(manifest))
             def fake_grid(config):
