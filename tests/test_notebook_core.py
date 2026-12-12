@@ -383,10 +383,22 @@ class NotebookCore(unittest.TestCase):
             paths = [tmp/'one.csv', tmp/'two.csv']
             pd.DataFrame({'II': np.linspace(0, 1, 5000)}).to_csv(paths[0], index=False)
             pd.DataFrame({'II': np.linspace(1, 0, 5000)}).to_csv(paths[1], index=False)
-            records = [{'record_id': str(i), 'signal_path': str(p),
-                        'qrs_onset_seconds': [.5, 1.5], 'r_peak_seconds': [.6, 1.6]}
+            records = [{'record_id': str(i), 'raw_rhythm': 'SR', 'signal_path': str(p),
+                        'zip_member': None, 'qrs_onset_seconds': [.5, 1.5],
+                        'r_peak_seconds': [.6, 1.6]}
                        for i, p in enumerate(paths)]
-            manifest = tmp/'manifest.json'; manifest.write_text(json.dumps({'records': records}))
+            manifest_doc = {
+                'schema': 3, 'records': records, 'audit_complete': True,
+                'archive_fingerprint': {'status': 'verified', 'sha256': 'a' * 64},
+                'audit_integrity_sha256': 'b' * 64, 'marker_file_sha256': 'c' * 64,
+                'eligible_records': len(records), 'ready': len(records),
+                'missing_marker_records': 0, 'extra_marker_records': 0,
+                'marker_coverage': 1.0,
+            }
+            manifest_doc['manifest_sha256'] = hashlib.sha256(
+                self.scope['_canonical_json'](manifest_doc)
+            ).hexdigest()
+            manifest = tmp/'manifest.json'; manifest.write_text(json.dumps(manifest_doc))
             config = dict(self.scope['CONFIG'], batch_manifest_path=str(manifest),
                           record_offset=0, record_limit=1, cycles_max=5, use_cache=True,
                           allow_unvalidated_fiducials_for_research=True,
@@ -811,10 +823,21 @@ class NotebookCore(unittest.TestCase):
             csv_text='II\n'+'\n'.join(map(str,np.linspace(0,1,5000)))+'\n'
             with zipfile.ZipFile(archive,'w') as z:
                 z.writestr('one.csv',csv_text); z.writestr('two.csv',csv_text)
-            records=[{'record_id':str(i),'signal_path':str(archive),'zip_member':name,
+            records=[{'record_id':str(i),'raw_rhythm':'SR','signal_path':str(archive),'zip_member':name,
                       'qrs_onset_seconds':[.5,1.5],'r_peak_seconds':[.6,1.6]}
                      for i,name in enumerate(('one.csv','two.csv'))]
-            path=tmp/'manifest.json'; path.write_text(json.dumps({'records':records}))
+            manifest_doc = {
+                'schema': 3, 'records': records, 'audit_complete': True,
+                'archive_fingerprint': {'status': 'verified', 'sha256': 'a' * 64},
+                'audit_integrity_sha256': 'b' * 64, 'marker_file_sha256': 'c' * 64,
+                'eligible_records': len(records), 'ready': len(records),
+                'missing_marker_records': 0, 'extra_marker_records': 0,
+                'marker_coverage': 1.0,
+            }
+            manifest_doc['manifest_sha256'] = hashlib.sha256(
+                self.scope['_canonical_json'](manifest_doc)
+            ).hexdigest()
+            path=tmp/'manifest.json'; path.write_text(json.dumps(manifest_doc))
             cfg=dict(self.scope['CONFIG'],batch_manifest_path=str(path),record_offset=0,
                      record_limit=2,cycles_max=5,use_cache=True,
                      allow_unvalidated_fiducials_for_research=True,
