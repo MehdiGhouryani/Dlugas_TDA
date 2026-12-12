@@ -8,7 +8,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 
 ## Start here
 
-- [Development notebook](notebooks/DLUGAS_UNIFIED.ipynb) — current implementation for TDA, features, cache and diagnostic classification; see current limitations.
+- [Development notebook](notebooks/DLUGAS_UNIFIED.ipynb) — current implementation for TDA, features, cache and diagnostic classification; see current limitations. Full-grid RF/GBM fits share exact seeded tree prefixes; the 4,446-candidate grid and 22,230 fold evaluations are unchanged.
 - [Official cohort audit runner](notebooks/DLUGAS_COHORT_AUDIT_RUNNER.ipynb) — dedicated Kaggle intake and physical Lead-II QC runner.
 - [Executed cohort audit snapshot](notebooks/runs/2026-12-12/DLUGAS_COHORT_AUDIT_RUNNER_EXECUTED.ipynb) — the uploaded, output-bearing Kaggle notebook, preserved separately from the clean source.
 - [Version 18 audit archive receipt](research/archive/version18/README.md) — checksums, findings and public-repository handling.

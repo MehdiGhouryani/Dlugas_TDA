@@ -5,7 +5,7 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 
 ## Progress snapshot — 2026-12-12
 
-**Overall paper-reproduction progress: ~46% (weighted management estimate, not a percentage of published results reproduced).**
+**Overall paper-reproduction progress: ~47% (weighted management estimate, not a percentage of published results reproduced).**
 
 | Workstream | Weight | Completion |
 |---|---:|---:|
@@ -13,11 +13,11 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 | Dataset intake and physical QC | 15% | 95% |
 | Detector validation | 15% | 35% |
 | TDA and feature validation | 20% | 25% |
-| Execution/cache/checkpoint infrastructure | 15% | 75% |
+| Execution/cache/checkpoint infrastructure | 15% | 80% |
 | Full-cohort TDA and feature matrices | 15% | 0% |
 | Full classification, tables and figures | 10% | 0% |
 
-Weighted estimate: 45.75%, rounded to 46%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 22-record historical TDA pilot, 4,446-candidate model engine and 80+5 passing CI tests are engineering/research readiness evidence. They are not full-cohort TDA or real-cohort classification results. The next major progress milestone is the three-record Chapman HomCloud sensitivity run, followed by the 100-record TDA resource benchmark and then resumable full-cohort execution.
+Weighted estimate: 46.5%, rounded to 47%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 22-record historical TDA pilot, 4,446-candidate model engine and 80+5 passing CI tests are engineering/research readiness evidence. They are not full-cohort TDA or real-cohort classification results. The next major progress milestone is the three-record Chapman HomCloud sensitivity run, followed by the 100-record TDA resource benchmark and then resumable full-cohort execution.
 
 
 ## Targeted Chapman raw-sample preflight — 2026-12-12
