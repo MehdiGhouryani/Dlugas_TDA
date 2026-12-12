@@ -114,3 +114,17 @@ The full QTDB q1c run (105 records, 3,623 expert-selected onsets) and full MIT-B
 ## Current detector decision
 
 WQRS 2010 is the strongest measured onset baseline on the independent QTDB q1c cohort (99.696% coverage at ±60 ms, 20 ms absolute-error p90). Paper-text v2 is source-method corrected but does not improve q1c onset coverage (92.161% at ±60 ms) and does not reproduce both MIT-BIH paper metrics. Neither is approved for Chapman TDA extraction. The exact target-domain fiducial check on Chapman SB records 15/16 and disagreement cases remains blocked until the historical v1.0.5 notebook, its original run artifact, and the exact 22-record audit CSV/manifest are restored.
+
+
+## Split TDA geometry cache — implementation committed, runtime gate pending (2026-12-12)
+
+The main development notebook now separates the expensive Alpha geometry from QRS-dependent cycle selection:
+
+- Persistent geometry PDGM is keyed by the exact raw signal and preprocessed cloud, preprocessing fingerprint, sampling rate, HomCloud/NumPy/SciPy versions and Alpha options. Boundary-map and PH-tree data are retained in the PDGM manifest.
+- Candidate cache is separately keyed by geometry identity, QRS-onset markers, strict filter, N limit, LP solver binary and candidate-extraction fingerprint. Changing QRS markers reuses the PDGM and recomputes only candidate selection.
+- R-wave and entropy-dependent feature extraction remains downstream.
+- Existing v1 TDA JSON caches are still checked first and reused only if their complete legacy signature matches. New split caches are stored under `cache/geometry/` and `cache/candidates/`.
+- The batch runner now passes the precomputed legacy signature into the cache function, avoiding a second CBC binary hash/package fingerprint pass per record. Solver and PDGM file digests are stat-bound memoized within a process.
+- CI run 48979454003 on commit 60a17686a329ad3f971864fe7355560c455e3090 passed. Its tests exercise cache reuse across QRS changes, candidate invalidation, corruption rejection, legacy-cache reuse and batch resume using a mocked HomCloud interface.
+
+**Not yet validated:** the current CI environment does not install HomCloud/PuLP. An optional integration test has been added for actual HomCloud PDGM save/reopen and optimal-volume boundary parity. It must pass in the pinned Kaggle environment before using the new geometry cache for Full Cohort. The General Position issue on the baseline-interleaved ECG cloud remains an independent scientific gate. LP remains the active volume backend; PH-tree has not been promoted.

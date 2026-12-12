@@ -114,3 +114,16 @@ A new, independent QTDB v1.0.0 q1c benchmark is now defined. It retains q1c chan
 نتیجه: هیچ candidate برای Chapman TDA تأیید نمی‌شود. WQRS 2010 فقط baseline اندازه‌گیری‌شدهٔ قوی‌تر روی QTDB است، نه detector نهایی Chapman.
 
 **گام بعدی لازم:** اجرای تطبیق تصویری/زمانی روی Chapman SB رکوردهای ۱۵/۱۶ و موارد اختلاف QRS/R، با حفظ preprocessing، sampling rate، units، time origin و startup policy موجود. برای جلوگیری از حدس، قبل از اجرای آن باید نوت‌بوک v1.0.5، artifact اجرای قبلی، و CSV/manifest رکوردهای ۲۲تایی (شامل شناسهٔ دقیق SB15/16 و موارد disagreement) در دسترس باشد. این فایل‌ها در Library فعلی و درخت GitHub موجود نیستند؛ بنابراین این گام فعلاً blocked است و نباید با رکوردهای حدسی جایگزین شود.
+
+
+## Split geometry/candidate cache implementation — 2026-12-12
+
+The development notebook now implements two persistent cache layers while preserving the existing method contract:
+
+1. **Geometry layer:** keyed by raw signal hash, exact preprocessed point-cloud hash, sampling rate, preprocessing code fingerprint, HomCloud/NumPy/SciPy versions and explicit Alpha options. It stores the PDGM with boundary map and PH-tree data, plus a byte-size/SHA-256 manifest. Cache reuse verifies the manifest and PDGM digest.
+2. **Candidate layer:** keyed by geometry signature, QRS-onset marker hash, strict paper-text filter, maximum cycle count, candidate-extraction code fingerprint, solver binary digest and runtime package versions. Changing QRS markers invalidates this layer but not the geometry layer.
+3. **Feature layer:** continues to depend on R-wave markers, entropy interpretation and feature code; it does not trigger Alpha filtration.
+
+The exact old v1 TDA cache lookup remains in place and is used only when its complete signature matches. New split-cache files are written separately under `cache_dir/geometry/` and `cache_dir/candidates/`. The LP volume solver remains active; PH-tree is persisted for research parity but is not promoted as the production backend.
+
+CI uses a mocked HomCloud API to test geometry reuse across QRS changes, candidate-cache invalidation/corruption, legacy-cache compatibility and batch resume. A separate optional HomCloud/PuLP integration test checks actual PDGM save/reopen and optimal-volume parity when those dependencies are installed. **The real HomCloud 5.4.0 integration test has not yet been run in the current environment; run it in Kaggle before Full Cohort TDA.** The cache split does not resolve the independent General Position issue.

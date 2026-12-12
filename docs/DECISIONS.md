@@ -84,3 +84,10 @@ The author feature export is 6N+14; model scripts remove per-cycle death columns
 | ID | Status | Decision | Consequence |
 |---|---|---|---|
 | D031 | confirmed | QC and TDA batch runners emit elapsed time, throughput and output-footprint metrics; TDA also records process-lifetime peak RSS where supported. | Use these observations for the 100-record Kaggle benchmark; do not interpret process-lifetime RSS as an isolated per-batch memory delta. |
+
+
+## D032 — Persistent geometry cache separated from QRS-dependent selection (2026-12-12)
+
+| ID | Status | Decision | Consequence |
+|---|---|---|---|
+| D032 | confirmed engineering design; HomCloud runtime gate pending | Persist the exact Alpha PDGM (including boundary map and PH-tree data) independently of QRS markers. Keep QRS-dependent candidate selection in a separate cache; keep R-wave and entropy-dependent features downstream. | A detector/QRS change must reuse the same geometry cache and recompute only candidate selection. Legacy v1 TDA JSON caches remain readable only when their complete old signature matches. LP remains the production/default volume backend until broader PH-tree parity passes. No jitter or geometry-policy change is implied by this cache refactor. |
