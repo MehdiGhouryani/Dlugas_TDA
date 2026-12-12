@@ -425,6 +425,21 @@ class NotebookCore(unittest.TestCase):
             with self.assertRaisesRegex(self.scope['InputError'],'pinned size and MD5'):
                 self.scope['build_batch_manifest'](merged,markers,archive,root/'batch.json',
                                                     archive_fingerprint=fingerprint)
+            # An officially verified ECG ZIP is still insufficient if Diagnostics
+            # itself was not matched to its pinned Figshare release.
+            verified_archive = self.scope['verify_official_ecg_archive'](
+                archive, fingerprint, expected_size=archive.stat().st_size,
+                expected_md5=hashlib.md5(archive.read_bytes()).hexdigest())
+            unverified_diagnostics = self.scope['fingerprint_file'](diagnostics)
+            self.scope['audit_cohort_chunk'](
+                diagnostics, archive, chunk, 0, 2,
+                archive_fingerprint=verified_archive,
+                diagnostics_fingerprint=unverified_diagnostics)
+            self.scope['merge_audit_chunks']([chunk], merged)
+            with self.assertRaisesRegex(self.scope['InputError'], 'official Diagnostics workbook'):
+                self.scope['build_batch_manifest'](
+                    merged, markers, archive, root/'batch.json',
+                    archive_fingerprint=verified_archive)
 
     def test_checkpoint_bundle_roundtrip_and_checksum_validation(self):
         import hashlib
