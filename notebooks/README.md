@@ -2,7 +2,7 @@
 
 [DLUGAS_UNIFIED.ipynb](DLUGAS_UNIFIED.ipynb) is the first **new development implementation**. It loads a local official CSV, validates Lead II, normalizes and constructs the paper-style cloud, performs strict-filter LP cycle extraction, and computes 5N+13 features when externally validated QRS and R-peak markers are supplied.
 
-The default run performs environment preflight and a safe configuration check. TDA requires pinned `homcloud==5.4.0`, `pulp==2.9.0`, `numpy==2.3.5` and `scipy==1.17.0`; classification additionally pins `scikit-learn==1.8.0`. Structured JSONL logs are written to `outputs/logs/dlugas.jsonl`; an atomic stage ledger is written to `outputs/runs/`. Set a stable `run_id` to resume the ledger across sessions. Automatic detector validation, real-cohort classification and final paper comparison remain unimplemented. The notebook does not claim full reproduction.
+The default run performs environment preflight and a safe configuration check. TDA requires pinned `homcloud==5.4.0`, `pulp==2.9.0`, `numpy==2.3.5` and `scipy==1.17.0`; classification additionally pins `scikit-learn==1.8.0`. Structured JSONL logs are written to `outputs/logs/dlugas.jsonl`; an atomic stage ledger is written to `outputs/runs/`. Set a stable `run_id` to resume the ledger across sessions. Target-domain detector validation remains unapproved; the full classification runner is implemented but has not been executed on real-cohort matrices; final paper comparison remains pending. The notebook does not claim full reproduction.
 
 The historical `DLUGAS_ECG_TDA_FULL_REPRODUCTION_UNIFIED_v1_0_5.ipynb` and its artifact remain unavailable. This is not an audited upgrade of that missing code. If recovered, preserve the checksum, inspect and compare before importing any cache.
 
@@ -54,7 +54,7 @@ The historical aggregate `evidence/COHORT_QC_AGGREGATE.json` records 10,646/10,6
 
 ## Diagnostic modeling
 
-Run `assemble_model_table(audit_path, features_dir, N, output_csv)` after complete audit and valid features; it checks schema, feature-output hashes, identity and coverage. Set `allow_partial=True` only for an explicitly diagnostic subset. Feature artifacts created before checksums were added must be regenerated: run the same batch again to reuse valid TDA caches and write the new feature format. Do not commit local tables, artifacts or identifiers.
+After complete audit and valid per-record features, set `run_feature_matrix_build=True`. `build_feature_matrix_grid()` calls `assemble_model_tables()` and scans each feature JSON once to produce all N=5..30 tables and manifests. It checks schema, hashes, identity and coverage; partial output is disabled by default. `assemble_model_table()` remains available for one N. Feature artifacts created before checksums were added must be regenerated: rerun the same batch to reuse valid TDA caches and write the new feature format. Do not commit local tables, artifacts or identifiers.
 
 The TDA batch runner also reports elapsed time, selected/completed records per second, feature/cache output bytes and process-lifetime peak RSS. Peak RSS is a whole-kernel high-water mark, not an isolated per-batch memory delta; use it as a conservative environment observation. Run a 100-record representative subset with `record_limit=100` before estimating full-cohort runtime or storage.
 
@@ -64,6 +64,10 @@ Use `summarize_classification(output_dir, task, n_values, positive_class=0 or 1)
 
 Selection and threshold search use the same OOF folds that are reported, so results may be optimistic and are not independent validation. The paper Table 2 Random Forest `N=4` remains outside the Methods range `5..30`; it is flagged, not silently changed. Candidate summaries stream checkpoint files one at a time rather than loading the whole grid into memory.
 
+
+## Full classification grid
+
+After all 26 feature matrices are complete, set `run_full_classification=True`, `classification_diagnostic_acknowledged=True`, `classification_tasks=['afib', 'arrhythmia', 'morphological_operational']`, and `classification_positive_classes=[0, 1]`. The runner verifies each matrix manifest and SHA-256, then resumes all 57 candidate checkpoints for every task/N pair. The complete scope is 3 tasks × 26 N values × 57 candidates = 4,446 candidates and 22,230 fold evaluations. It writes both-positive-class summaries and a full-grid ledger. `max_new_candidates=0` is enforced by the full-grid runner. These remain same-fold diagnostic results, not independent validation or proof of paper reproduction.
 
 ## Portable checkpoint transfer
 
