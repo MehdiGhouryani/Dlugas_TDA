@@ -15,7 +15,9 @@ import wfdb
 wfdb.dl_database('mitdb', dl_dir='./data/mitdb')
 ```
 
-Run on selected local record stems (no `.hea` extension required):
+برای smoke test می‌توان چند رکورد را اجرا کرد؛ اما برای مقایسهٔ معنادار با benchmark مقاله باید تمام ۴۸ رکورد MIT-BIH را وارد کرد. رکوردهای مرجع عبارت‌اند از: 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 111, 112, 113, 114, 115, 116, 117, 118, 119, 121, 122, 123, 124, 200, 201, 202, 203, 205, 207, 208, 209, 210, 212, 213, 214, 215, 217, 219, 220, 221, 222, 223, 228, 230, 231, 232, 233, 234.
+
+Run on local record stems (no `.hea` extension required):
 
 ```bash
 python research/probe_wqrs_mitdb.py \
@@ -36,3 +38,6 @@ The script reads signal 0 and dense `atr` beat annotations, resamples the physic
 - MIT-BIH validates beat-event detection, not onset accuracy, R-wave peak placement, or performance on Chapman.
 - QTDB onset timing and Chapman target-domain validation remain separate gates.
 - Keep source commit, executable SHA-256, WFDB Python version, threshold, mains mode, and record list with every result.
+
+
+**Paper-comparison rule:** the three-record example is only a smoke test. Do not compare a subset's sensitivity/PPV to the paper's complete-database figures; use all 48 records and disclose the custom matching method versus WFDB `bxb`.
