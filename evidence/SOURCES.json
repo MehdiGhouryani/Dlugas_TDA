@@ -1,5 +1,5 @@
 {
-  "review_date": "2026-12-11",
+  "review_date": "2026-12-12",
   "author_commit": "53ba479bb3f677de6244d615a0e2f6dfcbbe5a77",
   "sources": [
     {
@@ -96,6 +96,67 @@
       "blob_sha": "e0395b391796e82e6b4036e6dd5e67ab0473726a",
       "type": "candidate_detector_source",
       "historical_author_dependency_confirmed": false
+    },
+    {
+      "id": "primary-paper-dlugas-2024",
+      "type": "primary_research_paper",
+      "url": "https://journals.sagepub.com/doi/10.3233/DS-240061",
+      "doi": "10.3233/DS-240061",
+      "reviewed_sections": [
+        "1.1",
+        "2.1",
+        "2.2",
+        "2.3",
+        "Appendix A",
+        "Tables 1-4",
+        "Figures 8-13"
+      ]
+    },
+    {
+      "id": "chapman-shaoxing-dataset-paper",
+      "type": "official_dataset_paper",
+      "url": "https://doi.org/10.1038/s41597-020-0386-x",
+      "doi": "10.1038/s41597-020-0386-x",
+      "reviewed": true
+    },
+    {
+      "id": "zong-moody-jiang-2003",
+      "type": "algorithm_paper",
+      "url": "https://puerta.csail.mit.edu/pdf/Zong03b.pdf",
+      "doi": "10.1109/CIC.2003.1291261",
+      "reviewed": true
+    },
+    {
+      "id": "wfdb-wqrs-manual",
+      "type": "official_algorithm_documentation",
+      "url": "https://physionet.org/physiotools/wag/wqrs-1.htm",
+      "updated": "2022-06-10",
+      "reviewed": true
+    },
+    {
+      "id": "obayashi-volume-optimal-cycle-2018",
+      "type": "algorithm_paper",
+      "url": "https://doi.org/10.1137/17M1159439",
+      "doi": "10.1137/17M1159439",
+      "reviewed": true
+    },
+    {
+      "id": "homcloud-python-api",
+      "type": "official_software_documentation",
+      "url": "https://homcloud.dev/python-api/interface",
+      "version_caveat": "Current website; HomCloud 5.4.0 wheel is separately pinned and inspected",
+      "reviewed": true
+    },
+    {
+      "id": "alpha-complex-degeneracy-background",
+      "type": "computational_geometry_reference",
+      "url": "https://drops.dagstuhl.de/opus/volltexte/2020/12175/pdf/LIPIcs-SoCG-2020-17.pdf",
+      "reviewed": true
     }
-  ]
+  ],
+  "integrity_reconciliation": {
+    "status": "pending_revalidation",
+    "conflict": "COHORT_QC_AGGREGATE.json reports official archive size/MD5 match and 10,646 Lead-II passes; this registry previously recorded ECGData.zip full_file_downloaded=false and full_file_md5_verified=false.",
+    "action": "Revalidate the exact official ECGData.zip bytes and member manifest before locking 10,605 versus 10,646 paper cohort membership."
+  }
 }

@@ -1,63 +1,65 @@
-# Current state — 2026-12-11
+# Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last research update: primary-paper method specification and author-code discrepancy audit.
+This file is authoritative over historical documents. Last deep research update: paper-text and author-code source audit, QRS literature review, feature-schema reconciliation.
 
 ## Current repository state
 
-- Default branch: main.
-- A new development notebook implements signal preparation, strict-filter TDA, feature construction, record-level cache, chunk processing and diagnostic classification; it is not an end-to-end reproduction.
-- docs/PAPER_METHOD_SPEC_FA.md and schema-v3 configs/method_contract.json distinguish documented interpretations from author-code behavior; entropy coordinate semantics remain unresolved.
-- The new notebooks/DLUGAS_UNIFIED.ipynb is present. The historical notebook remains absent; this is not an audited v1.0.5 upgrade.
-- Limited real ECG parity research has run locally; no full-cohort processing or classification has run.
-- GitHub Actions workflow Research tool tests is active. Latest run 48847063097 passed on commit 62fae3c (14/14 unit tests); these are tooling/specification checks, not scientific validation.
+- Default branch: main. All current work is committed directly to main; no other branch is part of this workflow.
+- The development notebook implements paper-time-grid preprocessing, strict-filter TDA, a 5N+13 paper-text feature schema, record-level cache, chunk processing and diagnostic classification. It is not yet an end-to-end reproduction.
+- The historical v1.0.5 notebook and original run artifact remain absent; the current notebook is not an audited upgrade of those missing files.
+- The new deep review is in docs/PAPER_DEEP_REVIEW_FA.md. It distinguishes PAPER_TEXT from AUTHOR_CODE_COMPAT and records source-level defects and open scientific questions.
+- No full-cohort TDA or real-cohort classification has been executed in the current repository workflow.
+- Latest verified CI before this update: run 48872473069 on commit 8bc8df7; 35/35 offline tests passed. These tests cover tooling/specifications and synthetic fixtures, not full scientific validity.
 
 ## Evidence levels
 
 | Item | State | Evidence |
 |---|---|---|
-| Paper methods and feature definitions | Reviewed and translated into a versioned contract | 2024 paper PDF, Sections 2.1–2.3 |
-| Author source repository | Reviewed at pinned commit | Source files and model/fold scripts |
-| Uploaded audit bundle | Locally verified | ZIP CRC and four listed SHA-256 digests |
-| V18 22-record audit arithmetic | Locally verified | CSV independently recomputed |
-| Original V18 artifact CRC/SHA and 168 file checks | Reported, not reverified here | Original ZIP absent |
+| Primary paper Sections 2.1–2.3 and Appendix A | Deeply reviewed | Publisher full text and PDF |
+| Author source repository | Reviewed at pinned commit | Processing, feature, model, fold and figure scripts |
+| Uploaded V18 audit bundle | Locally verified in prior workspace | Bundle CRC and four listed SHA-256 digests |
+| V18 22-record audit arithmetic | Recomputed in prior audit | Record-level audit CSV |
+| Original V18 artifact CRC/SHA and 168 file checks | Reported, not reverified in current workspace | Original ZIP absent |
 | Previous notebook v1.0.5 and worker 0.6.5 | Missing | Not supplied in repository or current workspace |
-| Full ECG archive | Downloaded and MD5/size verified locally | Official raw Figshare article 8361860 version 1; no archive published |
+| Official ECG archive | Conflicting repository provenance | COHORT_QC aggregate says size/MD5 verified; SOURCES.json says full download/MD5 verification false |
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
-| Real ECG processing/classification this session | Full 10,646-record Lead-II physical QC; limited four-record selected-pair TDA comparison; classification not run | 40/40 selected PH-tree/LP boundary matches, not exhaustive |
-| PH-tree acceleration | Synthetic and limited real-data feasibility PASS; complete real-data validation PENDING | 40 selected pairs across four real ECGs; no production backend switch |
-| Development notebook | Signal/QRS input validation, strict TDA and 5N+13 features implemented | One real signal with synthetic markers used only for pipeline smoke; clinical fiducials unvalidated |
-| Cache and chunk processing | Implemented and exercised with synthetic fixtures; one real signal with synthetic markers hit cache on repeat | Portable output persistence and scientific validation remain pending |
-| QRS detector research | QTDB selected-onset and short-window experiments completed; not production-validated | 3 records, arbitrary scaling sensitivity; no false-positive assessment |
-| Model engine | Implemented and tested on synthetic data for all ten model families | Full grid and real cohort have not run; 4,446 candidates / 22,230 fold evaluations remain; threshold and table comparison are diagnostic-only |
+| Full Lead-II physical QC | Aggregate claim only pending archive provenance reconciliation | COHORT_QC_AGGREGATE.json says 10,646/10,646; article reports 10,605 non-empty Lead II |
+| PH-tree/LP parity | Limited research feasibility | 40 selected boundary matches across four real ECGs; not exhaustive |
+| QRS detector | Not production-validated | QTDB selected-onset experiments; scale/rate and Chapman beat-level validation remain open |
+| Model engine | Implemented and tested on synthetic data | Full grid and real cohort not run; 4,446 candidates / 22,230 fold evaluations remain |
 
-## Confirmed pilot summary (historical V18 evidence)
+## Important findings from the deep review
 
-TDA 22/22; finite H1=84,090; LP calls=6,580; zero volume failures; exact selection certificates 22/22. N=5..11 reportedly has 22 ready rows; N=12..30 has 21. Classification skipped. The original artifact has reported SHA-256 0f27eddf0ed145ff576ef89ec534e3a410923246a95f06d3f377268b5d3fcf5c.
-
-## Complete source-data QC
-
-The official raw ECG archive was downloaded and its published size and MD5 verified. All 10,646 diagnostics IDs matched ZIP CSVs and passed the stated physical check: Lead II exists, 5,000 samples, finite and nonconstant. This is not equivalent to clinical quality or paper-cohort membership. It contradicts the prior hypothesis that 41 records in this release have empty Lead II; the paper's 10,605 cohort remains unresolved. Only aggregate results are committed.
+1. Paper Text defines 5N+13 predictors. The author source creates 6N+14 intermediate columns and drops per-cycle death columns for model fitting, but retains global mean/std death and omits global persistence entropy. Its effective model matrix is therefore 5N+14, not 5N+13.
+2. Author code uses denoised ECG files, raw-first baseline insertion with linspace(0,10,10000), an N-dependent amplitude rescue, and R-peak-based effective time. These are separate compatibility behaviors, not the Paper Text pipeline.
+3. Author source calls ecg_detectors at 500 Hz on a 1000-Hz baseline-inserted signal. The dependency is not pinned or proven equivalent to the public py-ecg-detectors module. QRS onset and R-wave semantics must be validated independently.
+4. The author CV script swaps the stratification target for the AFIB and morphological fold files. The Paper Text implementation must stratify independently by each task's own labels.
+5. The author model scripts include KNN train/test independent scaling, QDA linear-combination filtering before folds, and last-fold F1/PPV/NPV aggregation in KNN/SVM scripts. The figure code also has ROC fold/task label issues. Rebuild diagnostics from fold-level OOF predictions.
+6. Table 2 reports RF N=4 although Methods says N=5..30; the figure script hard-codes RF/AFIB N=14. Preserve this discrepancy rather than silently changing the candidate grid.
+7. Dataset article reports 10,646 records; target paper reports 10,605 non-empty Lead II. The aggregate QC and source registry disagree about whether the ECG archive was fully downloaded and MD5-verified. Do not force the cohort count until the original archive is revalidated and 41-record membership is resolved.
+8. The paper's Appendix A mixes Čech/union-of-balls language and Vietoris–Rips conditions; the published implementation uses HomCloud Alpha filtration. The computational reproduction must follow the pinned Alpha implementation and explicitly document the appendix ambiguity.
 
 ## Current scientific blockers
 
-- Paper §2.2 does not explicitly repeat effective for the entropy coordinates. The author implementation uses effective x/y; raw T/A is a distinct plausible reading. Resolve/report both and invalid entropy handling before asserting exact reproduction.
+- Reconcile the official raw ECG archive provenance and the paper's 10,605-record Lead-II cohort.
+- Pin and validate QRS-onset and R-wave detectors on calibrated target signals at the correct sampling rate.
+- Complete geometry sensitivity and PH-tree/LP representative + feature parity on a broader set of real ECGs.
+- Measure strict-filter cycle coverage for every N and decide the insufficient-cycle policy without rescue or imputation in PAPER_TEXT.
+- Run an interruption/resume and 100-record time/RAM/disk benchmark.
+- Only then run full-cohort features and the full 4,446-candidate model grid.
 
-1. Recover the exact ecg_detectors dependency used by the author. The pinned WFDB WQRS candidate was compiled and tested against 145 selected QTDB expert onsets plus 19 short windows. Results are strongly affected by scaling; calibration and target-data beat-by-beat validation remain open. Use annotation timebase, not input frequency, after `-R`.
-2. Recover the original v1.0.5 notebook and artifact for direct cache and implementation audit. If they remain unavailable, proceed as a new implementation from the locked paper-text contract, never call it an audited upgrade.
-3. Determine strict-filter N-specific coverage on real ECGs and freeze the insufficient-cycle policy.
-4. Expand same-diagram PH-tree/LP comparisons to selected eligible representatives, downstream features, and broader real ECGs before a backend change.
-5. Resolve paper cohort membership: all 10,646 records in the verified official raw release passed finite, nonconstant, 5,000-sample Lead-II QC; this does not reproduce the paper's 10,605 count.
-6. Validate record-level cache on more real cases and build a portable checkpoint workflow; run a 100-record runtime/RAM/disk benchmark.
-7. Execute the complete feature pipeline and all 4,446 model candidates only after the previous gates pass; validate R/Python parity, cohort and detector contracts before making paper-equivalence claims. Published reference values and same-fold threshold search are implemented for diagnostic comparison.
+## Next execution order
 
-## CI evidence
+1. Close archive provenance and cohort membership.
+2. Freeze the two explicit method profiles and tests.
+3. Validate detector, geometry and representative backend.
+4. Complete durable cache/checkpoint and runtime benchmark.
+5. Run full-cohort TDA and build all N-specific matrices.
+6. Run the complete model grid, preserve OOF outputs, reconstruct tables and figures.
+7. Produce a reproducibility bundle and explain every deviation from the published paper.
 
-The Research tool tests workflow most recently ran on commit 62fae3c8213caeb8f86fae746a2537e4f7437d82 in Python 3.12.16 on Ubuntu 26.04. The unittest job passed all 14 tests in 0.019 seconds. This verifies the research tooling and specification invariants only; it does not compile/run WFDB, execute HomCloud, or validate real ECG.
+## CI and public evidence policy
 
-## Historical V18 and data preservation
+The previous Research tool tests run on Python 3.12.16 and validate research tools/specifications only. Do not interpret them as detector validation, HomCloud geometry validation or clinical performance.
 
-The earlier recommendation not to rerun the whole 22-record pilot remains valid for calculations whose source, geometry, detector, representative backend, filter and feature contract are unchanged. New scientific methods require targeted recomputation. The prior conversation does not provide the missing notebook or artifact binary.
-
-## Public repository evidence policy
-
-Original audit documents and record-level private-derived data remain outside public Git. Only code, method decisions, public source metadata and small aggregate findings are committed. The local verifier reads a private bundle without uploading it.
+Original audit bundles and record-level private-derived data remain outside public Git. Only code, method decisions, public source metadata and small aggregate findings are committed. ECG traces, patient workbook rows, large runtime outputs and secrets must never be added to this public repository.

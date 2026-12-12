@@ -10,6 +10,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 
 - [Development notebook](notebooks/DLUGAS_UNIFIED.ipynb) — first new implementation; see current limitations.
 - [Current project state](docs/PROJECT_STATUS.md) — the authoritative current status; read before historical notes.
+- [Deep paper and author-code review](docs/PAPER_DEEP_REVIEW_FA.md) — full method reconstruction, source-level discrepancies and external research.
 - [Paper-text method specification](docs/PAPER_METHOD_SPEC_FA.md) — formulas, exact feature schema, and distinctions from author-code behavior.
 - [QRS detector audit](docs/QRS_DETECTOR_AUDIT_FA.md) — exact author dependency gap and pinned official WFDB onset-detector candidate.
 - [Previous notebook weaknesses](docs/NOTEBOOK_WEAKNESSES_FA.md) — severity, evidence and corrective actions.
@@ -23,28 +24,24 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 
 | Path | Purpose |
 |---|---|
-| `notebooks/` | One development notebook; previous v1.0.5 remains unavailable |
-| `configs/` | Draft method contract and complete model grid |
-| `docs/` | Current findings, decisions and handoff |
-| `evidence/` | Small provenance and audit files; no ECG traces |
-| `research/` | Reproducible experiments and their explicitly scoped results |
-| `scripts/` | Evidence verification and notebook inspection tools |
-| `tests/` | Checks of research tooling, not evidence of clinical validity |
+| notebooks/ | One development notebook; previous v1.0.5 remains unavailable |
+| configs/ | Draft method contract and complete model grid |
+| docs/ | Current findings, decisions and handoff |
+| evidence/ | Small provenance and audit files; no ECG traces |
+| research/ | Reproducible experiments and their explicitly scoped results |
+| scripts/ | Evidence verification and notebook inspection tools |
+| tests/ | Checks of research tooling, not evidence of clinical validity |
 
 ## Verify the transferred evidence
 
 Python 3.10+; the evidence verifier uses the standard library. Notebook core checks additionally require NumPy and pandas:
 
-```bash
-python scripts/verify_evidence.py --bundle /private/path/audit_bundle.zip
-python -m unittest discover -s tests -v
-```
+> python scripts/verify_evidence.py --bundle /private/path/audit_bundle.zip  
+> python -m unittest discover -s tests -v
 
 Inspect the actual previous notebook when it is supplied:
 
-```bash
-python scripts/inspect_notebook.py /path/to/previous.ipynb
-```
+> python scripts/inspect_notebook.py /path/to/previous.ipynb
 
 The inspection command checks JSON structure, code compilation and risk patterns. Its findings require review; they do not prove signal-processing or scientific correctness.
 
@@ -52,11 +49,11 @@ The inspection command checks JSON structure, code compilation and risk patterns
 
 Paper: [Electrocardiogram arrhythmia detection with novel signal processing and persistent homology-derived predictors](https://journals.sagepub.com/doi/10.3233/DS-240061).
 
-Author source: [hdlugas/ekg_tda_arrhythmia_detection](https://github.com/hdlugas/ekg_tda_arrhythmia_detection), reviewed at commit `53ba479bb3f677de6244d615a0e2f6dfcbbe5a77`.
+Author source: [hdlugas/ekg_tda_arrhythmia_detection](https://github.com/hdlugas/ekg_tda_arrhythmia_detection), reviewed at commit 53ba479bb3f677de6244d615a0e2f6dfcbbe5a77.
 
-Source data: official Figshare release, 10,646 indexed records; all 10,646 Lead II signals in the verified official raw release passed the finite/nonconstant physical check; the paper's 10,605-record cohort still requires membership reconciliation. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
+Source data: official Figshare release, 10,646 indexed records. The paper reports 10,605 non-empty Lead II signals. The repository contains an aggregate QC claim for all 10,646, but the source registry has a conflicting archive-verification status; cohort membership is therefore still unresolved. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
 
-This repository is public. It stores code, method decisions and small audit summaries. ECG archives, workbook patient metadata, runtime caches and large outputs stay outside Git. Original audit documents and record-level files are not published. The verification tool accepts a local private audit bundle and emits aggregate results only. No patient-level Diagnostics rows, ECG filenames, or private conversation transcript are committed.
+This repository is public. It stores code, method decisions and small provenance/audit summaries. ECG archives, workbook patient metadata, runtime caches and large outputs stay outside Git. Original audit documents and record-level files are not published. The verification tool accepts a local private audit bundle and emits aggregate results only. No patient-level Diagnostics rows, ECG filenames, or private conversation transcript are committed.
 
 ## Completion means
 

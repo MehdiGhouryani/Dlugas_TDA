@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 import unittest
 
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -21,9 +22,18 @@ class PaperMethodContractTests(unittest.TestCase):
         features = self.contract["features"]
         self.assertEqual(len(features["per_cycle_order"]), 5)
         self.assertEqual(len(features["global_order"]), 13)
-        self.assertEqual(features["schema"], "5*N+13")
+        self.assertEqual(features["schema"], "5N+13")
         for n in range(5, 31):
             self.assertEqual(5 * n + 13, len(features["per_cycle_order"]) * n + 13)
+
+    def test_author_code_feature_schema_is_distinct(self):
+        author = self.contract["features"]["author_code_compat"]
+        self.assertEqual(author["intermediate_feature_schema"], "6N+14")
+        self.assertEqual(author["model_feature_schema"], "5N+14")
+        self.assertEqual(author["cycle_entropy_coordinates"], "effective_xy")
+        self.assertIn("mean_death_radius", author["retained_global_features"])
+        self.assertIn("global_persistence_shannon_entropy", author["omitted_global_features"])
+        self.assertTrue(author["per_cycle_death_radius_removed_before_modeling"])
 
     def test_effective_centroid_formulas_follow_paper_text(self):
         qrs = self.contract["qrs"]
@@ -72,6 +82,14 @@ class PaperMethodContractTests(unittest.TestCase):
         self.assertEqual(candidate["status"], "fidelity_candidate_pending_real_ecg_and_unit_scaling_validation")
         self.assertEqual(candidate["output_semantics"]["normal_annotation"], "QRS onset time")
         self.assertEqual(candidate["signal_scale"]["status"], "unresolved")
+
+    def test_author_code_cv_and_metric_issues_remain_explicit(self):
+        author = self.contract["classification"]["author_code_compat"]
+        self.assertTrue(author["afib_and_morphological_fold_strata_swapped"])
+        self.assertEqual(author["reported_positive_class"], 0)
+        self.assertTrue(author["knn_scales_train_and_test_independently"])
+        self.assertTrue(author["qda_rank_filtering_before_cv"])
+        self.assertTrue(author["knn_svm_f1_ppv_npv_use_last_fold_in_training_scripts"])
 
     def test_full_model_grid_arithmetic(self):
         n_models = sum(m["candidate_count"] for m in self.grid["models"].values())

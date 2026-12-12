@@ -27,3 +27,16 @@ Status \`proposed\` is not a scientific conclusion. The paper-text protocol is p
 
 
 2026-12-11 update: official raw release physical QC passed for all 10,646 indexed signals. The prior suggestion that 41 signals have empty Lead II in this exact release is not supported; do not silently drop 41 records to force the paper count. See `evidence/COHORT_QC_AGGREGATE.json`.
+
+
+## D021–D025 — deep paper and author-code review (2026-12-12)
+
+| ID | Status | Decision |
+|---|---|---|
+| D021 | confirmed | Paper Text and Author Code Compatibility are independent, versioned profiles. No silent cross-contamination of preprocessing, filtering, features, folds or estimator behavior. |
+| D022 | confirmed | Paper predictor schema is 5N+13; author model matrix is 5N+14. Keep two schemas, tests and cache identities; never relabel one as the other. |
+| D023 | open | 10,605 paper cohort vs 10,646 dataset/QC aggregate. Revalidate archive bytes, Lead-II availability and record membership before final cohort lock. |
+| D024 | confirmed | QRS onset and R-wave detection are separate fiducials. Validate both independently with calibrated signal units and explicit time mapping. |
+| D025 | confirmed | The article's computational code uses HomCloud Alpha filtration. Do not replace it with Vietoris–Rips based only on Appendix A wording; document Čech/Rips formalization ambiguity. |
+
+The author feature export is 6N+14; model scripts remove per-cycle death columns but retain mean/std death and omit global persistence entropy, giving 5N+14. See docs/PAPER_DEEP_REVIEW_FA.md for source-level evidence and citations.

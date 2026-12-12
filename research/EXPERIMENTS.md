@@ -64,3 +64,30 @@ python research/probe_wqrs_short_windows.py --wqrs /local/wqrs --records /local/
 ```
 
 QTDB annotations are sparse. The reported fraction is annotated onset matching, not PPV, clinical sensitivity across every beat, or a classifier metric. Calibrated Chapman ECG fiducials and separate R-wave validation are still required.
+
+
+## E12 — Reconcile paper cohort and official archive provenance
+
+Compare the exact Figshare ECGData.zip version, published size and MD5 with the source registry and the existing QC aggregate. Build a private record-level manifest with archive member, Diagnostics Record ID, Lead-II column presence, sample count, finite/nonconstant status and raw rhythm. Emit only aggregate counts publicly. Identify whether the 41-record difference is explained by absent Lead II, version changes or another cohort rule. Do not infer membership from aggregate rhythm-count differences alone.
+
+Acceptance: the full archive hash and each record-to-member mapping are verified; the paper's 10,605 target cohort can be reconstructed or the unreconciled difference is documented as a limitation. Keep all patient-level data outside Git.
+
+## E13 — QRS onset and R-wave rate/scale matrix
+
+Implement a controlled matrix of detector source, input representation, sampling rate and amplitude calibration. At minimum compare pinned WFDB WQRS on calibrated original samples and the paper's baseline-inserted signal; record the exact resampling filter, group delay and time mapping. Test 250, 500 and 1000 Hz only where the implementation supports them. Validate QRS onset and R-wave peak independently against beat-level references. Do not use a global metadata QOnset value as per-beat ground truth.
+
+Acceptance: prespecified onset tolerance, sensitivity/PPV with false detections, startup behavior, missed/extra beats, calibration and time-origin report. No detector is promoted based on matching count alone.
+
+## E14 — Paper versus author model-feature and metric parity
+
+On a small frozen synthetic and then real feature table, verify:
+- Paper Text has exactly 5N+13 predictors.
+- Author feature export has 6N+14 columns and author model matrix has 5N+14 after per-cycle death removal.
+- Class 0 is the author-code positive class for reported confusion-matrix calculations.
+- AFIB and morphological folds are separately regenerated from their own targets for Paper Text; the historical swapped strata are retained only in a named compatibility artifact.
+- KNN scaling uses training-fold statistics for both train and test in the Paper Text implementation.
+- QDA feature-rank selection is fit inside each training fold.
+- F1/PPV/NPV are aggregated over all folds, and ROC curves are rebuilt from the correct task's fold predictions.
+- Threshold sweeps and N-selection reproduce the documented author script separately from default estimator predictions.
+
+Acceptance: all metrics can be regenerated from saved OOF predictions; no test-fold data is used to fit transforms or choose features in the Paper Text pipeline.

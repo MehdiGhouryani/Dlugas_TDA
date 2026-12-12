@@ -1,5 +1,5 @@
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "method_id": "DLUGAS_PAPER_TEXT_2024",
   "status": "paper_text_specification_locked_not_runnable",
   "provenance": {
@@ -230,7 +230,31 @@
     },
     "standard_deviation": "ddof=0_as_numpy_author_code_default; record this convention",
     "global_statistics_scope": "selected_N_eligible_cycles_for_cycle_and_birth_statistics; all_finite_H1_pairs_for_total_count_and_global_entropy is a documented interpretation, before_vs_after_filter unresolved",
-    "invalid_policy": "preserve status and reason; no silent imputation or replacement"
+    "invalid_policy": "preserve status and reason; no silent imputation or replacement",
+    "author_code_compat": {
+      "status": "observed_in_pinned_author_source_not_paper_text",
+      "source_commit": "53ba479bb3f677de6244d615a0e2f6dfcbbe5a77",
+      "intermediate_feature_schema": "6N+14",
+      "per_cycle_order": [
+        "persistence",
+        "birth_radius",
+        "death_radius",
+        "effective_centroid_time",
+        "effective_centroid_amplitude",
+        "cycle_shannon_entropy"
+      ],
+      "cycle_entropy_coordinates": "effective_xy",
+      "model_feature_schema": "5N+14",
+      "per_cycle_death_radius_removed_before_modeling": true,
+      "retained_global_features": [
+        "mean_death_radius",
+        "sd_death_radius"
+      ],
+      "omitted_global_features": [
+        "global_persistence_shannon_entropy"
+      ],
+      "note": "The feature export contains six per-cycle columns and fourteen global columns. Author model scripts remove per-cycle death columns but retain global mean/std death statistics; the global persistence entropy specified by the paper is absent. Keep this schema separate from PAPER_TEXT 5N+13."
+    }
   },
   "classification": {
     "tasks": {
@@ -281,7 +305,23 @@
       ],
       "save_fold_level_predictions": true
     },
-    "model_grid": "configs/model_grid.json"
+    "model_grid": "configs/model_grid.json",
+    "author_code_compat": {
+      "source_commit": "53ba479bb3f677de6244d615a0e2f6dfcbbe5a77",
+      "reported_positive_class": 0,
+      "afib_and_morphological_fold_strata_swapped": true,
+      "knn_scales_train_and_test_independently": true,
+      "qda_rank_filtering_before_cv": true,
+      "knn_svm_f1_ppv_npv_use_last_fold_in_training_scripts": true,
+      "roc_uses_afib_truth_for_other_tasks": true,
+      "roc_reuses_first_fold_curve_in_fold_aggregation": true,
+      "threshold_search": {
+        "logistic_lda_qda_naive_bayes": "thresholds 0.01..0.99 jointly with N",
+        "random_forest_gradient_boosting": "thresholds 0.01..0.99 at hard-coded N and hyperparameters",
+        "knn_svm": "hard predictions; no equivalent probability threshold sweep"
+      },
+      "note": "These are source-level compatibility observations, not behaviors to copy into PAPER_TEXT. Rebuild metrics from fold-level OOF predictions and preserve a separately named historical compatibility result."
+    }
   },
   "cache": {
     "layers": [
