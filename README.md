@@ -13,7 +13,7 @@ The uploaded audit bundle reports a successful 22-record TDA pilot, partial feat
 - [Executed cohort audit snapshot](notebooks/runs/2026-12-12/DLUGAS_COHORT_AUDIT_RUNNER_EXECUTED.ipynb) — the uploaded, output-bearing Kaggle notebook, preserved separately from the clean source.
 - [Version 18 audit archive receipt](research/archive/version18/README.md) — checksums, findings and public-repository handling.
 - [Cohort QC run summary](research/COHORT_AUDIT_RUN_2026-12-12.json) — aggregate execution metrics and provenance notes.
-- [General Position sensitivity probe](research/probe_ecg_general_position.py) — one-record exploratory comparison of the exact paper grid against explicitly labeled baseline-jitter variants; not an automatic method change.
+- [General Position sensitivity probe](research/probe_ecg_general_position.py) — multi-record exploratory comparison of the exact paper grid against explicitly labeled baseline-jitter variants; not an automatic method change.
 - [Current project state](docs/PROJECT_STATUS.md) — the authoritative current status; read before historical notes.
 - [Deep paper and author-code review](docs/PAPER_DEEP_REVIEW_FA.md) — full method reconstruction, source-level discrepancies and external research.
 - [Paper-text method specification](docs/PAPER_METHOD_SPEC_FA.md) — formulas, exact feature schema, and distinctions from author-code behavior.
