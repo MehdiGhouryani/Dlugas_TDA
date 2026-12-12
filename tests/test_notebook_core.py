@@ -862,6 +862,40 @@ class NotebookCore(unittest.TestCase):
             self.assertTrue(summary['process_peak_rss_mb'] is None
                             or summary['process_peak_rss_mb'] > 0)
 
+    def test_geometry_probe_representative_cache_reuses_and_invalidates_solver(self):
+        from unittest.mock import patch
+        calls = []
+        class Volume:
+            def boundary_points(self):
+                return [[.001, .5], [.002, .6], [.003, .7]]
+        class Pair:
+            def optimal_volume(self, **kwargs):
+                calls.append(kwargs)
+                return Volume()
+        solver = {'sha': 'solver-a'}
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(self.scope, {'_solver_fingerprint': lambda: solver['sha']}), \
+             patch.object(self.scope['importlib'].metadata, 'version', return_value='5.4.0'):
+            pdgm = Path(tmp) / 'probe.pdgm'
+            pdgm.write_bytes(b'pdgm')
+            first, hit1 = self.scope['_cached_geometry_probe_representative'](
+                Pair(), 3, .1, .9, pdgm, tmp,
+            )
+            second, hit2 = self.scope['_cached_geometry_probe_representative'](
+                Pair(), 3, .1, .9, pdgm, tmp,
+            )
+            self.assertFalse(hit1)
+            self.assertTrue(hit2)
+            self.assertEqual(first, second)
+            self.assertEqual(len(calls), 1)
+            solver['sha'] = 'solver-b'
+            third, hit3 = self.scope['_cached_geometry_probe_representative'](
+                Pair(), 3, .1, .9, pdgm, tmp,
+            )
+            self.assertFalse(hit3)
+            self.assertEqual(len(calls), 2)
+            self.assertEqual(len(list((Path(tmp) / 'probe_representatives').glob('*.json'))), 2)
+
     def test_baseline_perturbation_is_deterministic_and_preserves_ecg_points(self):
         raw = self.scope['np'].linspace(0, 1, 5000)
         cloud, baseline = self.scope['preprocess_ecg'](raw, 500)
