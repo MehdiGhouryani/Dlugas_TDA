@@ -155,10 +155,10 @@ def make_250hz_record(record_path, output_dir, reference_annotation=None):
 def parse_bxb_output(output):
     """Parse official WFDB bxb QRS sensitivity/PPV percentages and counts."""
     sensitivity = re.search(
-        r"QRS sensitivity:\\s*([0-9.]+)%\\s*\\((\\d+)/(\\d+)\\)", output
+        r"QRS sensitivity:\s*([0-9.]+)%\s*\((\d+)/(\d+)\)", output
     )
     ppv = re.search(
-        r"QRS positive predictivity:\\s*([0-9.]+)%\\s*\\((\\d+)/(\\d+)\\)", output
+        r"QRS positive predictivity:\s*([0-9.]+)%\s*\((\d+)/(\d+)\)", output
     )
     if sensitivity is None or ppv is None:
         raise ValueError("Could not parse QRS sensitivity and PPV from WFDB bxb output")
@@ -181,7 +181,7 @@ def run_bxb(executable, record_path, include_from_start=False):
         command, cwd=record_path.parent, env=dict(os.environ, WFDB="."),
         check=True, capture_output=True, text=True, timeout=60,
     )
-    return parse_bxb_output(completed.stdout + "\\n" + completed.stderr)
+    return parse_bxb_output(completed.stdout + "\n" + completed.stderr)
 
 
 def aggregate_bxb(per_record):
