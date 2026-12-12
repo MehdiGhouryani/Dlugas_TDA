@@ -836,6 +836,10 @@ class NotebookCore(unittest.TestCase):
             records=[{'record_id':str(i),'raw_rhythm':'SR','signal_path':str(archive),'zip_member':name,
                       'qrs_onset_seconds':[.5,1.5],'r_peak_seconds':[.6,1.6]}
                      for i,name in enumerate(('one.csv','two.csv'))]
+            for row in records:
+                _, _, row['fiducial_diagnostics'] = self.scope['validate_record_fiducials'](
+                    row['qrs_onset_seconds'], row['r_peak_seconds'],
+                )
             manifest_doc = {
                 'schema': 3, 'records': records, 'audit_complete': True,
                 'archive_fingerprint': {'status': 'verified', 'sha256': 'a' * 64},
