@@ -1,5 +1,5 @@
 {
-  "schema_version": 4,
+  "schema_version": 5,
   "method_id": "DLUGAS_PAPER_TEXT_2024",
   "status": "paper_text_specification_locked_not_runnable",
   "provenance": {
@@ -16,7 +16,12 @@
     "expected_samples": 5000,
     "header_required": true,
     "signal_variant_primary": "raw",
-    "denoised_signal": "separate_sensitivity_analysis_only"
+    "denoised_signal": "separate_sensitivity_analysis_only",
+    "raw_dataset_amplitude_unit": {
+      "value": "microvolt",
+      "source": "PhysioNet description of the Chapman-Shaoxing cohort; the 10,646-record Figshare subset is identified as the initially shared portion",
+      "note": "The paper's min-max normalization maps the detector input to a dimensionless [0,1] scale; this raw unit does not itself resolve WQRS calibration."
+    }
   },
   "preprocessing": {
     "normalization": "min_max_to_0_1",
@@ -40,7 +45,7 @@
     "expected_time_unit": "seconds",
     "effective_centroid_time": "time_of_subsequent_QRS_onset - representative_centroid_time",
     "no_subsequent_qrs_policy": "cycle_ineligible",
-    "implementation_status": "not_yet_pinned_or_validated_on_real_ecg",
+    "implementation_status": "historical_2002_and_maintained_2010_wqrs_sources_pinned; neither validated_on_target_chapman_ecg",
     "r_wave_count_and_rr_definition": "must be explicitly reconciled with the paper's QRS-onset wording and author code's WQRS R-wave outputs before feature extraction is frozen",
     "author_code_path": {
       "import_statement": "from ecg_detectors import Detectors",
@@ -129,6 +134,50 @@
         "pinned_2010_source": "derivative/monotonic criterion, LP2n phase compensation, and optional J-point criterion based on 90 percent of local maximum",
         "conclusion": "not byte-for-byte or formula-for-formula identical to the 2003 paper; treat as a high-fidelity reference candidate, not proof of exact reproduction"
       }
+    },
+    "historical_wqrs_2002_candidate": {
+      "source_repository": "https://github.com/bemoody/wfdb",
+      "source_path": "app/wqrs.c",
+      "source_commit": "fe7e0a7e89e27f0820694801a11e1e14048eb315",
+      "source_blob_sha": "ef61fbbe01db15ea1ef7a93198f7f5a0196b0cdd",
+      "commit_author_date": "2002-12-05",
+      "source_header": "Wei Zong, 23 October 1998; last revised December 2002 by Wei Zong and George Moody",
+      "relevance": "historical source revision immediately preceding the cited 2003 publication; preferred source candidate for the next fidelity comparison",
+      "output_semantics": {
+        "normal_annotation": "QRS onset time",
+        "j_option": "optional J-point / QRS-end annotation"
+      },
+      "parameters": {
+        "eye_closing_seconds": 0.25,
+        "max_qrs_width_seconds": 0.13,
+        "initial_learning_samples": 1000,
+        "length_function_scale": "5.0e6 / sampling_hz",
+        "default_minimum_threshold_microvolts": 100,
+        "phase_compensation": "subtract LP2n samples from the local onset estimate"
+      },
+      "remaining_differences_from_paper_text": [
+        "source averages the first 8 seconds for initial thresholding, while the 2003 paper text describes the initial 10-second period",
+        "source's local monotonic-derivative onset criterion is not a literal implementation of the paper's described local min/max and fixed +/-20 ms adjustment",
+        "source uses WFDB signal calibration and power-line-dependent filtering; the normalized processed-signal scale and mains frequency in the target recordings are not specified by the paper"
+      ],
+      "status": "historically_closer_fidelity_candidate_pending_rebuild_and_validation"
+    },
+    "detector_sensitivity_plan": {
+      "mains_frequency_hz": [
+        50,
+        60
+      ],
+      "wqrs_resampling_modes": [
+        "native_rate",
+        "WFDB_R_120_or_150_Hz"
+      ],
+      "normalized_signal_scale_mV_sensitivity": [
+        0.25,
+        1,
+        4
+      ],
+      "fixed_threshold_microvolts": 100,
+      "note": "The scale values are diagnostic sensitivity settings, not a selected calibration. The recording mains frequency must not be assumed from geography."
     }
   },
   "tda": {
