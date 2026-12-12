@@ -1,0 +1,304 @@
+{
+  "schema_version": 1,
+  "title": "Paper-text WQRS candidate v2 validation summary",
+  "created_on": "2026-12-12",
+  "decision": [
+    "Keep WQRS 2010 as the stronger measured QTDB onset baseline for now.",
+    "Keep paper-text v1 as a failed historical candidate and v2 as method-conformance corrected but not performance-approved.",
+    "Do not connect either paper-text candidate or WQRS to Chapman TDA feature extraction until Chapman SB records 15/16 and disagreement cases are reference-validated under the existing project preprocessing/timebase."
+  ],
+  "source": {
+    "base_wqrs_commit": "dab2ba403d46648fa314667c9b5400daa0d77ff4",
+    "paper_text_reference": "Zong, Moody & Jiang (2003), DOI 10.1109/CIC.2003.1291261, section 2.3",
+    "paper_text_v1": {
+      "file": "research/wqrs_paper_text.c",
+      "source_sha256": "acee5b11bfd3d46d6c49ff8a3c952c85087b30045b04a538ebc8c34274f5b3cd",
+      "binary_sha256": "dfe7899aff635cc7573186ce417b7a14aabfa42205837c5b3a8285728ff50de9",
+      "status": "historical_failed_candidate"
+    },
+    "paper_text_v2": {
+      "file": "research/wqrs_paper_text_v2.c",
+      "source_sha256": "b05b931a838b4995ded32454138bd2ebd9278747830b5abd31eb88dd5006a1d3",
+      "binary_sha256": "75ceb8d90ff10eda866cedbac8c4beb1bd9e6de4ac780e49bf5ddc570032f996",
+      "status": "method_conformance_corrected_but_not_performance_approved",
+      "changes": [
+        "10-second threshold learning",
+        "Qb and Sb local searches restart from threshold-crossing sample tc",
+        "onset search moves backward to Lmin + delta/100",
+        "end search moves forward to Lmax - delta/20",
+        "-20 ms onset and +20 ms end correction"
+      ]
+    },
+    "wqrs_2010_binary_sha256": "e7fc04ef31fccb9c7f59f48310e53e117e86abd624dd5bdda21be6a787e68e14"
+  },
+  "mitdb": {
+    "protocol": "full 48-record MIT-BIH v1.0.0, WFDB C 10.7.0, WFDB Python 6.2.0, WFDB xform resampling, official bxb, 150 ms matching",
+    "run_id": 48932069907,
+    "project_commit": "360fb1c3ccde284b4cee0e56cf0f0d1b0d7c11dd",
+    "artifact_id": 16597934232,
+    "artifact_sha256": "5e6ddfd34e8e3611f3a28672ec7a6d25f6ee0e06a9b6b9b40206d043d5e932ae",
+    "records": 48,
+    "reference_beats": 109494,
+    "paper_reference": {
+      "sensitivity_percent": 99.65,
+      "positive_predictivity_percent": 99.77
+    },
+    "full_record_native_250hz_mains_60hz": {
+      "wqrs_2010": {
+        "tp": 109216,
+        "reference_beats": 109494,
+        "detected_beats": 110218,
+        "sensitivity_percent": 99.74610480939594,
+        "positive_predictivity_percent": 99.090892594676
+      },
+      "paper_text_v1": {
+        "tp": 109131,
+        "reference_beats": 109494,
+        "detected_beats": 110220,
+        "sensitivity_percent": 99.66847498493068,
+        "positive_predictivity_percent": 99.0119760479042
+      },
+      "paper_text_v2": {
+        "tp": 109119,
+        "reference_beats": 109494,
+        "detected_beats": 110163,
+        "sensitivity_percent": 99.65751548030029,
+        "positive_predictivity_percent": 99.05231339015822
+      }
+    },
+    "paper_text_v2_all_modes_full_record": {
+      "native_250hz_mains_50hz": {
+        "tp": 109111,
+        "reference_beats": 109494,
+        "detected_beats": 111586,
+        "sensitivity_percent": 99.65020914388003,
+        "positive_predictivity_percent": 97.78197981825677
+      },
+      "native_250hz_mains_60hz": {
+        "tp": 109119,
+        "reference_beats": 109494,
+        "detected_beats": 110163,
+        "sensitivity_percent": 99.65751548030029,
+        "positive_predictivity_percent": 99.05231339015822
+      },
+      "resampled_150hz_mains_50hz": {
+        "tp": 109058,
+        "reference_beats": 109494,
+        "detected_beats": 109978,
+        "sensitivity_percent": 99.6018046650958,
+        "positive_predictivity_percent": 99.16346905744786
+      },
+      "resampled_120hz_mains_60hz": {
+        "tp": 109063,
+        "reference_beats": 109494,
+        "detected_beats": 109915,
+        "sensitivity_percent": 99.60637112535846,
+        "positive_predictivity_percent": 99.22485557021335
+      }
+    },
+    "differences_percentage_points": {
+      "paper_text_v2_minus_paper": {
+        "sensitivity": 0.00751548030029,
+        "positive_predictivity": -0.71768660984178
+      },
+      "paper_text_v2_minus_wqrs_2010": {
+        "sensitivity": -0.08858932909565,
+        "positive_predictivity": -0.03857920451778
+      },
+      "paper_text_v2_minus_v1": {
+        "sensitivity": -0.01095950463039,
+        "positive_predictivity": 0.04033734225402
+      }
+    },
+    "interpretation": [
+      "v2 sensitivity is very close to the paper reference, but PPV remains about 0.72 percentage points below it.",
+      "No tested detector/configuration reproduces both paper metrics simultaneously.",
+      "MIT-BIH bxb is beat-event validation with a 150 ms window; it is not fine onset-timing validation."
+    ]
+  },
+  "qtdb": {
+    "protocol_id": "QTDB_Q1C_ALL_AVAILABLE_CHANNEL_AWARE_V2_2026-12-12",
+    "protocol": "QTDB v1.0.0; all q1c files; native calibrated signals; no resampling or synthetic gain; 100 microvolt threshold; 50/60 Hz mains; one-to-one nearest onset matching at 20/40/60/150 ms",
+    "run_id": 48932069863,
+    "project_commit": "360fb1c3ccde284b4cee0e56cf0f0d1b0d7c11dd",
+    "artifact_id": 16598293202,
+    "artifact_sha256": "af32e8f14f53cb2803cecf747ba95e3401b0029ec8fafd07ccd0e1faf27fcb81",
+    "records_discovered": 105,
+    "records_evaluated": 105,
+    "records_skipped": 0,
+    "reference_onsets": 3623,
+    "reference_channel_counts": {
+      "0": 3623
+    },
+    "metrics": {
+      "wqrs_2010": {
+        "50": {
+          "20ms": {
+            "matched": 3194,
+            "coverage": 0.881589842671819,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 16
+          },
+          "40ms": {
+            "matched": 3569,
+            "coverage": 0.9850952249516974,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 20
+          },
+          "60ms": {
+            "matched": 3609,
+            "coverage": 0.9961357990615513,
+            "median_abs_error_ms": 12,
+            "p90_abs_error_ms": 20
+          },
+          "150ms": {
+            "matched": 3620,
+            "coverage": 0.999171956941761,
+            "median_abs_error_ms": 12,
+            "p90_abs_error_ms": 24
+          }
+        },
+        "60": {
+          "20ms": {
+            "matched": 3254,
+            "coverage": 0.8981507038365995,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 16
+          },
+          "40ms": {
+            "matched": 3573,
+            "coverage": 0.9861992823626828,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 20
+          },
+          "60ms": {
+            "matched": 3612,
+            "coverage": 0.9969638421197903,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 20
+          },
+          "150ms": {
+            "matched": 3622,
+            "coverage": 0.9997239856472536,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 20
+          }
+        }
+      },
+      "paper_text_v1": {
+        "50": {
+          "20ms": {
+            "matched": 2581,
+            "coverage": 0.7123930444383108,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 16
+          },
+          "40ms": {
+            "matched": 3117,
+            "coverage": 0.8603367375103506,
+            "median_abs_error_ms": 12,
+            "p90_abs_error_ms": 28
+          },
+          "60ms": {
+            "matched": 3331,
+            "coverage": 0.919403808998068,
+            "median_abs_error_ms": 12,
+            "p90_abs_error_ms": 32
+          },
+          "150ms": {
+            "matched": 3620,
+            "coverage": 0.999171956941761,
+            "median_abs_error_ms": 12,
+            "p90_abs_error_ms": 52
+          }
+        },
+        "60": {
+          "20ms": {
+            "matched": 2761,
+            "coverage": 0.7620756279326525,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 16
+          },
+          "40ms": {
+            "matched": 3183,
+            "coverage": 0.8785536847916091,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 24
+          },
+          "60ms": {
+            "matched": 3339,
+            "coverage": 0.9216119238200386,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 28
+          },
+          "150ms": {
+            "matched": 3622,
+            "coverage": 0.9997239856472536,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 48
+          }
+        }
+      },
+      "paper_text_v2": {
+        "50": {
+          "20ms": {
+            "matched": 2581,
+            "coverage": 0.7123930444383108,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 16
+          },
+          "40ms": {
+            "matched": 3117,
+            "coverage": 0.8603367375103506,
+            "median_abs_error_ms": 12,
+            "p90_abs_error_ms": 28
+          },
+          "60ms": {
+            "matched": 3331,
+            "coverage": 0.919403808998068,
+            "median_abs_error_ms": 12,
+            "p90_abs_error_ms": 32
+          },
+          "150ms": {
+            "matched": 3620,
+            "coverage": 0.999171956941761,
+            "median_abs_error_ms": 12,
+            "p90_abs_error_ms": 52
+          }
+        },
+        "60": {
+          "20ms": {
+            "matched": 2761,
+            "coverage": 0.7620756279326525,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 16
+          },
+          "40ms": {
+            "matched": 3183,
+            "coverage": 0.8785536847916091,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 24
+          },
+          "60ms": {
+            "matched": 3339,
+            "coverage": 0.9216119238200386,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 28
+          },
+          "150ms": {
+            "matched": 3622,
+            "coverage": 0.9997239856472536,
+            "median_abs_error_ms": 8,
+            "p90_abs_error_ms": 48
+          }
+        }
+      }
+    },
+    "interpretation": [
+      "The v2 source-level correction changed prediction counts in five records but did not change aggregate q1c-matched onset metrics versus v1.",
+      "At 60 Hz and ±60 ms, WQRS 2010 matched 99.696% of q1c onsets (p90 absolute error 20 ms); both paper-text candidates matched 92.161% (p90 28 ms).",
+      "The q1c annotations cover selected beats only, so unmatched detector outputs cannot be classified as false positives; PPV/specificity are not estimable.",
+      "QTDB q1c is not Chapman target-domain validation."
+    ]
+  }
+}

@@ -103,3 +103,14 @@ The paper's 99.65% / 99.77% will be compared primarily against the official bxb 
 The controlled paper-text WQRS candidate completed the full MIT-BIH bxb run. It does not reproduce both paper metrics; its native 250 Hz / 60 Hz full-record result is 99.6685% sensitivity and 99.0120% PPV. This cannot establish fine onset timing because bxb uses a 150 ms beat-event window.
 
 A new, independent QTDB v1.0.0 q1c benchmark is now defined. It retains q1c channel metadata, uses native calibrated signals without resampling or synthetic amplitude scaling, and compares official WQRS 2010 with the candidate at 20/40/60/150 ms onset tolerances. It does not overwrite the historical three-record QTDB outputs. After this gate, target-domain review on Chapman SB records 15/16 and the known disagreement cases remains required.
+
+
+## نتیجهٔ detector gate و گام بعدی
+
+دو benchmark مستقل کامل شدند:
+1. QTDB v1.0.0 با q1c: ۱۰۵ رکورد، ۳٬۶۲۳ onset دستی؛ WQRS 2010 در ±۶۰ ms پوشش ۹۹٫۶۹۶٪ داشت، در حالی که paper-text v1/v2 هر دو ۹۲٫۱۶۱٪ بودند.
+2. MIT-BIH v1.0.0 با WFDB bxb: ۴۸ رکورد، ۱۰۹٬۴۹۴ beat مرجع؛ paper-text v2 در native250/mains60 به ۹۹٫۶۵۷۵٪ Sensitivity و ۹۹٫۰۵۲۳٪ PPV رسید، در برابر مرجع ۹۹٫۶۵٪ / ۹۹٫۷۷٪.
+
+نتیجه: هیچ candidate برای Chapman TDA تأیید نمی‌شود. WQRS 2010 فقط baseline اندازه‌گیری‌شدهٔ قوی‌تر روی QTDB است، نه detector نهایی Chapman.
+
+**گام بعدی لازم:** اجرای تطبیق تصویری/زمانی روی Chapman SB رکوردهای ۱۵/۱۶ و موارد اختلاف QRS/R، با حفظ preprocessing، sampling rate، units، time origin و startup policy موجود. برای جلوگیری از حدس، قبل از اجرای آن باید نوت‌بوک v1.0.5، artifact اجرای قبلی، و CSV/manifest رکوردهای ۲۲تایی (شامل شناسهٔ دقیق SB15/16 و موارد disagreement) در دسترس باشد. این فایل‌ها در Library فعلی و درخت GitHub موجود نیستند؛ بنابراین این گام فعلاً blocked است و نباید با رکوردهای حدسی جایگزین شود.

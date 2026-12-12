@@ -106,3 +106,14 @@ A third, explicitly research-only source candidate was added and run over the sa
 The candidate moves sensitivity closer to the paper reference, but PPV moves slightly farther away. It does not reproduce both metrics. The complete default-window/full-record and 50/60 Hz aggregates are preserved in `research/WQRS_MITDB_PAPER_TEXT_CANDIDATE_2026-12-12.json`; per-record outputs are in Actions artifact `16597915438` (run `48929949956`).
 
 This MIT-BIH result is a beat-event comparison under a 150 ms bxb window. It does not validate the candidate's fine QRS-onset timing. QTDB q1c onset validation is therefore a separate gate.
+
+
+## Paper-text v2 — full 48-record MIT-BIH bxb result
+
+The v2 source was compiled and evaluated in the same 48-record benchmark. Full-record, native 250 Hz, mains 60 Hz:
+- WQRS 2010: 99.7461% sensitivity / 99.0909% PPV.
+- Paper-text v1: 99.6685% / 99.0120%.
+- Paper-text v2: 99.6575% / 99.0523%.
+- Paper reference: 99.65% / 99.77%.
+
+The v2 correction brings sensitivity within 0.008 percentage points of the paper reference, but PPV remains 0.718 percentage points below it. The 50 Hz native result has 99.6502% sensitivity but only 97.7820% PPV. No tested configuration reproduces both paper metrics. Full aggregate/provenance and artifact hashes are in `research/WQRS_PAPER_TEXT_V2_VALIDATION_2026-12-12.json`.

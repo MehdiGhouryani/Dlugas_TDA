@@ -1,7 +1,7 @@
 # QTDB QRS-onset validation — independent protocol
 
 **Protocol ID:** `QTDB_Q1C_ALL_AVAILABLE_CHANNEL_AWARE_2026-12-12`  
-**Status:** v1 completed and rejected for onset timing; v2 correction added; rerun pending.  
+**Status:** v1 and v2 full-cohort runs completed; both paper-text candidates remain unapproved for onset extraction.  
 **Does not replace:** the historical three-record QTDB probe or any previously archived metrics.
 
 ## Why a separate protocol
@@ -45,3 +45,19 @@ At 60 Hz:
 The v1 source audit found a method-conformance bug: the paper states that both local searches restart from the threshold-crossing point (t_c); onset is searched backward to (L_{min}+\Delta L/100), and end forward to (L_{max}-\Delta L/20). V1 incorrectly started both searches from the local maximum and used the wrong end-search direction. This explains why v1 is rejected; its source, report, and artifact remain unchanged.
 
 A separate v2 source file `research/wqrs_paper_text_v2.c` now corrects the search origin and direction from the paper's Methods section. V2 is a new candidate, not a retroactive correction to v1. The same 105-record QTDB cohort and all fixed settings will be rerun as a separately identified protocol. The relevant paper passage is in Zong, Moody & Jiang (2003), DOI `10.1109/CIC.2003.1291261`.
+
+
+## v2 result — full QTDB rerun
+
+The corrected v2 source compiled and ran on all 105 QTDB records; no record was skipped. The q1c parser produced 3,623 QRS-onset references, all on channel 0.
+
+At 60 Hz:
+| Detector | ±20 ms coverage | ±40 ms | ±60 ms | ±150 ms | p90 absolute error at ±60 ms |
+|---|---:|---:|---:|---:|---:|
+| WQRS 2010 | 89.82% | 98.62% | 99.70% | 99.97% | 20 ms |
+| Paper-text v1 | 76.21% | 87.86% | 92.16% | 99.97% | 28 ms |
+| Paper-text v2 | 76.21% | 87.86% | 92.16% | 99.97% | 28 ms |
+
+The v2 source correction changed detector-output counts on five records, but it did not change the aggregate q1c-matched onset metrics relative to v1. WQRS 2010 remains the stronger measured onset baseline on this dataset. Since q1c covers selected beats only, this result does not provide PPV or specificity.
+
+The complete summary and both artifact receipts are in `research/WQRS_PAPER_TEXT_V2_VALIDATION_2026-12-12.json`. Full per-record results remain in Actions artifact `16598293202`.

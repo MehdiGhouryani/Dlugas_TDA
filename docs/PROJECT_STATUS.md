@@ -93,3 +93,8 @@ A controlled paper-text WQRS candidate was added at `research/wqrs_paper_text.c`
 ## Paper-text onset candidate — MIT-BIH result
 
 The third source candidate compiled and completed the same 48-record MIT-BIH WFDB bxb benchmark successfully. Native 250 Hz / mains 60 Hz / full-record metrics: 99.6685% sensitivity and 99.0120% PPV, versus WQRS 2010 at 99.7461% / 99.0909% and paper reference 99.65% / 99.77%. The candidate improves closeness on sensitivity but not PPV. This is beat-event validation only; the separate full QTDB q1c onset benchmark is now running. No detector is approved for Chapman feature extraction.
+
+
+## WQRS validation decision — 2026-12-12
+
+The full QTDB q1c run (105 records, 3,623 expert-selected onsets) and full MIT-BIH bxb run (48 records, 109,494 reference beats) completed for WQRS 2010, paper-text v1 and v2. WQRS 2010 remains the stronger measured QTDB onset baseline. Paper-text v2 is more faithful to the 2003 local-search description, but does not improve aggregate QTDB onset metrics and does not reproduce both MIT-BIH paper metrics. No detector is approved for Chapman TDA extraction. The next gate is target-domain visual/time-based validation on Chapman SB records 15/16 and the previously identified disagreement cases; the exact source record manifest and original ECG/notebook artifacts are not currently present in the Library or repository.

@@ -173,3 +173,22 @@ source مرجع WFDB با commit ثبت‌شده به‌صورت محلی compil
 این خطا پس از اجرای مستقل full QTDB آشکار شد: در ۳٬۶۲۳ onset منتخب، پوشش نسخهٔ اول در ±۶۰ ms برابر ۹۲٫۱۶٪ و WQRS 2010 برابر ۹۹٫۷۰٪ بود. نسخهٔ اول حفظ و به‌عنوان candidate ناموفق v1 ثبت شد؛ هیچ نتیجهٔ آن بازنویسی نمی‌شود.
 
 نسخهٔ مستقل `research/wqrs_paper_text_v2.c` جست‌وجو را از (t_c) با جهت‌های صحیح اجرا می‌کند. آزمون source-level برای جلوگیری از بازگشت این خطا اضافه شده است. v2 باید دوباره روی full MIT-BIH و full QTDB اجرا شود؛ تا آن زمان هیچ detector برای Chapman تأیید نمی‌شود.
+
+
+## ۱۳. نتیجهٔ v2 روی QTDB و MIT-BIH
+
+نسخهٔ v2 با جست‌وجوی محلی آغازشده از (t_c) روی full QTDB و full MIT-BIH اجرا شد. تست‌های offline نیز ۶۷ مورد موفق داشتند.
+
+**QTDB q1c:** ۱۰۵/۱۰۵ رکورد، ۳٬۶۲۳ onset دستی، بدون رکورد حذف‌شده. در mains=60 Hz و tolerance=60 ms:
+- WQRS 2010: coverage=99.696%، median absolute error=8 ms، p90=20 ms.
+- paper-text v1 و v2: coverage=92.161%، median absolute error=8 ms، p90=28 ms.
+
+اصلاح v2 تعداد annotationهای detector را در پنج رکورد تغییر داد، اما aggregate تطبیق onsetهای q1c را نسبت به v1 تغییر نداد. بنابراین اصلاح source با متن مقاله سازگارتر شد، ولی بهبود اندازه‌گیری‌شده‌ای در این مجموعه نشان نداد.
+
+**MIT-BIH bxb، full-record، native 250 Hz، mains=60 Hz:**
+- WQRS 2010: 99.7461% / 99.0909%.
+- paper-text v1: 99.6685% / 99.0120%.
+- paper-text v2: 99.6575% / 99.0523%.
+- مرجع مقاله: 99.65% / 99.77%.
+
+v2 به Sensitivity مقاله نزدیک است، ولی PPV حدود ۰٫۷۲ واحد درصد پایین‌تر باقی می‌ماند. هیچ candidate هر دو معیار را بازتولید نکرد. نتیجهٔ QTDB و MIT-BIH به‌تنهایی برای تأیید detector در Chapman کافی نیست.
