@@ -308,7 +308,11 @@ class NotebookCore(unittest.TestCase):
                 z.writestr('ECG/c.csv', 'I,III\n1,2\n')
             first=tmp/'audit1.json'; second=tmp/'audit2.json'; merged=tmp/'merged.json'
             audit = self.scope['audit_cohort_chunk']
-            fingerprint = self.scope['fingerprint_file'](archive)
+            import hashlib
+            raw_fingerprint = self.scope['fingerprint_file'](archive)
+            fingerprint = self.scope['verify_official_ecg_archive'](
+                archive, raw_fingerprint, expected_size=archive.stat().st_size,
+                expected_md5=hashlib.md5(archive.read_bytes()).hexdigest())
             audit(diagnostics, archive, first, 0, 2, archive_fingerprint=fingerprint)
             audit(diagnostics, archive, second, 2, 2, archive_fingerprint=fingerprint)
             summary = self.scope['merge_audit_chunks']([first, second], merged)
@@ -325,6 +329,80 @@ class NotebookCore(unittest.TestCase):
             member=json.loads(out.read_text())['records'][0]['zip_member']
             raw=self.scope['load_lead_ii'](archive, zip_member=member)
             self.assertEqual(raw.size, 5000)
+
+    def test_cohort_audit_resumes_verified_chunks_and_repairs_corruption(self):
+        import hashlib
+        import tempfile
+        import zipfile
+        np = self.scope['np']
+        pd = self.scope['pd']
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            diagnostics = root / 'diagnostics.csv'
+            pd.DataFrame({'FileName':['a','b','c','d'], 'Rhythm':['SR','AFIB','SR','SB']}).to_csv(
+                diagnostics, index=False)
+            archive = root / 'signals.zip'
+            valid = 'II\n' + '\n'.join(str(x) for x in np.linspace(0, 1, 5000)) + '\n'
+            constant = 'II\n' + '0\n' * 5000
+            with zipfile.ZipFile(archive, 'w') as z:
+                z.writestr('ECG/a.csv', valid)
+                z.writestr('ECG/b.csv', constant)
+                z.writestr('ECG/c.csv', valid)
+                z.writestr('ECG/d.csv', valid)
+            kwargs = {
+                'expected_archive_size': archive.stat().st_size,
+                'expected_archive_md5': hashlib.md5(archive.read_bytes()).hexdigest(),
+                'chunk_size': 2
+            }
+            first = self.scope['run_cohort_audit'](diagnostics, archive, root/'audit', **kwargs)
+            self.assertTrue(first['complete'])
+            self.assertEqual((first['processed_chunks'], first['reused_chunks']), (2, 0))
+            self.assertEqual(first['status_counts'], {'ok': 3, 'constant_lead_II': 1})
+            second = self.scope['run_cohort_audit'](diagnostics, archive, root/'audit', **kwargs)
+            self.assertEqual((second['processed_chunks'], second['reused_chunks']), (0, 2))
+            chunk = root/'audit'/'audit_000000_000002.json'
+            document = json.loads(chunk.read_text())
+            document['records'][0]['status'] = 'missing_file'
+            chunk.write_text(json.dumps(document))
+            third = self.scope['run_cohort_audit'](diagnostics, archive, root/'audit', **kwargs)
+            self.assertEqual((third['processed_chunks'], third['reused_chunks']), (1, 1))
+            merged = json.loads(Path(third['merged_audit_path']).read_text())
+            self.assertEqual(merged['records'][0]['status'], 'ok')
+            self.assertTrue(merged['integrity_sha256'])
+
+    def test_incomplete_or_unverified_audit_cannot_build_batch_manifest(self):
+        import hashlib
+        import tempfile
+        import zipfile
+        np = self.scope['np']
+        pd = self.scope['pd']
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            diagnostics = root/'diagnostics.csv'
+            pd.DataFrame({'FileName':['a','b'], 'Rhythm':['SR','AFIB']}).to_csv(diagnostics,index=False)
+            archive = root/'signals.zip'
+            valid = 'II\n' + '\n'.join(str(x) for x in np.linspace(0,1,5000)) + '\n'
+            with zipfile.ZipFile(archive,'w') as z:
+                z.writestr('a.csv',valid)
+                z.writestr('b.csv',valid)
+            fingerprint = self.scope['fingerprint_file'](archive)
+            chunk = root/'chunk.json'
+            self.scope['audit_cohort_chunk'](diagnostics,archive,chunk,0,1,
+                                               archive_fingerprint=fingerprint)
+            merged = root/'merged.json'
+            self.scope['merge_audit_chunks']([chunk],merged)
+            markers = root/'markers.json'
+            markers.write_text('{}')
+            with self.assertRaisesRegex(self.scope['InputError'],'complete cohort audit'):
+                self.scope['build_batch_manifest'](merged,markers,archive,root/'batch.json',
+                                                    archive_fingerprint=fingerprint)
+            # Complete audit with only an unverified fingerprint is still insufficient.
+            self.scope['audit_cohort_chunk'](diagnostics,archive,chunk,0,2,
+                                               archive_fingerprint=fingerprint)
+            self.scope['merge_audit_chunks']([chunk],merged)
+            with self.assertRaisesRegex(self.scope['InputError'],'pinned size and MD5'):
+                self.scope['build_batch_manifest'](merged,markers,archive,root/'batch.json',
+                                                    archive_fingerprint=fingerprint)
 
     def test_batch_reuses_open_zip_for_multiple_records(self):
         import tempfile
