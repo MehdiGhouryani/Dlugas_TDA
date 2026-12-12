@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002 source pinned; QTDB probe expanded to 50/60 Hz; dense MIT-BIH beat benchmark added; CI passes 53 tests.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002 source pinned; QTDB probe expanded to 50/60 Hz; dense MIT-BIH beat benchmark added; CI passes 56 tests; paper GBM targets are captured in configs/paper_targets.json.
 
 ## Current repository state
 
@@ -13,7 +13,7 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 
 ## Latest engineering verification — 2026-12-12
 
-The detector research additions are committed: a historical WQRS 2002 source pin, explicit mains/threshold/resampling controls in QTDB probes, and a dense MIT-BIH beat-level benchmark with one-to-one TP/FP/FN accounting. The latest CI run (48926028673) passed 53 tests. These are code/test validations only; no new MIT-BIH or expanded QTDB real-data detector run has been executed yet.
+The detector research additions are committed: a historical WQRS 2002 source pin, explicit mains/threshold/resampling controls in QTDB probes, and a dense MIT-BIH beat-level benchmark with one-to-one TP/FP/FN accounting. The latest CI run (48926172073) passed 56 tests. Paper Tables 2–4 GBM reference metrics are now machine-readable in configs/paper_targets.json. These are code/test validations only; no new MIT-BIH or expanded QTDB real-data detector run has been executed yet.
 
 ## Cohort policy decision — 2026-12-12
 
