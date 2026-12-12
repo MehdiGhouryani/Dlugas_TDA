@@ -864,6 +864,7 @@ class NotebookCore(unittest.TestCase):
 
     def test_main_pipeline_does_not_mutate_caller_config(self):
         import tempfile
+        from unittest.mock import patch
         with tempfile.TemporaryDirectory() as tmp:
             config = dict(
                 self.scope['CONFIG'], run_cohort_audit=True,
