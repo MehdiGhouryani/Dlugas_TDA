@@ -60,6 +60,12 @@ class NotebookCore(unittest.TestCase):
             self.scope['require_tda_research_gates'](config)
         config['allow_general_position_violation_for_research'] = True
         self.scope['require_tda_research_gates'](config)
+        config['run_mode'] = 'batch'
+        config['record_limit'] = None
+        with self.assertRaisesRegex(self.scope['InputError'], 'record_limit between 1 and 10'):
+            self.scope['require_tda_research_gates'](config)
+        config['record_limit'] = 10
+        self.scope['require_tda_research_gates'](config)
     def test_general_position_diagnostic_reports_known_baseline_line(self):
         np = self.scope['np']
         cloud = np.column_stack((
@@ -255,7 +261,7 @@ class NotebookCore(unittest.TestCase):
                           cache_dir=str(tmp/'cache'), features_dir=str(tmp/'features'))
             first = self.scope['run_batch'](config)
             self.assertEqual((first['selected'], first['completed'], first['cache_hits']), (1, 1, 0))
-            config['record_limit'] = None
+            config['record_limit'] = 2
             resumed = self.scope['run_batch'](config)
             self.assertEqual((resumed['completed'], resumed['failed'], resumed['cache_hits']), (2, 0, 1))
             self.assertEqual(len(calls), 2)
@@ -660,7 +666,7 @@ class NotebookCore(unittest.TestCase):
                      for i,name in enumerate(('one.csv','two.csv'))]
             path=tmp/'manifest.json'; path.write_text(json.dumps({'records':records}))
             cfg=dict(self.scope['CONFIG'],batch_manifest_path=str(path),record_offset=0,
-                     record_limit=None,cycles_max=5,use_cache=True,
+                     record_limit=2,cycles_max=5,use_cache=True,
                      allow_unvalidated_fiducials_for_research=True,
                      allow_general_position_violation_for_research=True,
                      cache_dir=str(tmp/'cache'),features_dir=str(tmp/'features'))
