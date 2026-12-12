@@ -174,6 +174,29 @@ class NotebookCore(unittest.TestCase):
             self.assertTrue(all(json.loads(f.read_text())['features_by_N']['5']['status'] == 'ok'
                                 for f in feature_files))
 
+    def test_archive_fingerprint_reuse_and_official_verification(self):
+        import hashlib
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'archive.bin'
+            payload = b'controlled test archive bytes'
+            path.write_bytes(payload)
+            fingerprint = self.scope['fingerprint_file'](path)
+            self.assertEqual(fingerprint['bytes'], len(payload))
+            self.assertEqual(fingerprint['md5'], hashlib.md5(payload).hexdigest())
+            self.assertEqual(fingerprint['sha256'], hashlib.sha256(payload).hexdigest())
+            verified = self.scope['verify_official_ecg_archive'](
+                path, fingerprint, expected_size=len(payload),
+                expected_md5=hashlib.md5(payload).hexdigest())
+            self.assertEqual(verified['status'], 'verified')
+            other = Path(tmp) / 'other.bin'
+            other.write_bytes(payload)
+            with self.assertRaisesRegex(self.scope['InputError'], 'does not match this file'):
+                self.scope['_validate_archive_fingerprint'](other, verified)
+            path.write_bytes(payload + b'!')
+            with self.assertRaisesRegex(self.scope['InputError'], 'does not match this file'):
+                self.scope['_validate_archive_fingerprint'](path, verified)
+
     def test_dataset_audit_chunks_and_marker_join(self):
         import tempfile
         import zipfile
@@ -192,8 +215,9 @@ class NotebookCore(unittest.TestCase):
                 z.writestr('ECG/c.csv', 'I,III\n1,2\n')
             first=tmp/'audit1.json'; second=tmp/'audit2.json'; merged=tmp/'merged.json'
             audit = self.scope['audit_cohort_chunk']
-            audit(diagnostics, archive, first, 0, 2)
-            audit(diagnostics, archive, second, 2, 2)
+            fingerprint = self.scope['fingerprint_file'](archive)
+            audit(diagnostics, archive, first, 0, 2, archive_fingerprint=fingerprint)
+            audit(diagnostics, archive, second, 2, 2, archive_fingerprint=fingerprint)
             summary = self.scope['merge_audit_chunks']([first, second], merged)
             self.assertTrue(summary['complete'])
             statuses = [r['status'] for r in json.loads(merged.read_text())['records']]
@@ -203,7 +227,7 @@ class NotebookCore(unittest.TestCase):
             marker = tmp/'markers.json'
             marker.write_text(json.dumps({'a':{'qrs_onset_seconds':[.5,1.5], 'r_peak_seconds':[.6,1.6]}}))
             out=tmp/'batch.json'
-            joined=self.scope['build_batch_manifest'](merged, marker, archive, out)
+            joined=self.scope['build_batch_manifest'](merged, marker, archive, out, archive_fingerprint=fingerprint)
             self.assertEqual((joined['ready'], joined['missing_markers']), (1,0))
             member=json.loads(out.read_text())['records'][0]['zip_member']
             raw=self.scope['load_lead_ii'](archive, zip_member=member)
