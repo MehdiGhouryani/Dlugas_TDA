@@ -34,3 +34,8 @@ The integrity JSON describes (but does not contain) `DLUGAS_FULL_REPRODUCTION_AR
 ## Authority and version note
 
 This is historical Version 18 evidence. The current source of truth is `docs/PROJECT_STATUS.md`, followed by `docs/DECISIONS.md` and `configs/method_contract.json`. The master document inside the ZIP has a filename/version-label mismatch: its internal header says version 3.4, not 3.5. Do not let historical status statements override current repository decisions.
+
+
+## Chapman fiducial audit — aggregate findings
+
+The private 22-record CSV shows 14/22 QRS/R count mismatches and 17/22 first QRS markers at 0.001 s. The two SB pilot records have QRS-minus-R count differences of -9 and -5. These are priority visual/time-domain review targets, not proof that either marker stream is incorrect. The CSV contains counts and first-marker times only; it does not contain complete marker arrays or ECG traces. See `research/CHAPMAN_FIDUCIAL_AUDIT_SUMMARY_2026-12-12.md`.
