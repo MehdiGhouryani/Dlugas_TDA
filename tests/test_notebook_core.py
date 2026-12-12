@@ -410,22 +410,116 @@ class NotebookCore(unittest.TestCase):
                           record_offset=0, record_limit=1, cycles_max=5, use_cache=True,
                           allow_unvalidated_fiducials_for_research=True,
                           allow_general_position_violation_for_research=True,
-                          cache_dir=str(tmp/'cache'), features_dir=str(tmp/'features'))
+                          cache_dir=str(tmp/'cache'), features_dir=str(tmp/'features'),
+                          batch_state_dir=str(tmp/'batch-state'))
             first = self.scope['run_batch'](config)
             self.assertEqual((first['selected'], first['completed'], first['cache_hits']), (1, 1, 0))
             self.assertEqual(first['status'], 'PARTIAL')
             self.assertFalse(first['cohort_complete'])
             config['record_limit'] = 2
             resumed = self.scope['run_batch'](config)
-            self.assertEqual((resumed['completed'], resumed['failed'], resumed['cache_hits']), (2, 0, 1))
+            self.assertEqual((resumed['completed'], resumed['failed'], resumed['cache_hits']), (2, 0, 0))
+            self.assertEqual(resumed['resumed_records'], 1)
+            self.assertEqual(resumed['feature_artifact_cache_hits'], 1)
             self.assertEqual(resumed['status'], 'COMPLETED')
             self.assertTrue(resumed['cohort_complete'])
             self.assertEqual(len(calls), 2)
-            self.assertEqual(len(signature_calls), 3)  # one signature per selected record, not twice
+            self.assertEqual(len(signature_calls), 2)
             feature_files = list((tmp/'features').glob('*.json'))
             self.assertEqual(len(feature_files), 2)
             self.assertTrue(all(json.loads(f.read_text())['features_by_N']['5']['status'] == 'ok'
                                 for f in feature_files))
+
+            # A completed receipt is trusted only while its feature artifact remains byte-identical.
+            record_hash = hashlib.sha256(b'0').hexdigest()
+            state_path = (
+                tmp/'batch-state'/resumed['run_identity_sha256']/'records'/(record_hash + '.json')
+            )
+            state = json.loads(state_path.read_text())
+            (tmp/'features'/state['artifact_name']).write_text('{}')
+            repaired = self.scope['run_batch'](config)
+            self.assertEqual((repaired['completed'], repaired['failed']), (2, 0))
+            self.assertEqual(repaired['resumed_records'], 1)
+            self.assertEqual(len(calls), 3)
+            self.assertEqual(len(signature_calls), 3)
+
+    def test_batch_resume_rejects_tampered_record_receipt(self):
+        import hashlib
+        import tempfile
+        from unittest.mock import patch
+        np = self.scope['np']
+        pd = self.scope['pd']
+        cycles = [{'p': .2+i*.001, 'birth': .1, 'death': .3+i*.001, 'T': 1.,
+                   'A': .2, 'x': .1, 'y': -.2, 'index': i} for i in range(5)]
+        calls = []
+        def fake_cached_tda(*args, **kwargs):
+            calls.append(1)
+            return (
+                {'cycles': cycles, 'persistence_all': [.2]*5, 'finite_h1_count': 5,
+                 'candidates_examined': 5},
+                'computed',
+                {
+                    'geometry_cache_source': 'computed', 'cache_schema': 'split_v2',
+                    'representative_cache_hits': 0, 'representative_cache_misses': 0,
+                    'geometry_signature_sha256': 'd' * 64,
+                    'candidate_signature_sha256': 'e' * 64,
+                    'general_position_diagnostic': {
+                        'status': 'known_violation', 'baseline_line_points': 5000,
+                        'baseline_line_collinear_triples_lower_bound': 20820835000,
+                    },
+                },
+            )
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(self.scope, {
+                 'cached_tda': fake_cached_tda,
+                 '_solver_fingerprint': lambda: 'test-solver',
+             }), \
+             patch.object(self.scope['importlib'].metadata, 'version', return_value='test'):
+            tmp = Path(tmp)
+            signal = tmp / 'signal.csv'
+            pd.DataFrame({'II': np.linspace(0, 1, 5000)}).to_csv(signal, index=False)
+            row = {
+                'record_id': 'tamper-test', 'raw_rhythm': 'SR',
+                'signal_path': str(signal), 'zip_member': None,
+                'qrs_onset_seconds': [.5, 1.5], 'r_peak_seconds': [.6, 1.6],
+            }
+            _, _, row['fiducial_diagnostics'] = self.scope['validate_record_fiducials'](
+                row['qrs_onset_seconds'], row['r_peak_seconds'],
+            )
+            manifest = {
+                'schema': 3, 'records': [row], 'audit_complete': True,
+                'archive_fingerprint': {'status': 'verified', 'sha256': 'a' * 64},
+                'audit_integrity_sha256': 'b' * 64, 'marker_file_sha256': 'c' * 64,
+                'eligible_records': 1, 'ready': 1, 'missing_marker_records': 0,
+                'extra_marker_records': 0, 'fiducial_count_mismatch_records': 0,
+                'first_qrs_near_start_records': 0, 'marker_coverage': 1.0,
+            }
+            manifest['manifest_sha256'] = hashlib.sha256(
+                self.scope['_canonical_json'](manifest)
+            ).hexdigest()
+            manifest_path = tmp / 'manifest.json'
+            manifest_path.write_text(json.dumps(manifest))
+            config = dict(
+                self.scope['CONFIG'], batch_manifest_path=str(manifest_path),
+                record_offset=0, record_limit=1, cycles_max=5,
+                allow_unvalidated_fiducials_for_research=True,
+                allow_general_position_violation_for_research=True,
+                cache_dir=str(tmp / 'cache'), features_dir=str(tmp / 'features'),
+                batch_state_dir=str(tmp / 'batch-state'),
+            )
+            first = self.scope['run_batch'](config)
+            self.assertEqual(first['status'], 'COMPLETED')
+            state_path = (
+                tmp / 'batch-state' / first['run_identity_sha256'] / 'records'
+                / (hashlib.sha256(b'tamper-test').hexdigest() + '.json')
+            )
+            state = json.loads(state_path.read_text())
+            state['artifact_sha256'] = '0' * 64
+            state_path.write_text(json.dumps(state))
+            second = self.scope['run_batch'](config)
+            self.assertEqual(second['completed'], 1)
+            self.assertEqual(second['resumed_records'], 0)
+            self.assertEqual(len(calls), 2)
 
     def test_archive_fingerprint_reuse_and_official_verification(self):
         import hashlib
@@ -862,7 +956,8 @@ class NotebookCore(unittest.TestCase):
                      record_limit=2,cycles_max=5,use_cache=True,
                      allow_unvalidated_fiducials_for_research=True,
                      allow_general_position_violation_for_research=True,
-                     cache_dir=str(tmp/'cache'),features_dir=str(tmp/'features'))
+                     cache_dir=str(tmp/'cache'),features_dir=str(tmp/'features'),
+                     batch_state_dir=str(tmp/'batch-state'))
             original_zipfile=zipfile.ZipFile
             with patch.object(zipfile,'ZipFile',wraps=original_zipfile) as zip_open:
                 summary=self.scope['run_batch'](cfg)
