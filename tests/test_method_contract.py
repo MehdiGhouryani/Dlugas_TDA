@@ -45,6 +45,14 @@ class PaperMethodContractTests(unittest.TestCase):
         self.assertEqual(coordinates["x"], "subsequent_QRS_onset_time - T")
         self.assertEqual(coordinates["y"], "(A - baseline) / (1 - baseline)")
 
+    def test_general_position_gate_is_explicit_in_method_contract(self):
+        geometry = self.contract["preprocessing"]["geometry_general_position"]
+        self.assertEqual(geometry["status"], "known_violation_in_exact_paper_text_point_cloud")
+        self.assertEqual(geometry["baseline_points_per_5000_sample_record"], 5000)
+        self.assertEqual(geometry["minimum_known_collinear_triples_per_record"], 20820835000)
+        self.assertIn("do not silently jitter", geometry["paper_text_policy"])
+        self.assertIn("geometry_pdgm_independent_of_qrs", self.contract["cache"]["layers"])
+
     def test_cycle_entropy_ambiguity_is_explicit(self):
         entropy = self.contract["features"]["cycle_entropy"]
         self.assertEqual(entropy["status"], "paper_wording_ambiguous_unresolved")

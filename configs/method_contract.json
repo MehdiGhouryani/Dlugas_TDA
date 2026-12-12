@@ -1,5 +1,5 @@
 {
-  "schema_version": 5,
+  "schema_version": 6,
   "method_id": "DLUGAS_PAPER_TEXT_2024",
   "status": "paper_text_specification_locked_not_runnable",
   "provenance": {
@@ -36,7 +36,20 @@
       "last_time_seconds": 10,
       "equivalent_sample_rate_hz": 1000
     },
-    "author_code_deviation": "Published Python uses raw[0], baseline, raw[1], ... and np.linspace(0, 10, 10000); preserve only in AUTHOR_CODE_COMPAT experiments."
+    "author_code_deviation": "Published Python uses raw[0], baseline, raw[1], ... and np.linspace(0, 10, 10000); preserve only in AUTHOR_CODE_COMPAT experiments.",
+    "geometry_general_position": {
+      "general_position_requirement": "no_three_points_collinear",
+      "source": "HomCloud 5.4.0 Alpha filtration documentation",
+      "status": "known_violation_in_exact_paper_text_point_cloud",
+      "cause": "baseline is inserted at every even point index; all inserted baseline points have identical amplitude coordinate",
+      "baseline_points_per_5000_sample_record": 5000,
+      "minimum_known_collinear_triples_per_record": 20820835000,
+      "scope": "This proves a General Position violation from the inserted baseline line only; it is not a complete audit of all possible degeneracies.",
+      "paper_text_policy": "preserve the exact baseline-first point cloud; do not silently jitter or otherwise modify it",
+      "production_gate": "full-cohort TDA blocked until a documented scientific decision resolves or explicitly accepts this limitation",
+      "exploratory_probe": "research/probe_ecg_general_position.py",
+      "perturbation_policy": "deterministic baseline-amplitude jitter is a separately labeled sensitivity variant and is not the paper-text protocol"
+    }
   },
   "qrs": {
     "paper_reference": "Zong, Moody and Jiang (2003), DOI 10.1109/CIC.2003.1291261",
@@ -381,10 +394,10 @@
     "layers": [
       "source_signal",
       "normalized_baseline_processed_signal",
+      "geometry_pdgm_independent_of_qrs",
       "qrs_markers",
-      "geometry_pd",
-      "representative_metrics",
-      "selection_features",
+      "qrs_dependent_cycle_candidates",
+      "r_wave_and_entropy_dependent_features",
       "classification_predictions"
     ],
     "required_identity": [
@@ -402,7 +415,12 @@
       "estimator_contract_hash",
       "fold_manifest_hash"
     ],
-    "note": "Each cache layer depends only on its actual upstream inputs; a policy change invalidates the affected layer and downstream dependants."
+    "note": "Each cache layer depends only on its actual upstream inputs; a policy change invalidates the affected layer and downstream dependants.",
+    "dependency_notes": {
+      "geometry_pdgm": "depends on raw signal, preprocessing, sampling rate, Alpha options and HomCloud version; independent of QRS/R markers",
+      "cycle_candidates": "depends on geometry PDGM, QRS-onset markers, strict cycle filter, N limit, solver and candidate algorithm",
+      "features": "depends on selected cycles, R-wave markers, entropy interpretation and feature schema"
+    }
   },
   "runtime": {
     "record_offset": 0,
@@ -412,9 +430,11 @@
     "checkpoint_each_chunk": true,
     "graceful_time_budget_stop": true,
     "full_cohort_allowed_only_after": [
-      "real_ecg_method_parity_and_detector_validation",
-      "cohort_policy_frozen",
-      "100_record_runtime_memory_disk_benchmark_pass"
+      "Chapman_target_domain_QRS_onset_and_R_wave_validation",
+      "General_Position_geometry_policy_documented_and_approved",
+      "strict_filter_cycle_coverage_measured_for_all_N",
+      "100_record_runtime_memory_disk_benchmark_pass",
+      "resumable_checkpoint_and_cache_round_trip_verified"
     ]
   }
 }
