@@ -195,6 +195,94 @@ class Models(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'checksum'):
                 self.scope['assemble_model_table'](audit,out,5,model,allow_partial=True)
 
+    def test_multi_n_feature_assembly_builds_all_matrices_from_one_artifact_scan(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            features_dir = tmp / 'features'
+            features_dir.mkdir()
+            records = [
+                {'record_id': 'synthetic-a', 'raw_rhythm': 'AFIB', 'status': 'ok'},
+                {'record_id': 'synthetic-b', 'raw_rhythm': 'SR', 'status': 'ok'},
+            ]
+            audit = tmp / 'audit.json'
+            audit.write_text(json.dumps({'records': records, 'complete': True}))
+            for i, record in enumerate(records):
+                by_n = {}
+                for n in (5, 6):
+                    values = {name: float(i + 1) / 10 for name in self.scope['model_feature_names'](n)}
+                    by_n[str(n)] = {'status': 'ok', 'features': values}
+                identity = {
+                    'record_id_hash': hashlib.sha256(record['record_id'].encode()).hexdigest(),
+                    'feature_schema': '5N_plus_13_v1',
+                    'entropy_mode': 'raw_centroid_TA',
+                    'feature_algorithm_hash': 'stable-feature-code',
+                }
+                artifact = {
+                    'identity': identity,
+                    'features_by_N': by_n,
+                    'features_sha256': hashlib.sha256(self.scope['_canonical_json'](by_n)).hexdigest(),
+                }
+                (features_dir / f'{i}.json').write_text(json.dumps(artifact))
+            outputs = {n: tmp / f'model_N{n}.csv' for n in (5, 6)}
+            reports = self.scope['assemble_model_tables'](
+                audit, features_dir, [5, 6], outputs, allow_partial=False,
+            )
+            self.assertEqual(set(reports), {5, 6})
+            for n in (5, 6):
+                self.assertTrue(reports[n]['complete_for_N'])
+                self.assertEqual(reports[n]['model_ready'], 2)
+                frame = self.scope['pd'].read_csv(outputs[n])
+                self.assertEqual(frame.shape, (2, 5 * n + 15))
+                manifest = json.loads(Path(str(outputs[n]) + '.manifest.json').read_text())
+                self.assertEqual(manifest['table_sha256'], self.scope['file_sha256'](outputs[n]))
+
+    def test_full_classification_orchestrator_runs_configured_grid_and_both_classes(self):
+        calls = []
+        reports = []
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            model_dir = tmp / 'models'
+            model_dir.mkdir()
+            table = model_dir / 'features_N05.csv'
+            table.write_text('record_id,raw_rhythm\nsynthetic-a,AFIB\n')
+            manifest = {
+                'N': 5, 'complete_for_N': True,
+                'table_sha256': self.scope['file_sha256'](table),
+            }
+            Path(str(table) + '.manifest.json').write_text(json.dumps(manifest))
+            def fake_grid(config):
+                calls.append((config['classification_task'], config['classification_n'],
+                              config['max_new_candidates'], config['classification_data_path']))
+                return {
+                    'status': 'COMPLETED', 'candidate_count': 57,
+                    'cache_hits': 0, 'new_success': 57, 'failed': 0, 'pending': 0,
+                }
+            def fake_summary(output_dir, task, n_values, positive_class, **kwargs):
+                reports.append((task, tuple(n_values), positive_class))
+                return {'task': task, 'positive_class': positive_class}
+            config = dict(
+                self.scope['CONFIG'],
+                classification_diagnostic_acknowledged=True,
+                classification_tasks=['afib'],
+                classification_positive_classes=[0, 1],
+                cycles_max=5,
+                model_tables_dir=str(model_dir),
+                classification_output_dir=str(tmp / 'classification'),
+                classification_make_plots=False,
+            )
+            with patch.dict(self.scope, {
+                'run_classification_grid': fake_grid,
+                'summarize_classification': fake_summary,
+            }):
+                result = self.scope['run_full_classification'](config)
+            self.assertEqual(result['status'], 'COMPLETED')
+            self.assertEqual(result['expected_candidates'], 57)
+            self.assertEqual(result['completed_candidates'], 57)
+            self.assertEqual(calls, [('afib', 5, 0, str(table))])
+            self.assertEqual(reports, [('afib', (5,), 0), ('afib', (5,), 1)])
+            self.assertTrue((Path(config['classification_output_dir']) / 'full_grid_summary.json').is_file())
+
     def test_probability_threshold_search_matches_brute_force_for_both_classes(self):
         np=self.scope['np']; rng=np.random.default_rng(2026); rows=[]
         for fold in range(5):
