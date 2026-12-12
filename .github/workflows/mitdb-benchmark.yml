@@ -54,6 +54,7 @@ jobs:
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-2002 /tmp/wqrs-2002.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-2010 /tmp/wqrs-2010.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/bxb /tmp/wfdb/app/bxb.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
+          gcc -std=gnu89 -O2 -I/usr/local/include -o bin/xform /tmp/wfdb/app/xform.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           ./bin/wqrs-2002 -h || true
           ./bin/wqrs-2010 -h || true
 
@@ -71,6 +72,7 @@ jobs:
             --wqrs-2002 ./bin/wqrs-2002 \
             --wqrs-2010 ./bin/wqrs-2010 \
             --bxb ./bin/bxb \
+            --xform ./bin/xform \
             --data-dir ./data/mitdb \
             --threshold-microvolts 100 \
             --tolerance 0.15 \

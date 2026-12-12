@@ -102,6 +102,16 @@ class MITBIHProbeTests(unittest.TestCase):
         self.assertAlmostEqual(result["default_5min_learning_exclusion"]["positive_predictivity_percent"], 99 / 105 * 100)
         self.assertAlmostEqual(result["full_record_from_zero"]["sensitivity_percent"], 88 / 110 * 100)
 
+    def test_wfdb_xform_command_pins_single_channel_and_annotation_copy(self):
+        command = self.module.xform_command(
+            "/tmp/xform", "/data/mitdb/100", "/tmp/out", "/tmp/out/xform.answers"
+        )
+        self.assertEqual(
+            command,
+            ["/tmp/xform", "-i", "100", "-n", "mitdb_250hz", "-s", "0",
+             "-a", "atr", "-S", "/tmp/out/xform.answers"],
+        )
+
     def test_mode_matrix_covers_native_and_two_wfdb_resample_rates(self):
         labels = [row[0] for row in self.module.MODE_SPECS]
         self.assertIn("native_250hz_mains_50hz", labels)

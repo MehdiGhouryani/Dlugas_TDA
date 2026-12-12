@@ -51,3 +51,10 @@ The script reads signal 0 and dense `atr` beat annotations, resamples the physic
 
 
 **مرجع اصلی مقایسه:** برای گزارش اعداد مقاله از خروجی رسمی WFDB bxb و pooling شمارنده‌ها استفاده می‌شود؛ درصدهای per-record هرگز میانگین‌گیری نمی‌شوند. matcher سفارشی فقط تحلیل کمکی باقی می‌ماند.
+
+
+## کنترل روش resampling
+
+اجرای اول از `scipy.signal.resample_poly(25,36)` برای تبدیل 360 به 250 Hz استفاده کرد. برای نزدیک‌تر شدن به pipeline ابزارهای WFDB و حذف ابهام resampling، workflow اکنون `xform` رسمی WFDB 10.7.0 را نیز build می‌کند. `xform` با interpolation خطی تبدیل فرکانس انجام می‌دهد و annotationهای `atr` را همراه سیگنال به رکورد 250 Hz منتقل می‌کند. نتیجهٔ جدید این روش جداگانه ثبت می‌شود؛ نتایج polyphase قبلی حذف یا بازنویسی نمی‌شوند.
+
+این دو روش از نظر interpolation یکسان نیستند؛ مقایسهٔ آن‌ها sensitivity analysis است و هیچ‌کدام بدون سند تکمیلی به‌عنوان روش قطعی نویسندگان فرض نمی‌شود.

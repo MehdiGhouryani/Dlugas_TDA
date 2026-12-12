@@ -100,7 +100,40 @@ def match_counts(reference, predicted, tolerance_seconds=0.15):
     }
 
 
-def make_250hz_record(record_path, output_dir, reference_annotation=None):
+def xform_command(executable, record_path, output_dir, answer_file):
+    """Build the official WFDB xform command for single-channel 250-Hz conversion."""
+    return [
+        str(Path(executable).resolve()), "-i", record_base(record_path).name,
+        "-n", "mitdb_250hz", "-s", "0", "-a", "atr",
+        "-S", str(Path(answer_file).resolve()),
+    ]
+
+
+def make_250hz_record_wfdb_xform(record_path, output_dir, executable):
+    """Use WFDB C xform's documented linear interpolation and copy atr annotations."""
+    record_path = record_base(record_path)
+    output_dir = Path(output_dir).resolve()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    answers = output_dir / "xform.answers"
+    # Prompts: output Hz, output directory, format, gain, ADC resolution, ADC zero.
+    answers.write_text("250\n\n\n\n\n\n", encoding="utf-8")
+    command = xform_command(executable, record_path, output_dir, answers)
+    subprocess.run(
+        command, cwd=output_dir, env=dict(os.environ, WFDB=str(record_path.parent)),
+        check=True, capture_output=True, text=True, timeout=120,
+    )
+    output_record = output_dir / "mitdb_250hz"
+    converted_header = wfdb.rdheader(str(output_record))
+    if not np.isclose(float(converted_header.fs), 250.0):
+        raise RuntimeError(f"WFDB xform produced unexpected sampling rate: {converted_header.fs}")
+    if not output_record.with_suffix(".atr").is_file():
+        raise RuntimeError("WFDB xform did not copy the reference atr annotations")
+    return output_record
+
+
+def make_250hz_record(record_path, output_dir, reference_annotation=None, xform_executable=None):
+    if xform_executable is not None:
+        return make_250hz_record_wfdb_xform(record_path, output_dir, xform_executable)
     """Resample MIT-BIH signal 0 from 360 Hz to 250 Hz, preserving physical units."""
     record_path = record_base(record_path)
     record = wfdb.rdrecord(str(record_path), channels=[0], physical=True)
@@ -209,7 +242,7 @@ def aggregate_bxb(per_record):
 
 
 def evaluate_record(record_path, executable, threshold_microvolts=100,
-                    tolerance_seconds=0.15, bxb_executable=None):
+                    tolerance_seconds=0.15, bxb_executable=None, xform_executable=None):
     record_path = record_base(record_path)
     header = wfdb.rdheader(str(record_path))
     if not np.isclose(float(header.fs), 360.0):
@@ -219,7 +252,7 @@ def evaluate_record(record_path, executable, threshold_microvolts=100,
     mode_results = {}
     bxb_results = {}
     with tempfile.TemporaryDirectory() as tmp:
-        detector_record = make_250hz_record(record_path, tmp, annotation)
+        detector_record = make_250hz_record(record_path, tmp, annotation, xform_executable)
         for label, resample, mains_hz in MODE_SPECS:
             predicted = run_detector(
                 executable,
@@ -258,13 +291,13 @@ def aggregate_results(per_record):
 
 
 def run(records, executable, threshold_microvolts=100, tolerance_seconds=0.15,
-        source_commit=SOURCE_COMMIT_2002, bxb_executable=None):
+        source_commit=SOURCE_COMMIT_2002, bxb_executable=None, xform_executable=None):
     if not records:
         raise ValueError("At least one MIT-BIH record is required")
     if threshold_microvolts < 1 or tolerance_seconds <= 0:
         raise ValueError("Threshold and matching tolerance must be positive")
     per_record = [
-        evaluate_record(record, executable, threshold_microvolts, tolerance_seconds, bxb_executable)
+        evaluate_record(record, executable, threshold_microvolts, tolerance_seconds, bxb_executable, xform_executable)
         for record in records
     ]
     return {
@@ -279,6 +312,8 @@ def run(records, executable, threshold_microvolts=100, tolerance_seconds=0.15,
         "tolerance_seconds": tolerance_seconds,
         "input_sampling_hz": 360,
         "benchmark_sampling_hz": 250,
+        "signal_resampling_method": "WFDB C xform linear interpolation" if xform_executable is not None else "SciPy resample_poly up=25 down=36",
+        "xform_executable_sha256": hash_file(xform_executable) if xform_executable is not None else None,
         "mains_frequency_sweep_hz": [50, 60],
         "resampling_modes": ["native_250hz", "WFDB_R_120_or_150_Hz"],
         "per_record": per_record,
@@ -307,10 +342,11 @@ if __name__ == "__main__":
     parser.add_argument("--tolerance", type=float, default=0.15)
     parser.add_argument("--source-commit", default=SOURCE_COMMIT_2002)
     parser.add_argument("--bxb", type=Path)
+    parser.add_argument("--xform", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     result = json.dumps(
-        run(args.records, args.wqrs, args.threshold_microvolts, args.tolerance, args.source_commit, args.bxb),
+        run(args.records, args.wqrs, args.threshold_microvolts, args.tolerance, args.source_commit, args.bxb, args.xform),
         indent=2,
     ) + "\n"
     if args.output:
