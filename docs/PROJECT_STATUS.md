@@ -1,7 +1,16 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed for WQRS 2010 and paper-text v1/v2; no detector approved for Chapman; the latest completed offline research suite passed 78 tests (run 48982948457); pinned HomCloud 5.4.0 integration passed 3 tests (run 48982948449); the current main commit adds two more probe tests and its CI runs are queued; paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed for WQRS 2010 and paper-text v1/v2; three targeted raw Chapman CSVs now pass structural QC and the paper-text cloud's General Position violation is confirmed analytically, but HomCloud sensitivity and fiducial validation remain pending; no detector is approved for Chapman; the latest completed offline research suite passed 78 tests (run 48982948457); pinned HomCloud 5.4.0 integration passed 3 tests (run 48982948449); the current main commit adds two more probe tests and its CI runs are queued; paper GBM targets are captured in configs/paper_targets.json.
 
+
+## Targeted Chapman raw-sample preflight — 2026-12-12
+
+- Three user-supplied raw 12-lead CSVs (two SB targets, one AF control) passed structural QC: each is 5,000×12, finite and nonconstant. The 500 Hz / 10 s rate is the project data contract; it is not encoded in the CSV header.
+- Aggregate QC: 230 adjacent identical full-row transitions across the three samples; the longest exact constant run in Lead II is 21 samples (42 ms at 500 Hz). These are review flags, not proof of corruption or dropout.
+- Reconstructed the exact paper-text 10,000-point baseline-interleaved cloud. Every sample has 5,000 inserted baseline points at the same normalized median amplitude, giving at least C(5,000,3) = 20,820,835,000 collinear triples. The unmodified cloud therefore violates HomCloud's documented General Position condition by construction.
+- The full HomCloud diagram/representative/centroid sensitivity matrix has not run in this environment; run the existing multi-record `research/probe_ecg_general_position.py` in Kaggle on the three local files. Keep its record-level derived JSON local.
+- Raw CSVs contain no QRS/R marker arrays or expert beat annotations. They enable geometry sensitivity, not onset/peak accuracy validation. The v1.0.5 notebook and historical marker arrays remain missing; no detector is promoted.
+- No raw traces, filenames, per-record values or identifiers are committed to this public repository.
 
 ## Newly archived user-provided evidence — 2026-12-12
 
@@ -48,7 +57,7 @@ A user-provided Kaggle run log confirms `run_downloaded_cohort_audit()` complete
 | Official codebook and Diagnostics workbooks | Previously downloaded and MD5-verified | Aggregate results and source metadata committed |
 | Full Lead-II physical QC | **New user-run full audit completed** | Kaggle log: 10,646/10,646 `ok`, complete=true, 107 chunks. Exact runtime receipts and record-level audit file still need archiving. The paper reports 10,605 non-empty Lead II; 41-record membership difference remains unresolved. |
 | PH-tree/LP parity | Limited research feasibility | 40 selected boundary matches across four real ECGs; not exhaustive |
-| QRS detector | Not production-validated | Full 48-record MIT-BIH bxb and 105-record QTDB q1c onset benchmarks completed; Chapman SB15/16 and disagreement-case validation remains blocked by missing v1.0.5 notebook/artifact and 22-record manifest |
+| QRS detector | Not production-validated | Full 48-record MIT-BIH bxb and 105-record QTDB q1c onset benchmarks completed; three raw Chapman samples are now available and structurally valid, but no marker arrays or beat-level reference annotations are supplied; v1.0.5 notebook/artifact and 22-record manifest remain missing |
 | Model engine | Implemented and tested on synthetic data | Full grid and real cohort not run; 4,446 candidates / 22,230 fold evaluations remain |
 
 ## Important findings from the deep review
