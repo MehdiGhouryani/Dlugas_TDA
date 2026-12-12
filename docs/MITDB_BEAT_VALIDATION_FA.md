@@ -8,7 +8,7 @@ The 2003 Zong–Moody–Jiang paper reports gross QRS sensitivity of 99.65% and 
 
 ## Run
 
-برای اجرای کامل، workflow اختصاصی GitHub Actions همهٔ ۴۸ رکورد MIT-BIH را از PhysioNet نسخهٔ 1.0.0 دریافت می‌کند، دو revision از WQRS را در برابر WFDB C library نسخهٔ 10.7.0 می‌سازد، و artifact نتایج را نگه می‌دارد. اجرای کامل از push به main یا دستی از تب Actions قابل شروع است. اسکریپت orchestrator: `research/run_full_mitdb_benchmark.py`.
+برای اجرای کامل، workflow اختصاصی GitHub Actions همهٔ ۴۸ رکورد MIT-BIH را از PhysioNet نسخهٔ 1.0.0 دریافت می‌کند، دو revision از WQRS و ابزار رسمی WFDB `bxb` را در برابر WFDB C library نسخهٔ 10.7.0 می‌سازد، و artifact نتایج را نگه می‌دارد. اجرای کامل از push به main یا دستی از تب Actions قابل شروع است. اسکریپت orchestrator: `research/run_full_mitdb_benchmark.py`.
 
 ```python
 import wfdb
@@ -45,6 +45,9 @@ The script reads signal 0 and dense `atr` beat annotations, resamples the physic
 
 ## خروجی اجرای کامل
 
-فایل `wqrs_mitdb_full_benchmark.json` شامل فهرست ۴۸ رکورد، نسخهٔ دیتابیس، نسخهٔ WFDB Python و C، نسخهٔ compiler، hash مستقل هر باینری، نتایج per-record و aggregate برای هر دو source revision است. خروجی artifact در GitHub Actions ذخیره می‌شود و داخل repository commit نمی‌شود.
+فایل `wqrs_mitdb_full_benchmark.json` شامل فهرست ۴۸ رکورد، نسخهٔ دیتابیس، نسخهٔ WFDB Python و C، نسخهٔ compiler، hash مستقل WQRS و bxb، نتایج per-record و aggregate برای هر دو source revision است. برای هر حالت، هم bxb پیش‌فرض (شروع مقایسه پس از ۵ دقیقه) و هم bxb با `-f 0` (کل رکورد) ثبت می‌شود. خروجی artifact در GitHub Actions ذخیره می‌شود و داخل repository commit نمی‌شود.
 
 در این مرحله مقایسهٔ مستقیم با 99.65% sensitivity و 99.77% PPV فقط یک sanity/reference comparison است؛ چون الگوریتم matching ما جایگزین کامل WFDB `bxb` نیست و WQRS annotation معنای onset دارد. اختلاف با مرجع باید بررسی شود، نه اینکه با تغییر threshold روی همان benchmark پنهان شود.
+
+
+**مرجع اصلی مقایسه:** برای گزارش اعداد مقاله از خروجی رسمی WFDB bxb و pooling شمارنده‌ها استفاده می‌شود؛ درصدهای per-record هرگز میانگین‌گیری نمی‌شوند. matcher سفارشی فقط تحلیل کمکی باقی می‌ماند.

@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002/2010 source revisions pinned; QTDB probe expanded to 50/60 Hz; full 48-record MIT-BIH benchmark workflow added for both revisions; CI passes 56 tests; paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II audit accepted as the non-blocking QC cohort; historical WQRS 2002/2010 source revisions pinned; QTDB probe expanded to 50/60 Hz; full 48-record MIT-BIH benchmark workflow added for both revisions, including official WFDB bxb comparison; CI passes 56 tests; paper GBM targets are captured in configs/paper_targets.json.
 
 ## Current repository state
 
@@ -79,4 +79,4 @@ Original audit bundles and record-level private-derived data remain outside publ
 
 ## Full MIT-BIH execution workflow
 
-A dedicated Actions workflow now builds the historical 2002 and maintained 2010 WQRS source revisions against WFDB C 10.7.0, downloads all 48 MIT-BIH records (database version 1.0.0), and runs the four-mode benchmark for each binary. The JSON artifact records exact record list, Python/C WFDB versions, compiler, source commits, binary SHA-256, per-record metrics, and aggregates. This workflow is an execution harness; no real benchmark result is claimed until its Actions run completes and its artifact is reviewed.
+A dedicated Actions workflow now builds the historical 2002 and maintained 2010 WQRS source revisions against WFDB C 10.7.0, downloads all 48 MIT-BIH records (database version 1.0.0), and runs the four-mode benchmark for each binary. The JSON artifact records exact record list, Python/C WFDB versions, compiler, source commits, WQRS/bxb binary SHA-256, custom matcher results, and official bxb per-record/aggregate metrics for default and full-record comparison windows. This workflow is an execution harness; no real benchmark result is claimed until its Actions run completes and its artifact is reviewed.

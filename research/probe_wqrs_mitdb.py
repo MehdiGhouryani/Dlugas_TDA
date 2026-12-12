@@ -10,6 +10,8 @@ import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
+import re
+import subprocess
 import tempfile
 
 import numpy as np
@@ -97,7 +99,7 @@ def match_counts(reference, predicted, tolerance_seconds=0.15):
     }
 
 
-def make_250hz_record(record_path, output_dir):
+def make_250hz_record(record_path, output_dir, reference_annotation=None):
     """Resample MIT-BIH signal 0 from 360 Hz to 250 Hz, preserving physical units."""
     record_path = record_base(record_path)
     record = wfdb.rdrecord(str(record_path), channels=[0], physical=True)
@@ -130,11 +132,83 @@ def make_250hz_record(record_path, output_dir):
         baseline=[int(baseline)],
         write_dir=str(output_dir),
     )
+    if reference_annotation is not None:
+        annotation_fs = (reference_annotation.fs if reference_annotation.fs is not None
+                         else record.fs)
+        if not annotation_fs or annotation_fs <= 0:
+            raise ValueError("Reference annotation sampling frequency is unavailable")
+        mapped_samples = np.rint(
+            np.asarray(reference_annotation.sample, dtype=float) * 250.0 / float(annotation_fs)
+        ).astype(np.int64)
+        wfdb.wrann(
+            "mitdb_250hz", "atr", sample=mapped_samples,
+            symbol=reference_annotation.symbol,
+            subtype=reference_annotation.subtype,
+            chan=reference_annotation.chan,
+            num=reference_annotation.num,
+            aux_note=reference_annotation.aux_note,
+            fs=250, write_dir=str(output_dir),
+        )
     return output_dir / "mitdb_250hz"
 
 
+def parse_bxb_output(output):
+    """Parse official WFDB bxb QRS sensitivity/PPV percentages and counts."""
+    sensitivity = re.search(
+        r"QRS sensitivity:\\s*([0-9.]+)%\\s*\\((\\d+)/(\\d+)\\)", output
+    )
+    ppv = re.search(
+        r"QRS positive predictivity:\\s*([0-9.]+)%\\s*\\((\\d+)/(\\d+)\\)", output
+    )
+    if sensitivity is None or ppv is None:
+        raise ValueError("Could not parse QRS sensitivity and PPV from WFDB bxb output")
+    return {
+        "sensitivity_percent_reported": float(sensitivity.group(1)),
+        "sensitivity_numerator": int(sensitivity.group(2)),
+        "reference_beat_denominator": int(sensitivity.group(3)),
+        "positive_predictivity_percent_reported": float(ppv.group(1)),
+        "ppv_numerator": int(ppv.group(2)),
+        "detected_beat_denominator": int(ppv.group(3)),
+    }
+
+
+def run_bxb(executable, record_path, include_from_start=False):
+    record_path = Path(record_path).resolve()
+    command = [str(Path(executable).resolve()), "-r", record_path.name, "-a", "atr", "wqrs"]
+    if include_from_start:
+        command.extend(["-f", "0"])
+    completed = subprocess.run(
+        command, cwd=record_path.parent, env=dict(os.environ, WFDB="."),
+        check=True, capture_output=True, text=True, timeout=60,
+    )
+    return parse_bxb_output(completed.stdout + "\\n" + completed.stderr)
+
+
+def aggregate_bxb(per_record):
+    """Pool bxb numerators/denominators; never average per-record percentages."""
+    output = {}
+    for label, _, _ in MODE_SPECS:
+        output[label] = {}
+        for window in ("default_5min_learning_exclusion", "full_record_from_zero"):
+            tp_sensitivity = reference_total = tp_ppv = detected_total = 0
+            for record in per_record:
+                values = record["bxb_modes"][label][window]
+                tp_sensitivity += values["sensitivity_numerator"]
+                reference_total += values["reference_beat_denominator"]
+                tp_ppv += values["ppv_numerator"]
+                detected_total += values["detected_beat_denominator"]
+            output[label][window] = {
+                "tp": tp_sensitivity,
+                "reference_beats": reference_total,
+                "detected_beats": detected_total,
+                "sensitivity_percent": 100.0 * tp_sensitivity / reference_total if reference_total else None,
+                "positive_predictivity_percent": 100.0 * tp_ppv / detected_total if detected_total else None,
+            }
+    return output
+
+
 def evaluate_record(record_path, executable, threshold_microvolts=100,
-                    tolerance_seconds=0.15):
+                    tolerance_seconds=0.15, bxb_executable=None):
     record_path = record_base(record_path)
     header = wfdb.rdheader(str(record_path))
     if not np.isclose(float(header.fs), 360.0):
@@ -142,8 +216,9 @@ def evaluate_record(record_path, executable, threshold_microvolts=100,
     annotation = wfdb.rdann(str(record_path), "atr")
     reference = reference_beat_times(annotation, header.fs)
     mode_results = {}
+    bxb_results = {}
     with tempfile.TemporaryDirectory() as tmp:
-        detector_record = make_250hz_record(record_path, tmp)
+        detector_record = make_250hz_record(record_path, tmp, annotation)
         for label, resample, mains_hz in MODE_SPECS:
             predicted = run_detector(
                 executable,
@@ -153,7 +228,15 @@ def evaluate_record(record_path, executable, threshold_microvolts=100,
                 threshold_microvolts=threshold_microvolts,
             )
             mode_results[label] = match_counts(reference, predicted, tolerance_seconds)
-    return {"record": record_path.name, "reference_beats": len(reference), "modes": mode_results}
+            if bxb_executable is not None:
+                bxb_results[label] = {
+                    "default_5min_learning_exclusion": run_bxb(bxb_executable, detector_record, False),
+                    "full_record_from_zero": run_bxb(bxb_executable, detector_record, True),
+                }
+    result = {"record": record_path.name, "reference_beats": len(reference), "modes": mode_results}
+    if bxb_executable is not None:
+        result["bxb_modes"] = bxb_results
+    return result
 
 
 def aggregate_results(per_record):
@@ -174,13 +257,13 @@ def aggregate_results(per_record):
 
 
 def run(records, executable, threshold_microvolts=100, tolerance_seconds=0.15,
-        source_commit=SOURCE_COMMIT_2002):
+        source_commit=SOURCE_COMMIT_2002, bxb_executable=None):
     if not records:
         raise ValueError("At least one MIT-BIH record is required")
     if threshold_microvolts < 1 or tolerance_seconds <= 0:
         raise ValueError("Threshold and matching tolerance must be positive")
     per_record = [
-        evaluate_record(record, executable, threshold_microvolts, tolerance_seconds)
+        evaluate_record(record, executable, threshold_microvolts, tolerance_seconds, bxb_executable)
         for record in records
     ]
     return {
@@ -199,6 +282,12 @@ def run(records, executable, threshold_microvolts=100, tolerance_seconds=0.15,
         "resampling_modes": ["native_250hz", "WFDB_R_120_or_150_Hz"],
         "per_record": per_record,
         "aggregate": aggregate_results(per_record),
+        "bxb_executable_sha256": hash_file(bxb_executable) if bxb_executable is not None else None,
+        "bxb_aggregate": aggregate_bxb(per_record) if bxb_executable is not None else None,
+        "bxb_comparison_windows": {
+            "default_5min_learning_exclusion": "WFDB bxb default start time (5:00), standard 150 ms match window",
+            "full_record_from_zero": "WFDB bxb -f 0, standard 150 ms match window",
+        } if bxb_executable is not None else None,
         "limitations": [
             "MIT-BIH evaluates beat-event detection, not QRS-onset timing",
             "360-to-250 Hz resampling is a project-controlled approximation; it is not proof of exact reproduction of the original authors' resampling",
@@ -216,10 +305,11 @@ if __name__ == "__main__":
     parser.add_argument("--threshold-microvolts", type=int, default=100)
     parser.add_argument("--tolerance", type=float, default=0.15)
     parser.add_argument("--source-commit", default=SOURCE_COMMIT_2002)
+    parser.add_argument("--bxb", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     result = json.dumps(
-        run(args.records, args.wqrs, args.threshold_microvolts, args.tolerance, args.source_commit),
+        run(args.records, args.wqrs, args.threshold_microvolts, args.tolerance, args.source_commit, args.bxb),
         indent=2,
     ) + "\n"
     if args.output:

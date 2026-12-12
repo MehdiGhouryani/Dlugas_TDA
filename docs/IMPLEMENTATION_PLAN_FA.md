@@ -74,3 +74,15 @@
 - hash باینری، source commit، نسخهٔ WFDB و compiler در artifact باقی بماند.
 
 این benchmark هنوز جایگزین WFDB `bxb` نیست و نتیجهٔ آن را نباید به‌عنوان بازتولید دقیق 99.65% / 99.77% گزارش کرد. بعد از اتمام workflow باید artifact بررسی و هر discrepancy به تفکیک رکورد تحلیل شود.
+
+
+## WFDB bxb parity gate
+
+The first complete 48-record run used a project one-to-one nearest matcher. Its results are useful diagnostics but are not the paper-parity metric. The official WFDB `bxb` program is now added to the workflow and benchmark:
+- compile `app/bxb.c` from WFDB 10.7.0;
+- compare `atr` against each generated `wqrs` annotation;
+- retain the official default 150 ms match window and default 5-minute learning exclusion;
+- additionally run `-f 0` to quantify full-record behavior;
+- pool TP and denominators across all records instead of averaging percentages.
+
+The paper's 99.65% / 99.77% will be compared primarily against the official bxb default-window aggregate. The custom matcher remains diagnostic only.

@@ -44,7 +44,7 @@ def download_records(destination):
     return paths
 
 
-def run_full(wqrs_2002, wqrs_2010, data_dir, threshold_microvolts=100,
+def run_full(wqrs_2002, wqrs_2010, bxb_executable, data_dir, threshold_microvolts=100,
              tolerance_seconds=0.15):
     record_paths = download_records(data_dir)
     compiler = os.environ.get("MITDB_C_COMPILER_VERSION", "not-recorded")
@@ -62,6 +62,7 @@ def run_full(wqrs_2002, wqrs_2010, data_dir, threshold_microvolts=100,
             threshold_microvolts=threshold_microvolts,
             tolerance_seconds=tolerance_seconds,
             source_commit=SOURCE_COMMITS[name],
+            bxb_executable=bxb_executable,
         )
         result.update({
             "database": "MIT-BIH Arrhythmia Database",
@@ -96,6 +97,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--wqrs-2002", type=Path, required=True)
     parser.add_argument("--wqrs-2010", type=Path, required=True)
+    parser.add_argument("--bxb", type=Path, required=True)
     parser.add_argument("--data-dir", type=Path, default=Path("data/mitdb"))
     parser.add_argument("--threshold-microvolts", type=int, default=100)
     parser.add_argument("--tolerance", type=float, default=0.15)
@@ -106,6 +108,7 @@ if __name__ == "__main__":
     report = run_full(
         args.wqrs_2002,
         args.wqrs_2010,
+        args.bxb,
         args.data_dir,
         args.threshold_microvolts,
         args.tolerance,
@@ -117,7 +120,8 @@ if __name__ == "__main__":
     print(json.dumps({
         "records": report["record_count_completed"],
         "detectors": {
-            name: result["aggregate"] for name, result in report["detectors"].items()
+            name: {"custom_matcher": result["aggregate"], "wfdb_bxb": result["bxb_aggregate"]}
+            for name, result in report["detectors"].items()
         },
         "output": str(args.output),
     }, indent=2))

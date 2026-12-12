@@ -22,6 +22,11 @@ jobs:
       - name: Check out project
         uses: actions/checkout@v4
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Install native build prerequisites
         run: |
           sudo apt-get update
@@ -39,7 +44,7 @@ jobs:
           echo "MITDB_WFDB_C_VERSION=$(git describe --tags --exact-match)" >> "$GITHUB_ENV"
           echo "MITDB_C_COMPILER_VERSION=$(gcc --version | head -n 1)" >> "$GITHUB_ENV"
 
-      - name: Compile historical and maintained WQRS sources
+      - name: Compile historical and maintained WQRS sources and WFDB bxb
         run: |
           mkdir -p bin
           cd /tmp/wfdb
@@ -48,6 +53,7 @@ jobs:
           cd "$GITHUB_WORKSPACE"
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-2002 /tmp/wqrs-2002.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           gcc -std=gnu89 -O2 -I/usr/local/include -o bin/wqrs-2010 /tmp/wqrs-2010.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
+          gcc -std=gnu89 -O2 -I/usr/local/include -o bin/bxb /tmp/wfdb/app/bxb.c -L/usr/local/lib -Wl,-rpath,/usr/local/lib -lwfdb -lm
           ./bin/wqrs-2002 -h || true
           ./bin/wqrs-2010 -h || true
 
@@ -64,6 +70,7 @@ jobs:
           python research/run_full_mitdb_benchmark.py \
             --wqrs-2002 ./bin/wqrs-2002 \
             --wqrs-2010 ./bin/wqrs-2010 \
+            --bxb ./bin/bxb \
             --data-dir ./data/mitdb \
             --threshold-microvolts 100 \
             --tolerance 0.15 \

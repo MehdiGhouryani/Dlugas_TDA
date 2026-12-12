@@ -63,6 +63,41 @@ class MITBIHProbeTests(unittest.TestCase):
         self.assertIn("201", records)
         self.assertIn("234", records)
 
+    def test_bxb_output_parser_preserves_counts_and_percentages(self):
+        output = (
+            "QRS sensitivity: 99.65% (9965/10000)\\n"
+            " QRS positive predictivity: 99.77% (9965/9988)\\n"
+        )
+        result = self.module.parse_bxb_output(output)
+        self.assertEqual(result["sensitivity_numerator"], 9965)
+        self.assertEqual(result["reference_beat_denominator"], 10000)
+        self.assertEqual(result["ppv_numerator"], 9965)
+        self.assertEqual(result["detected_beat_denominator"], 9988)
+        self.assertAlmostEqual(result["sensitivity_percent_reported"], 99.65)
+        self.assertAlmostEqual(result["positive_predictivity_percent_reported"], 99.77)
+
+    def test_bxb_aggregation_pools_counts_not_percentages(self):
+        per_record = [
+            {"record": "100", "bxb_modes": {"native_250hz_mains_60hz": {
+                "default_5min_learning_exclusion": {
+                    "sensitivity_numerator": 90, "reference_beat_denominator": 100,
+                    "ppv_numerator": 90, "detected_beat_denominator": 95},
+                "full_record_from_zero": {
+                    "sensitivity_numerator": 80, "reference_beat_denominator": 100,
+                    "ppv_numerator": 80, "detected_beat_denominator": 90}}}},
+            {"record": "101", "bxb_modes": {"native_250hz_mains_60hz": {
+                "default_5min_learning_exclusion": {
+                    "sensitivity_numerator": 9, "reference_beat_denominator": 10,
+                    "ppv_numerator": 9, "detected_beat_denominator": 10},
+                "full_record_from_zero": {
+                    "sensitivity_numerator": 8, "reference_beat_denominator": 10,
+                    "ppv_numerator": 8, "detected_beat_denominator": 10}}}},
+        ]
+        result = self.module.aggregate_bxb(per_record)["native_250hz_mains_60hz"]
+        self.assertAlmostEqual(result["default_5min_learning_exclusion"]["sensitivity_percent"], 90 / 110 * 100)
+        self.assertAlmostEqual(result["default_5min_learning_exclusion"]["positive_predictivity_percent"], 99 / 105 * 100)
+        self.assertAlmostEqual(result["full_record_from_zero"]["sensitivity_percent"], 88 / 110 * 100)
+
     def test_mode_matrix_covers_native_and_two_wfdb_resample_rates(self):
         labels = [row[0] for row in self.module.MODE_SPECS]
         self.assertIn("native_250hz_mains_50hz", labels)
