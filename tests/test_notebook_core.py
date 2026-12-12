@@ -182,8 +182,9 @@ class NotebookCore(unittest.TestCase):
             payload = b'controlled test archive bytes'
             path.write_bytes(payload)
             from unittest.mock import patch
-            original_open = Path.open
-            with patch.object(Path, 'open', wraps=original_open) as open_file:
+            import io
+            original_open = io.open
+            with patch('io.open', wraps=original_open) as open_file:
                 fingerprint = self.scope['fingerprint_file'](path)
                 repeated = self.scope['fingerprint_file'](path)
                 self.assertEqual(open_file.call_count, 1)
