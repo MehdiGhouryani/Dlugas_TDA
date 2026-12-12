@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "paper": {
+    "title": "Electrocardiogram arrhythmia detection with novel signal processing and persistent homology-derived predictors",
+    "doi": "10.3233/DS-240061",
+    "evaluation": "Stratified five-fold cross-validation; table values are mean ± standard deviation across folds.",
+    "reported_analytic_cohort_records": 10605,
+    "tables": {
+      "afib": 2,
+      "arrhythmia_vs_sinus_rhythm": 3,
+      "morphological_arrhythmia": 4
+    }
+  },
+  "benchmark_model": "Gradient Boosted Decision Tree",
+  "metrics_order": [
+    "f1",
+    "accuracy",
+    "sensitivity",
+    "specificity",
+    "ppv",
+    "npv"
+  ],
+  "tasks": {
+    "afib_vs_non_afib": {
+      "table": 2,
+      "optimal_N": 20,
+      "f1": {
+        "mean": 0.967,
+        "sd": 0.003
+      },
+      "accuracy": {
+        "mean": 0.946,
+        "sd": 0.006
+      },
+      "sensitivity": {
+        "mean": 0.959,
+        "sd": 0.004
+      },
+      "specificity": {
+        "mean": 0.88,
+        "sd": 0.019
+      },
+      "ppv": {
+        "mean": 0.975,
+        "sd": 0.004
+      },
+      "npv": {
+        "mean": 0.813,
+        "sd": 0.018
+      }
+    },
+    "arrhythmia_vs_normal_sinus_rhythm": {
+      "table": 3,
+      "optimal_N": 12,
+      "f1": {
+        "mean": 0.839,
+        "sd": 0.011
+      },
+      "accuracy": {
+        "mean": 0.946,
+        "sd": 0.003
+      },
+      "sensitivity": {
+        "mean": 0.815,
+        "sd": 0.019
+      },
+      "specificity": {
+        "mean": 0.974,
+        "sd": 0.002
+      },
+      "ppv": {
+        "mean": 0.866,
+        "sd": 0.009
+      },
+      "npv": {
+        "mean": 0.962,
+        "sd": 0.004
+      }
+    },
+    "morphological_arrhythmia_vs_sr_sb_st": {
+      "table": 4,
+      "optimal_N": 10,
+      "f1": {
+        "mean": 0.943,
+        "sd": 0.004
+      },
+      "accuracy": {
+        "mean": 0.921,
+        "sd": 0.006
+      },
+      "sensitivity": {
+        "mean": 0.955,
+        "sd": 0.004
+      },
+      "specificity": {
+        "mean": 0.847,
+        "sd": 0.013
+      },
+      "ppv": {
+        "mean": 0.932,
+        "sd": 0.005
+      },
+      "npv": {
+        "mean": 0.896,
+        "sd": 0.009
+      }
+    }
+  },
+  "cohort_reconciliation": {
+    "physical_qc_records": 10646,
+    "paper_reported_records": 10605,
+    "difference_records": 41,
+    "difference_fraction_of_qc_cohort": 0.003851211722712756,
+    "current_project_policy": "retain all 10646 QC-passing records; disclose 41-record deviation; no guessed exclusions"
+  },
+  "caveats": [
+    "These are paper-reported cross-validation benchmarks, not independent external validation.",
+    "Use as comparison references, not as optimization targets that justify data leakage or tuning on held-out folds.",
+    "Table 2 Random Forest reports N=4 although Methods specifies N in 5..30; preserve and flag this inconsistency.",
+    "The published cohort count of 10605 differs from the completed physical QC count of 10646; current project policy accepts this as a non-blocking documented deviation."
+  ],
+  "sources": {
+    "paper_pdf": "https://journals.sagepub.com/doi/pdf/10.3233/DS-240061",
+    "methods_results_lines": "Results Tables 2-4; paper text lines around 404-725 in the publisher PDF"
+  }
+}
