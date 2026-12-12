@@ -449,6 +449,43 @@ class NotebookCore(unittest.TestCase):
                     merged, markers, archive, root/'batch.json',
                     archive_fingerprint=verified_archive)
 
+    def test_downloaded_official_inputs_preserve_paths_and_audit_receipts(self):
+        import tempfile
+        from unittest.mock import patch
+        calls = []
+        def fake_download(file_id, destination, expected_size, expected_md5):
+            destination = Path(destination)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(b'fixture')
+            receipt = {'file_id': file_id, 'status': 'verified',
+                       'path': str(destination.resolve()), 'bytes': 7,
+                       'md5': '0'*32, 'sha256': '1'*64}
+            calls.append((file_id, destination.resolve(), expected_size, expected_md5))
+            return receipt
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(self.scope, {'download_figshare_file': fake_download}):
+                inputs = self.scope['download_official_inputs'](tmp)
+            self.assertEqual([row[0] for row in calls], [15653771, 15651326])
+            self.assertEqual(inputs['diagnostics_path'], str((Path(tmp)/'Diagnostics.xlsx').resolve()))
+            self.assertEqual(inputs['ecg_archive_path'], str((Path(tmp)/'ECGData.zip').resolve()))
+            self.assertEqual(inputs['diagnostics']['status'], 'verified')
+            self.assertEqual(inputs['ecg_archive']['status'], 'verified')
+            captured = {}
+            def fake_audit(diagnostics_path, archive_path, output_dir, **kwargs):
+                captured.update(diagnostics=Path(diagnostics_path), archive=Path(archive_path),
+                                output=Path(output_dir), kwargs=kwargs)
+                return {'complete': True}
+            with patch.dict(self.scope, {'run_cohort_audit': fake_audit}):
+                result = self.scope['run_downloaded_cohort_audit'](inputs, Path(tmp)/'audit', 25)
+            self.assertTrue(result['complete'])
+            self.assertEqual(captured['diagnostics'], Path(inputs['diagnostics_path']))
+            self.assertEqual(captured['archive'], Path(inputs['ecg_archive_path']))
+            self.assertIs(captured['kwargs']['archive_fingerprint'], inputs['ecg_archive'])
+            self.assertIs(captured['kwargs']['diagnostics_fingerprint'], inputs['diagnostics'])
+            with self.assertRaisesRegex(self.scope['InputError'], 'must be downloaded'):
+                self.scope['run_downloaded_cohort_audit'](
+                    {'diagnostics': inputs['diagnostics']}, Path(tmp)/'audit')
+
     def test_checkpoint_bundle_roundtrip_and_checksum_validation(self):
         import hashlib
         import tempfile

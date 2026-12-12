@@ -24,23 +24,16 @@ For a fresh Kaggle session, the notebook can download the pinned official files 
 
 ```python
 inputs = download_official_inputs('/kaggle/working/dlugas_data')
-diagnostics_path = '/kaggle/working/dlugas_data/Diagnostics.xlsx'
-zip_path = '/kaggle/working/dlugas_data/ECGData.zip'
-archive_fp = inputs['ecg_archive']
-```
-
-The helper verifies exact byte size and MD5, resumes interrupted `.part` downloads using HTTP Range, and only promotes a completed file to its final path after checksum verification. The ECG archive is approximately 755 MB; the Kaggle session needs internet access and sufficient disk space. Use `include_ecg_archive=False` when only the Diagnostics workbook is needed. For files already present locally, call `verify_official_ecg_archive(zip_path)` instead.
-
-Run the complete physical audit with one call:
-
-```python
-audit = run_cohort_audit(
-    diagnostics_path, zip_path, '/kaggle/working/dlugas_audit',
-    chunk_size=100, archive_fingerprint=archive_fp)
+audit = run_downloaded_cohort_audit(
+    inputs, '/kaggle/working/dlugas_audit', chunk_size=100)
 print(audit['status_counts'], audit['complete'])
 ```
 
-The runner validates both the official ECG archive and Diagnostics workbook receipts against their pinned Figshare size/MD5 values, loads Diagnostics once, opens the ZIP once, and writes deterministic 100-record chunks. Each chunk has a canonical SHA-256 integrity field. On restart it reuses only chunks matching the exact archive content hash, Diagnostics hash, record IDs, offset and QC policy; corrupted or stale chunks are recomputed. The stable content receipt deliberately excludes session-specific path/inode metadata, so verified checkpoints can be reused when identical archive bytes are restored in a new Kaggle session. The merged record-level audit and chunk files remain local; `cohort_audit_summary.json` contains aggregate counts only. The checksum detects accidental corruption, not a malicious editor who can rewrite the file and recompute its checksum.
+The helper verifies exact byte size and MD5, resumes interrupted `.part` downloads using HTTP Range, and only promotes a completed file to its final path after checksum verification. The ECG archive is approximately 755 MB; the Kaggle session needs internet access and sufficient disk space. Use `include_ecg_archive=False` when only the Diagnostics workbook is needed. The download result exposes separate `diagnostics_path` / `ecg_archive_path` strings and `diagnostics` / `ecg_archive` verification receipts. `run_downloaded_cohort_audit()` passes both paths and both receipts to the audit runner, avoiding a second full archive hash.
+
+Run the complete physical audit with the single wrapper call shown above.
+
+The runner validates both the official ECG archive and Diagnostics workbook receipts against their pinned Figshare size/MD5 values, loads Diagnostics once, opens the ZIP once, and writes deterministic 100-record chunks. Each chunk has a canonical SHA-256 integrity field. On restart it reuses only chunks matching the exact archive content hash, Diagnostics hash, record IDs, offset and QC policy; corrupted or stale chunks are recomputed. The stable content receipt deliberately excludes session-specific path/inode metadata, so verified checkpoints can be reused when identical archive bytes are restored in a new Kaggle session. The merged record-level audit and chunk files remain local; `cohort_audit_summary.json` contains aggregate counts only, plus elapsed time, records/second and audit-output bytes for the real-data benchmark. The checksum detects accidental corruption, not a malicious editor who can rewrite the file and recompute its checksum.
 
 Only after `audit['complete'] is True` and the archive has passed the pinned MD5/size check may `build_batch_manifest(...)` be used. It still requires independently validated QRS-onset and R-wave marker arrays; missing markers are counted, never fabricated. A generic fingerprint without `verify_official_ecg_archive` is explicitly unverified. The XLSX reader requires `openpyxl`.
 
