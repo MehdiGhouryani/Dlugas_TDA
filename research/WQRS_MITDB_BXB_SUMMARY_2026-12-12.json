@@ -1,0 +1,193 @@
+{
+  "schema_version": 1,
+  "title": "Full MIT-BIH WQRS validation with official WFDB bxb",
+  "run_id": 48929050719,
+  "project_commit": "c76425d424315cdc2234dcf663dbb3149d2c475f",
+  "github_actions_artifact_id": 16597535972,
+  "dataset": {
+    "name": "MIT-BIH Arrhythmia Database",
+    "version": "1.0.0",
+    "records": 48,
+    "reference_beat_annotations": 109494,
+    "record_list": [
+      "100",
+      "101",
+      "102",
+      "103",
+      "104",
+      "105",
+      "106",
+      "107",
+      "108",
+      "109",
+      "111",
+      "112",
+      "113",
+      "114",
+      "115",
+      "116",
+      "117",
+      "118",
+      "119",
+      "121",
+      "122",
+      "123",
+      "124",
+      "200",
+      "201",
+      "202",
+      "203",
+      "205",
+      "207",
+      "208",
+      "209",
+      "210",
+      "212",
+      "213",
+      "214",
+      "215",
+      "217",
+      "219",
+      "220",
+      "221",
+      "222",
+      "223",
+      "228",
+      "230",
+      "231",
+      "232",
+      "233",
+      "234"
+    ]
+  },
+  "environment": {
+    "python_wfdb": "6.2.0",
+    "wfdb_c_library": "10.7.0",
+    "compiler": "gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "signal_resampling": "WFDB C xform 10.7.0; linear interpolation 360 to 250 Hz",
+    "threshold_microvolts": 100,
+    "bxb_match_window_ms": 150
+  },
+  "source_revisions": {
+    "wqrs_2002": {
+      "commit": "fe7e0a7e89e27f0820694801a11e1e14048eb315",
+      "blob": "ef61fbbe01db15ea1ef7a93198f7f5a0196b0cdd",
+      "binary_sha256": "5e8f5102aff84721d735c063ca64d8ce71fa802e0e4650880e5400dbc0d835c0"
+    },
+    "wqrs_2010": {
+      "commit": "dab2ba403d46648fa314667c9b5400daa0d77ff4",
+      "blob": "503a186504c0ce9acc60adb0fa0c3de5089d4d4a",
+      "binary_sha256": "e7fc04ef31fccb9c7f59f48310e53e117e86abd624dd5bdda21be6a787e68e14"
+    },
+    "bxb_binary_sha256": "64ce0936ed2ace3591595314147cb0210ba164bfabb1386faa7c4ce34f9fc1d9",
+    "xform_binary_sha256": "3f8f5ed63ba06d41acf5393ea0793b7514396ed93b92da965f75e8dab10ab938"
+  },
+  "paper_reference": {
+    "sensitivity_percent": 99.65,
+    "positive_predictivity_percent": 99.77
+  },
+  "windows": {
+    "default_5min_learning_exclusion": "WFDB bxb default start time (5:00)",
+    "full_record_from_zero": "WFDB bxb -f 0"
+  },
+  "metrics": {
+    "wqrs_2002": {
+      "native_250hz_mains_50hz": {
+        "default": [
+          98.910007,
+          99.646838
+        ],
+        "full": [
+          98.905876,
+          99.671431
+        ]
+      },
+      "native_250hz_mains_60hz": {
+        "default": [
+          99.021745,
+          99.715389
+        ],
+        "full": [
+          99.004512,
+          99.707511
+        ]
+      },
+      "resampled_150hz_mains_50hz": {
+        "default": [
+          98.57808,
+          99.727372
+        ],
+        "full": [
+          98.594444,
+          99.744068
+        ]
+      },
+      "resampled_120hz_mains_60hz": {
+        "default": [
+          97.526428,
+          99.81053
+        ],
+        "full": [
+          97.429996,
+          99.818478
+        ]
+      }
+    },
+    "wqrs_2010": {
+      "native_250hz_mains_50hz": {
+        "default": [
+          99.703128,
+          97.799317
+        ],
+        "full": [
+          99.7114,
+          97.78769
+        ]
+      },
+      "native_250hz_mains_60hz": {
+        "default": [
+          99.739278,
+          99.104169
+        ],
+        "full": [
+          99.746105,
+          99.090893
+        ]
+      },
+      "resampled_150hz_mains_50hz": {
+        "default": [
+          99.624254,
+          99.112865
+        ],
+        "full": [
+          99.630117,
+          99.151087
+        ]
+      },
+      "resampled_120hz_mains_60hz": {
+        "default": [
+          99.643972,
+          99.22873
+        ],
+        "full": [
+          99.644729,
+          99.229664
+        ]
+      }
+    }
+  },
+  "metric_order": [
+    "sensitivity_percent",
+    "positive_predictivity_percent"
+  ],
+  "interpretation": [
+    "All 48 MIT-BIH records were processed and all 109,494 reference beat annotations were included in the full-record bxb comparison.",
+    "No tested source/configuration reproduces both paper-reported metrics simultaneously.",
+    "WQRS 2002 at native 250 Hz / 60 Hz mains is close on PPV (99.71%) but sensitivity is lower (99.00%).",
+    "WQRS 2010 at native 250 Hz / 60 Hz mains has high sensitivity (99.75%) but lower PPV (99.09%).",
+    "WQRS 2010 with internal 120 Hz resampling approaches paper sensitivity (99.64%) but PPV remains lower (99.23%).",
+    "The paper reports a complete database but does not specify whether bxb's default 5-minute exclusion was disabled; both default and -f 0 results are retained.",
+    "The official WFDB bxb metrics are the comparison reference. The project's custom one-to-one matcher is diagnostic only.",
+    "This benchmark evaluates beat-event detection, not QRS-onset timing, R-wave peak placement, or Chapman target-domain performance."
+  ]
+}
