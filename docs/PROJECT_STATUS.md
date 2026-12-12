@@ -1,11 +1,11 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 93 offline research tests (run 49011271552) and 5 pinned HomCloud integration tests (run 49011156611); paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 99 offline research tests (run 49020155017) and 5 pinned HomCloud integration tests (run 49020155115); paper GBM targets are captured in configs/paper_targets.json.
 
 
 ## Progress snapshot — 2026-12-12
 
-**Overall paper-reproduction progress: ~48% (weighted management estimate, not a percentage of published results reproduced).**
+**Overall paper-reproduction progress: ~49% (weighted management estimate, not a percentage of published results reproduced).**
 
 | Workstream | Weight | Completion |
 |---|---:|---:|
@@ -13,22 +13,23 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 | Dataset intake and physical QC | 15% | 95% |
 | Detector validation | 15% | 35% |
 | TDA and feature validation | 20% | 25% |
-| Execution/cache/checkpoint infrastructure | 15% | 90% |
+| Execution/cache/checkpoint infrastructure | 15% | 95% |
 | Full-cohort TDA and feature matrices | 15% | 0% |
 | Full classification, tables and figures | 10% | 0% |
 
-Weighted estimate: 48.0%, rounded to 48%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 4,446-candidate model engine and 89+5 passing CI tests are engineering/research readiness evidence. The historical TDA pilot covers 22/10,646 records (0.21%) and is not a current full-cohort run; real-cohort classification remains 0/4,446 candidates and 0/22,230 fold evaluations. No Tables 2–4 or Figures 8–13 have been reconstructed from a full real-cohort run. The next major progress milestone is the three-record Chapman HomCloud sensitivity run, followed by the 100-record TDA resource benchmark and then resumable full-cohort execution.
+Weighted estimate: 48.75%, rounded to 49%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 4,446-candidate model engine and 99+5 passing CI tests are engineering/research readiness evidence. The historical TDA pilot covers 22/10,646 records (0.21%) and is not a current full-cohort run; real-cohort classification remains 0/4,446 candidates and 0/22,230 fold evaluations. No Tables 2–4 or Figures 8–13 have been reconstructed from a full real-cohort run. The next major milestone is the three-record Chapman HomCloud sensitivity run and target-domain fiducial decision. A 10-record exploratory TDA pilot remains the maximum while research overrides are active; a 100-record resource benchmark and full-cohort run require both scientific approval gates.
 
 
 ## Notebook engineering update — 2026-12-12
 
-- `notebooks/DLUGAS_UNIFIED.ipynb` includes compact JSONL diagnostics, an atomic stage ledger, environment/resource preflight, sealed marker manifests and a single sequential pipeline entrypoint.
+- `notebooks/DLUGAS_UNIFIED.ipynb` includes compact JSONL diagnostics, an atomic stage ledger, environment/resource preflight, sealed marker manifests and a sequential pipeline entrypoint.
 - TDA caching is split into Geometry/PDGM, per-pair Representative, QRS-dependent Candidate and downstream Feature artifacts. QRS changes reuse geometry and representative outputs.
 - `assemble_model_tables()` scans feature artifacts once to build all requested N matrices with audit, artifact-aggregate and table hashes. `run_full_classification()` validates these manifests and orchestrates the full task/N grid with resumable candidate checkpoints.
-- The notebook embeds an exploratory real-ECG General Position sensitivity probe with persistent PDGM/representative caches. Baseline-only jitter remains a method deviation and is never promoted automatically.
-- Marker intake now validates R-to-QRS temporal alignment and preserves count-mismatch and first-QRS-near-start warnings in the sealed manifest; no silent marker repair is performed.
+- `run_batch()` now verifies the current ECG ZIP against the manifest receipt, uses a manifest/code/dependency/Solver-bound run identity, and writes atomic per-record completion/failure receipts. Disjoint chunks share the same ledger; cohort completion is aggregated across all records and verifies every feature-artifact hash. Corrupt artifacts are rebuilt using lower-level TDA caches where available.
+- The notebook embeds an exploratory real-ECG General Position sensitivity probe with persistent PDGM/representative caches. Baseline-only jitter remains an explicit method deviation and is never promoted automatically.
+- Marker intake validates R-to-QRS temporal alignment and preserves count-mismatch and first-QRS-near-start warnings in the sealed manifest; no silent marker repair is performed.
 - `main(CONFIG)` sequences environment, audit, manifest, geometry sensitivity, TDA, feature-matrix and classification stages. Existing audits require explicit `audit_path`; the default remains a safe preflight.
-- Verification: 94 offline tests passed in run 49011846834; all 5 pinned HomCloud PDGM integration tests passed in run 49011831324. Tests cover manifest tamper detection, fiducial diagnostics, one-pass matrices, full-grid orchestration, pipeline immutability and geometry-probe cache invalidation.
+- Verification: 99 offline tests passed in run 49020155017; all 5 pinned HomCloud PDGM integration tests passed in run 49020155115. Tests cover archive mutation rejection, disjoint-chunk resume, per-record receipt tampering, feature-artifact corruption/recovery, cross-chunk cohort completion and the existing TDA/model contracts.
 - These are engineering and synthetic/integration tests only. The Chapman geometry probe has not yet been run on the real ECG samples; target-domain fiducial approval, full-cohort TDA, all feature matrices, full 4,446-candidate classification and paper tables/figures remain incomplete.
 
 
