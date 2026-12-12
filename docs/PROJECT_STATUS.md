@@ -1,6 +1,6 @@
 # Current state — 2026-12-12
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 80 offline research tests and 5 pinned HomCloud integration tests (commit 2b5f9fe; runs 48988355375 and 48988355314); paper GBM targets are captured in configs/paper_targets.json.
+This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 82 offline research tests and 5 pinned HomCloud integration tests (commit 996c1e7; runs 48989295662 and 48989295669); paper GBM targets are captured in configs/paper_targets.json.
 
 
 ## Progress snapshot — 2026-12-12
@@ -17,7 +17,7 @@ This file is authoritative over historical documents. Last update: full 10,646-r
 | Full-cohort TDA and feature matrices | 15% | 0% |
 | Full classification, tables and figures | 10% | 0% |
 
-Weighted estimate: 46.5%, rounded to 47%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 22-record historical TDA pilot, 4,446-candidate model engine and 80+5 passing CI tests are engineering/research readiness evidence. They are not full-cohort TDA or real-cohort classification results. The next major progress milestone is the three-record Chapman HomCloud sensitivity run, followed by the 100-record TDA resource benchmark and then resumable full-cohort execution.
+Weighted estimate: 46.5%, rounded to 47%. The 10,646-record QC, MIT-BIH/QTDB detector benchmarks, 22-record historical TDA pilot, 4,446-candidate model engine and 82+5 passing CI tests are engineering/research readiness evidence. They are not full-cohort TDA or real-cohort classification results. The next major progress milestone is the three-record Chapman HomCloud sensitivity run, followed by the 100-record TDA resource benchmark and then resumable full-cohort execution.
 
 
 ## Targeted Chapman raw-sample preflight — 2026-12-12
