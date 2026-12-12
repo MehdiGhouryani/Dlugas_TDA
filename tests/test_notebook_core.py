@@ -862,6 +862,50 @@ class NotebookCore(unittest.TestCase):
             self.assertTrue(summary['process_peak_rss_mb'] is None
                             or summary['process_peak_rss_mb'] > 0)
 
+    def test_baseline_perturbation_is_deterministic_and_preserves_ecg_points(self):
+        raw = self.scope['np'].linspace(0, 1, 5000)
+        cloud, baseline = self.scope['preprocess_ecg'](raw, 500)
+        first, delta1 = self.scope['perturb_baseline_cloud'](cloud, 1e-8, 7, 1)
+        second, delta2 = self.scope['perturb_baseline_cloud'](cloud, 1e-8, 7, 1)
+        self.scope['np'].testing.assert_array_equal(first, second)
+        self.scope['np'].testing.assert_array_equal(delta1, delta2)
+        self.scope['np'].testing.assert_array_equal(first[:, 0], cloud[:, 0])
+        self.scope['np'].testing.assert_array_equal(first[1::2, 1], cloud[1::2, 1])
+        self.assertFalse(self.scope['np'].array_equal(first[0::2, 1], cloud[0::2, 1]))
+        with self.assertRaises(self.scope['InputError']):
+            self.scope['perturb_baseline_cloud'](cloud, 0, 7, 1)
+
+    def test_main_runs_geometry_probe_as_explicit_exploratory_stage(self):
+        import tempfile
+        from unittest.mock import patch
+        calls = []
+        def fake_preflight(**kwargs):
+            calls.append(kwargs)
+            return {'packages': {}, 'cpu_count': 2, 'memory_total_mb': 4096, 'disk_free_gb': 10}
+        def fake_probe(paths, scales, seeds, max_pairs, output_path):
+            self.assertEqual(paths, ['local-a.csv'])
+            return {
+                'status': 'exploratory_only_not_approved_for_paper_reproduction',
+                'input_record_count': 1, 'variant_count': len(scales) * len(seeds),
+                'promotion_decision': 'none',
+            }
+        with tempfile.TemporaryDirectory() as tmp:
+            config = dict(
+                self.scope['CONFIG'], run_geometry_sensitivity=True,
+                general_position_paths=['local-a.csv'], run_id='geometry-probe-test',
+                run_state_dir=tmp, log_path=None, log_console=False,
+            )
+            with patch.dict(self.scope, {
+                'preflight_environment': fake_preflight,
+                'run_geometry_sensitivity': fake_probe,
+            }):
+                result = self.scope['main'](config)
+            self.assertTrue(calls[0]['require_tda'])
+            self.assertEqual(result['geometry_sensitivity']['status'],
+                             'exploratory_only_not_approved_for_paper_reproduction')
+            self.assertEqual(result['status'], 'COMPLETED')
+            self.scope['LOG_STATE'].update({'run_id': None, 'path': None, 'console': False})
+
     def test_main_pipeline_does_not_mutate_caller_config(self):
         import tempfile
         from unittest.mock import patch
