@@ -398,6 +398,8 @@ class NotebookCore(unittest.TestCase):
                 'audit_integrity_sha256': 'b' * 64, 'marker_file_sha256': 'c' * 64,
                 'eligible_records': len(records), 'ready': len(records),
                 'missing_marker_records': 0, 'extra_marker_records': 0,
+                'fiducial_count_mismatch_records': 0,
+                'first_qrs_near_start_records': 0,
                 'marker_coverage': 1.0,
             }
             manifest_doc['manifest_sha256'] = hashlib.sha256(
@@ -848,6 +850,8 @@ class NotebookCore(unittest.TestCase):
                 'audit_integrity_sha256': 'b' * 64, 'marker_file_sha256': 'c' * 64,
                 'eligible_records': len(records), 'ready': len(records),
                 'missing_marker_records': 0, 'extra_marker_records': 0,
+                'fiducial_count_mismatch_records': 0,
+                'first_qrs_near_start_records': 0,
                 'marker_coverage': 1.0,
             }
             manifest_doc['manifest_sha256'] = hashlib.sha256(
