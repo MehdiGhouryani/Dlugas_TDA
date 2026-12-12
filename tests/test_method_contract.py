@@ -22,7 +22,7 @@ class PaperMethodContractTests(unittest.TestCase):
         features = self.contract["features"]
         self.assertEqual(len(features["per_cycle_order"]), 5)
         self.assertEqual(len(features["global_order"]), 13)
-        self.assertEqual(features["schema"], "5N+13")
+        self.assertEqual(features["schema"], "5*N+13")
         for n in range(5, 31):
             self.assertEqual(5 * n + 13, len(features["per_cycle_order"]) * n + 13)
 
@@ -93,7 +93,7 @@ class PaperMethodContractTests(unittest.TestCase):
 
     def test_full_model_grid_arithmetic(self):
         n_models = sum(m["candidate_count"] for m in self.grid["models"].values())
-        candidates = n_models * len(self.grid["N_values"]) * len(self.grid["tasks"])
+        candidates = n_models * len(self.grid["N_values"]) * len(self.grid["tasks"].keys())
         self.assertEqual(candidates, 4446)
         self.assertEqual(candidates * self.grid["folds"], 22230)
         self.assertEqual(candidates * self.grid["folds"], self.grid["expected_fold_evaluations"])
