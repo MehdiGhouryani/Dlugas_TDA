@@ -123,3 +123,7 @@ Both methods read the same PDGM. CBC reuses solver-bound representatives. The tr
 ### Rebuild experiment with fixed tie ordering
 
 Set `'pilot_canonical_alpha': True` in CONFIG for a 30-build repeatability check on the same ten pilot records. Inspect `canonical_alpha.repeatable` and `canonical_alpha.versus_default` separately. This research branch uses temporary diagrams, leaves CBC training tables and cache keys untouched, and does not enable full-cohort execution. The separate `pilot_geometry_probe` still measures the original HomCloud ordering.
+
+### Ordered backend comparison
+
+Set `'pilot_ordered_backend': True` in PILOT_10 for a separate CBC and PH-tree comparison. This option performs fresh solves, including candidates rejected before the top-30 cutoff, and can take several minutes. The ordered_backend section distinguishes selected_parity from prefix_parity. Timings cover selected boundary retrieval only. The default classifier inputs remain unchanged.

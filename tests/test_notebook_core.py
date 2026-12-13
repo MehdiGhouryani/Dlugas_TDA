@@ -130,6 +130,31 @@ class NotebookCore(unittest.TestCase):
         self.assertEqual(result['fold_checks'], 0)
         self.assertEqual(result['unavailable_N'], list(range(5,31)))
 
+    def test_ordered_backend_requires_complete_boundary_and_feature_agreement(self):
+        import copy
+        summarize = self.scope['summarize_ordered_backend']
+        raw = dict(valid=26, values=2613, invalid={}, mismatched=0, max_abs_delta=0.)
+        other = dict(raw, valid=0, values=0, invalid={'cycle_entropy_negative_component': 26})
+        row = dict(selected=30, seconds=dict(tree=.1, cbc=3.), boundary_mismatches=0,
+                   max_cycle_delta=0., modes=dict(raw_centroid_TA=raw, effective_xy=other))
+        rows = [copy.deepcopy(row) for _ in range(10)]
+        self.assertTrue(summarize(rows)['selected_parity'])
+        prefix = self.scope['ordered_backend_summary']
+        others = [dict(unselected=2, boundary_mismatches=0, displacements=0) for _ in rows]
+        self.assertTrue(prefix(rows, others)['prefix_parity'])
+        self.assertEqual(prefix(rows, others)['examined'], 320)
+        others[0]['displacements'] = 1
+        self.assertFalse(prefix(rows, others)['prefix_parity'])
+        with self.assertRaises(self.scope['InputError']):
+            prefix(rows, others[:-1])
+        with self.assertRaises(self.scope['InputError']):
+            summarize(rows[:-1])
+        rows[0]['boundary_mismatches'] = 1
+        self.assertFalse(summarize(rows)['selected_parity'])
+        rows[0]['boundary_mismatches'] = 0
+        rows[2]['modes']['raw_centroid_TA']['values'] -= 1
+        self.assertFalse(summarize(rows)['selected_parity'])
+
     def test_geometry_probe_separates_global_and_rank_changes(self):
         import copy
         a = dict(cycles=[dict(T=.1, A=.3, x=.4, y=.1, birth=.2, death=.7, p=.5)

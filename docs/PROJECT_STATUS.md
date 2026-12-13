@@ -1,5 +1,13 @@
 # Current state — 2026-12-14
 
+**58% complete, 42% remaining** using the same planning weights. TDA validation rises from 50% to 60% for complete pilot prefix parity. Full-cohort extraction and model evaluation are still pending.
+
+The [ordered backend comparison](../research/CHAPMAN_ORDERED_BACKEND.json) matched all 300 selected and 741 remaining candidate boundaries exactly on the ten fixed DWT pilot signals. No rejected candidate displaced a selected cycle. Two records accounted for 722 of the 741 remaining candidates. Raw-centroid features matched across 26,130 values within 1e-12. Effective coordinates still failed the entropy check on 234/260 rows. Selected boundary retrieval summed to 1.11 s for PH-tree and 126.79 s for CBC across five workers. This is not a pipeline speed estimate. All 124 tests passed.
+
+The next comparison should use independently reviewed timing and include difficult or insufficient-cycle signals. Keep the production solver and geometry gates unchanged until those checks are addressed.
+
+# Earlier state — 2026-12-14
+
 **56% complete, 44% remaining** on the prior planning weights. The TDA validation estimate moves from 40% to 50% for repeatable pilot construction. No full-cohort model results yet.
 
 The [ordered Alpha experiment](../research/CHAPMAN_CANONICAL_ALPHA.json) passed 20/20 independent payload comparisons excluding only the random file UUID. Across 30 fresh builds on 10 fixed pilot ECGs, none of 520 paired feature rows changed. Against the previous cached diagrams 92/260 rows differed. CBC confirmed centroid changes at all 11 flagged ranks. Deterministic tie handling does not establish General Position or the author's tie policy. The default remains unchanged. Next compare all selected representatives with CBC on these ordered diagrams and investigate target-domain timing independently.

@@ -1,0 +1,47 @@
+{
+  "boundary_mismatches": 0,
+  "complement": {
+    "boundary_mismatches": 0,
+    "displacements": 0,
+    "unselected": 741
+  },
+  "complement_pass_wall_seconds": 48.5082267380003,
+  "examined": 1041,
+  "max_cycle_delta": 8.881784197001252e-16,
+  "modes": {
+    "effective_xy": {
+      "invalid": {
+        "cycle_entropy_negative_component": 234
+      },
+      "max_abs_delta": 0.0,
+      "mismatched": 0,
+      "valid": 26,
+      "values": 1648
+    },
+    "raw_centroid_TA": {
+      "invalid": {},
+      "max_abs_delta": 8.881784197001252e-16,
+      "mismatched": 0,
+      "valid": 260,
+      "values": 26130
+    }
+  },
+  "policy": "alpha_dimension_vertex_ids_v1",
+  "prefix_parity": true,
+  "promotion_decision": "none",
+  "records": 10,
+  "scope": "ordered pilot through the persistence cutoff including ties",
+  "selected": 300,
+  "selected_parity": true,
+  "selected_pass_wall_seconds": 33.52565902499964,
+  "summed_seconds": {
+    "cbc": 126.78585100400642,
+    "tree": 1.1113958869996168
+  },
+  "versions": {
+    "homcloud": "5.4.0",
+    "numpy": "2.3.5",
+    "pulp": "2.9.0"
+  },
+  "workers": 5
+}
