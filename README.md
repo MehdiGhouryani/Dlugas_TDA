@@ -2,7 +2,7 @@
 
 بازتولید قابل‌ردیابی مقالهٔ Dlugas (2024)، با هدف اجرای تمام مراحل در **یک نوت‌بوک مستقل Python/Kaggle**.
 
-**وضعیت: پیاده‌سازی اولیهٔ نوت‌بوک؛ بازتولید کامل هنوز انجام نشده است.** Full MIT-BIH/QTDB detector benchmarks are complete. Three targeted raw Chapman CSVs now pass structural QC; the paper-text cloud's General Position violation is confirmed analytically, but HomCloud sensitivity and fiducial validation remain pending. No detector is approved for final TDA features.
+**وضعیت ۲۰۲۶/۱۲/۱۳** — آزمایش هندسی سه ECG واقعی در ۱۸ حالت تکمیل شد. [نتایج تجمیعی](research/CHAPMAN_GEOMETRY_AGGREGATE.json) نشان می‌دهد تغییر خط پایه روی تعداد چرخه‌ها اثر دارد. تأیید زمان شروع QRS و قله‌های R در Chapman، استخراج ویژگی‌های کل مجموعه و بازتولید جدول‌ها هنوز باقی است.
 
 The uploaded audit bundle reports a successful 22-record TDA pilot, partial features at N≥12, and no real classification run. The old executable notebook and its original run artifact have **not** been supplied in this workspace. Their reported results are preserved as historical evidence, not presented as independently rerun results.
 

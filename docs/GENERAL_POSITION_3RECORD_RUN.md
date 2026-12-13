@@ -1,6 +1,10 @@
 ## Three-record General Position sensitivity run
 
-**Status:** inputs located and structurally cross-checked; the real HomCloud experiment has not yet run. This is a geometry-only exploratory stage, not a production preprocessing change.
+**Completed 2026-12-13.** [Aggregate evidence](../research/CHAPMAN_GEOMETRY_AGGREGATE.json) from the notebook function with the input order and configuration below. The private output contains an aggregate field. Keep the full JSON private.
+
+- Across 3 records × 3 scales × 2 seeds, finite H1 counts dropped by 3–7 in all 18 comparisons. Even tiny diagram distances can change the count predictor. Of 90 tracked comparisons, 6 changed boundary indices. The maximum centroid time change was 2.932 ms. Repeated comparisons are dependent. These are exploratory results without prespecified acceptance thresholds.
+- The notebook computes a feasible matching first. Its L2 cost bounds every useful edge for both objectives. Removing edges more expensive than both diagonal projections together leaves independent assignment components. Within each component, squared cost assignment gives W2 and threshold matching gives bottleneck. The notebook records the backend and falls back to HomCloud on dense graphs. Exhaustive small assignments and a HomCloud fixture test the implementation. All 18 comparisons repeated identically using cached geometry and representatives.
+- Separately, running research/probe_real_ecg_parity.py with --sample-pairs 30 on the same three CSVs matched all 90 unique vertex sets by simplex identity on unperturbed diagrams. Local selected-boundary timings were 0.531 s for tree lookup and 36.064 s for CBC, excluding 1.426 s shared construction. These pairs precede filtering. No end-to-end speedup or detector accuracy is established.
 
 | Version 18 sample | CSV | Raw rhythm | Historical QRS/R counts | Recomputed baseline difference |
 |---:|---|---|---:|---:|
