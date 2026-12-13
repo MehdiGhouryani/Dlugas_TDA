@@ -10,6 +10,40 @@ HAS_DEPS = all(importlib.util.find_spec(name) is not None for name in ('numpy', 
 
 @unittest.skipUnless(HAS_DEPS, 'notebook numerical dependencies are not installed')
 class NotebookCore(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec('homcloud'), 'HomCloud unavailable')
+    def test_component_distances_match_homcloud(self):
+        import homcloud.interface as hc
+        import numpy as np
+        a = np.array([[0., 1.], [0., 1.], [2., 4.], [4., 4.01]])
+        b = np.array([[0., 1.], [0.1, 1.2], [2.1, 4.2]])
+        diagrams = [hc.PD.from_birth_death(1, d[:, 0].copy(), d[:, 1].copy()) for d in (a, b)]
+        expected = [hc.distance.bottleneck(*diagrams, delta=0.),
+                    hc.distance.wasserstein(*diagrams, power=2, internal_p=float('inf'), delta=1e-6)]
+        np.testing.assert_allclose(self.scope['exact_diagram_distances'](a, b), expected, rtol=1e-6)
+
+    def test_diagram_distances_against_exhaustive_assignments(self):
+        import itertools
+        import numpy as np
+        distance = self.scope['exact_diagram_distances']
+        rng = np.random.default_rng(801)
+        for m, n in itertools.product(range(4), repeat=2):
+            for scale in (1., 1e-10):
+                a, b = [np.sort(rng.integers(0, 6, (size, 2)), axis=1)*scale
+                        for size in (m, n)]
+                cost = np.zeros((m+n, m+n))
+                cost[:m, :n] = np.max(abs(a[:, None] - b), axis=2)
+                cost[:m, n:] = np.diff(a)/2
+                cost[m:, :n] = np.diff(b).T/2
+                options = [cost[np.arange(m+n), list(p)] for p in itertools.permutations(range(m+n))]
+                expected = (min(x.max(initial=0) for x in options),
+                            min(np.linalg.norm(x) for x in options))
+                np.testing.assert_allclose(distance(a, b), expected, rtol=1e-12, atol=0)
+        repeated = np.tile([[0., 1.]], (32, 1))
+        self.assertEqual(distance(repeated, repeated), (0., 0.))
+        for bad in ([[1., 0.]], [[0., np.inf]], [1., 2.]):
+            with self.assertRaises(self.scope['InputError']):
+                distance(bad, repeated)
+
     @classmethod
     def setUpClass(cls):
         nb = json.loads((ROOT / 'notebooks/DLUGAS_UNIFIED.ipynb').read_text())

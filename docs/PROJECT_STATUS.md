@@ -1,7 +1,10 @@
-# Current state — 2026-12-12
+# Current state — 2026-12-13
 
-This file is authoritative over historical documents. Last update: full 10,646-record Kaggle Lead-II QC remains accepted as the working cohort; three private Chapman pilot CSVs (AF sample 1 and SB samples 15/16) are now located and structurally verified against the Version 18 record audit, with baseline differences below 6.4e-9; the actual HomCloud sensitivity run is still pending; full 48-record MIT-BIH bxb and full 105-record QTDB q1c onset benchmarks completed; three targeted Chapman CSVs pass structural QC, but HomCloud sensitivity and target-domain fiducial validation remain pending; no detector is approved for Chapman; latest main CI passed 99 offline research tests (run 49021201017) and 5 pinned HomCloud integration tests (run 49020155115); paper GBM targets are captured in configs/paper_targets.json.
+The [three-record sensitivity run](GENERAL_POSITION_3RECORD_RUN.md) is complete. All 18 perturbations changed the finite H1 count. Keep the primary cloud unchanged and the geometry gate open. Same-diagram PH-tree and CBC boundaries agreed on 90 pre-filter pairs. Keep CBC until downstream parity is measured.
 
+The next experiment needs independently reviewed Chapman QRS onsets and R peaks. Compare eligibility, top-N indices, entropy status and 5N+13 features across N=5…30 on identical diagrams. No detector is approved. The 10,646-record working cohort still differs from the published 10,605. Full real classification remains pending. Local verification passed 101 tests including pinned HomCloud integration.
+
+The dated snapshots below describe earlier work.
 
 ## Progress snapshot — 2026-12-12
 

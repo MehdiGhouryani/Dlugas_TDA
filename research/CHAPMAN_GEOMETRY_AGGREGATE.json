@@ -1,0 +1,73 @@
+{
+  "sensitivity": {
+    "changed_boundary_comparisons": 6,
+    "diagonal_matches": 0,
+    "distance_backends": [
+      "component_assignment_v1"
+    ],
+    "finite_h1_count_changed_variants": 18,
+    "finite_h1_delta_range": [
+      -7,
+      -3
+    ],
+    "matched_comparisons": 90,
+    "max_pairs": 5,
+    "maxima": {
+      "bottleneck_linf": 1.889150920593441e-08,
+      "top30_persistence_rankwise_max_abs_delta": 1.50852787076175e-08,
+      "top_pair_centroid_amplitude_max_abs_delta": 8.109446600941539e-05,
+      "top_pair_centroid_time_max_abs_delta": 0.0029315964933940286,
+      "wasserstein_2_linf": 2.533278736572161e-07
+    },
+    "record_count": 3,
+    "scales": [
+      1e-12,
+      1e-10,
+      1e-08
+    ],
+    "scope": "exploratory_baseline_only_sensitivity_no_promotion",
+    "seeds": [
+      7,
+      11
+    ],
+    "variant_count": 18,
+    "versions": {
+      "homcloud": "5.4.0",
+      "numpy": "2.3.5",
+      "pandas": "2.2.3",
+      "pulp": "2.9.0",
+      "scipy": "1.17.0"
+    }
+  },
+  "same_diagram_parity": {
+    "scope": "selected_real_ecg_pairs_aggregate_only",
+    "records": 3,
+    "pairs_selected_per_record": 30,
+    "total_finite_H1": 11966,
+    "compared_pairs": 90,
+    "boundary_mismatch_pairs": 0,
+    "negative_effective_y_count_before_filters": 39,
+    "tree_selected_boundaries_total_s": 0.5305906409996624,
+    "lp_selected_boundaries_total_s": 36.063738965000084,
+    "alpha_and_tree_build_total_s": 1.4261203690000457,
+    "selection": "highest persistence before amplitude and QRS filters",
+    "caveats": [
+      "not exhaustive",
+      "no cycle eligibility or QRS validation",
+      "no diagnostic label validation",
+      "the baseline-interleaved point cloud violates HomCloud General Position",
+      "zero PH-tree/LP boundary mismatch is conditional on the same potentially degenerate PDGM",
+      "no geometry correctness proof",
+      "timings are local research only",
+      "not full paper reproduction"
+    ],
+    "versions": {
+      "homcloud": "5.4.0",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "pulp": "2.9.0",
+      "pandas": "2.2.3"
+    },
+    "source": "Three local Chapman pilot CSVs from the private sensitivity input ZIP"
+  }
+}
