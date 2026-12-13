@@ -1,0 +1,169 @@
+{
+  "binary_sha256": "5449194eccb557064c4e8ec73b642c27e2fa228c616bd561cdbefd43fdb34dd8",
+  "cohort": {
+    "aligned": 4791,
+    "onsets": 153395,
+    "peaks": 142182,
+    "qrs_count_comparison": {
+      "neurokit": {
+        "exact": 6331,
+        "mean_absolute_difference": 0.7406537666729288,
+        "within_one": 10148
+      },
+      "wqrs": {
+        "exact": 8116,
+        "mean_absolute_difference": 0.5853841818523389,
+        "within_one": 10039
+      }
+    },
+    "records": 10646,
+    "rhythm_counts": {
+      "AF": {
+        "aligned_150ms": 144,
+        "aligned_long_gap": 2,
+        "incomplete": 252,
+        "invalid_time": 43,
+        "misaligned": 4
+      },
+      "AFIB": {
+        "aligned_150ms": 713,
+        "aligned_long_gap": 3,
+        "incomplete": 856,
+        "invalid_time": 177,
+        "misaligned": 31
+      },
+      "AT": {
+        "aligned_150ms": 37,
+        "incomplete": 67,
+        "invalid_time": 15,
+        "misaligned": 2
+      },
+      "AVNRT": {
+        "incomplete": 15,
+        "invalid_time": 1
+      },
+      "AVRT": {
+        "incomplete": 7,
+        "invalid_time": 1
+      },
+      "SA": {
+        "aligned_150ms": 208,
+        "aligned_long_gap": 2,
+        "incomplete": 170,
+        "invalid_time": 13,
+        "misaligned": 6
+      },
+      "SAAWR": {
+        "aligned_150ms": 2,
+        "incomplete": 4,
+        "invalid_time": 1
+      },
+      "SB": {
+        "aligned_150ms": 2107,
+        "aligned_long_gap": 21,
+        "incomplete": 1432,
+        "invalid_time": 251,
+        "misaligned": 78
+      },
+      "SR": {
+        "aligned_150ms": 969,
+        "aligned_long_gap": 2,
+        "incomplete": 685,
+        "invalid_time": 135,
+        "misaligned": 35
+      },
+      "ST": {
+        "aligned_150ms": 522,
+        "aligned_long_gap": 4,
+        "incomplete": 851,
+        "invalid_time": 167,
+        "misaligned": 24
+      },
+      "SVT": {
+        "aligned_150ms": 55,
+        "incomplete": 429,
+        "invalid_time": 103
+      }
+    },
+    "status": {
+      "aligned_150ms": 4757,
+      "aligned_long_gap": 34,
+      "incomplete": 4768,
+      "invalid_time": 907,
+      "misaligned": 180
+    }
+  },
+  "detector": "WQRS 2010 poly250, 50 Hz mains, 100 uV; NeuroKit peaks at 500 Hz",
+  "scope": "Chapman timing coverage only, no expert reference",
+  "seed_2024_check": {
+    "aligned": 41,
+    "onsets": 1458,
+    "peaks": 1377,
+    "qrs_count_comparison": {
+      "neurokit": {
+        "exact": 61,
+        "mean_absolute_difference": 0.49,
+        "within_one": 94
+      },
+      "wqrs": {
+        "exact": 76,
+        "mean_absolute_difference": 0.52,
+        "within_one": 95
+      }
+    },
+    "records": 100,
+    "rhythm_counts": {
+      "AF": {
+        "aligned_150ms": 3,
+        "incomplete": 1,
+        "invalid_time": 2
+      },
+      "AFIB": {
+        "aligned_150ms": 7,
+        "incomplete": 9,
+        "invalid_time": 3,
+        "misaligned": 1
+      },
+      "AT": {
+        "aligned_150ms": 1
+      },
+      "SA": {
+        "incomplete": 2,
+        "misaligned": 1
+      },
+      "SB": {
+        "aligned_150ms": 17,
+        "incomplete": 10,
+        "invalid_time": 4
+      },
+      "SR": {
+        "aligned_150ms": 7,
+        "incomplete": 8,
+        "invalid_time": 2
+      },
+      "ST": {
+        "aligned_150ms": 5,
+        "incomplete": 10,
+        "invalid_time": 1,
+        "misaligned": 1
+      },
+      "SVT": {
+        "aligned_150ms": 1,
+        "incomplete": 3,
+        "invalid_time": 1
+      }
+    },
+    "status": {
+      "aligned_150ms": 41,
+      "incomplete": 43,
+      "invalid_time": 13,
+      "misaligned": 3
+    }
+  },
+  "versions": {
+    "neurokit2": "0.2.12",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0"
+  }
+}

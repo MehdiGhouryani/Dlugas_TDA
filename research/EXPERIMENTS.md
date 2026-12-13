@@ -173,3 +173,19 @@ We retained same-channel q1c onset/beat pairs using the full benchmark parser. F
 The native input is 250 Hz. SciPy resample_poly creates 500 Hz and round-trip 500→250 Hz signals. These cannot restore native 500 Hz bandwidth. Both C detectors use 50 Hz mains, a 100 µV threshold, and 1000 ADU/mV. DWT uses automatically detected NeuroKit peaks at 500 Hz without reference assistance. Every distinct finite in-window onset is eligible for matching even if the whole window fails the Chapman completeness screen. For each inclusive tolerance, maximize one-to-one matches then minimize absolute error. Round signed differences to eight decimals in ms to stabilize boundary ties. Error quantiles are conditional on a match.
 
 At 50 ms, WQRS 2010 matched 3,404 native, 3,380 upsampled and 3,400 round-trip onsets. Replay v3 matched 2,896, 2,867 and 2,886 respectively. NeuroKit DWT matched 1,168 upsampled onsets. All five original configurations reproduced exactly when adding round-trip paths. The ranking concerns selected expert onsets only. Neither automatic R peaks nor Chapman feature accuracy were validated here.
+
+## Full Chapman count and timing screen
+
+[Aggregate output](CHAPMAN_WQRS_COHORT.json) covers all 10,646 official rows. Use the WFDB 10.7.0 prefix, 2010 binary and verified input directory from the paired timing experiment. Run from the repository root with the notebook's pinned pilot dependencies.
+
+```bash
+gcc -std=gnu89 -O2 -I"$PREFIX/include" -o "$work/rdann" "$WFDB_SRC/app/rdann.c" \
+  -L"$PREFIX/lib" -Wl,-rpath,"$PREFIX/lib" -lwfdb -lm
+OPENBLAS_NUM_THREADS=1 python -m research.screen_chapman_wqrs \
+  --official "$OFFICIAL" --binary "$work/2010" --reader "$work/rdann" \
+  --output "$work/chapman_counts.json"
+```
+
+Workers process disjoint workbook rows. Each uses a private temporary WFDB record, the existing poly250 conversion and fixed 250 Hz annotation timebase without WQRS internal resampling. The 2024 seed subset reproduces the previous Python WFDB counts and alignment. We keep out-of-range detections in count comparisons and flag their records as invalid for alignment. All rows remain in the denominators.
+
+The [dataset paper, Table 3](https://doi.org/10.1038/s41597-020-0386-x) describes the diagnostic attributes. QRSCount is a record total. Exact count agreement is not a timing validation. WQRS matches this total more often, while NeuroKit has more records within one beat. Of 4,791 aligned records, 4,757 have every peak within 150 ms of the associated onset. No sample was dropped to improve these results. No classification labels, geometry or approval flags were changed.
