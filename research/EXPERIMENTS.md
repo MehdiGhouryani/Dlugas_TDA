@@ -222,3 +222,13 @@ The local experiment dispatched the two passes separately to five processes, usi
 Enable pilot_filter_stress in PILOT_10. Draw 100 QC records in workbook order with default_rng(2024) without replacement, then retain only complete aligned DWT cases. Sort by normalized median baseline. Select the highest five and five evenly spaced order statistics among the remainder (including its endpoints). This deliberately enriches high baselines. Do not infer cohort coverage. No classification occurs in this branch.
 
 On fresh ordered diagrams, retain every finite H1 centroid privately. Check CBC against PH-tree for the three most persistent cycles and three closest to the paper amplitude cutoff per signal, deduplicated. Count eligibility for N=5…30 using the same strict next-onset test T < last onset for all variants. The strict limit is A <= (1-b)/2. The author-inspired initial rule uses A < b+(1-b)*0.5. The adaptive variant increases 0.5 by 0.1 until N pass amplitude before checking time. Eight iterations suffice for normalized amplitudes with b < 1. The adaptation is a diagnostic only. Neither variant reproduces all author preprocessing or changes any training inputs. Coverage does not imply agreement on selected cycles or valid entropy.
+
+## E02c — Paired changes under two amplitude thresholds
+
+Run pilot_filter_stress for the enriched sample. For a separate comparison on the balanced pilot use the original private PILOT_10 manifest from the same notebook revision.
+
+```bash
+python -m research.probe_pilot_filters "$manifest" "$work/balanced.json"
+```
+
+For every N, classify membership as paired, strict only, initial only or neither. Cross-check the independent coverage calculation. Compare ordered diagram indices and count the set intersection only within the same record and diagram. Compare all 5N+13 model columns on paired records using absolute tolerance 1e-12. Require invariant RR statistics, R count, finite H1 count and global entropy. The initial rule changes the amplitude test only. No adaptive widening, classifier, imputation or author-specific schema is used. Report raw rhythm exclusions without merging AF and AFIB. N values share the same records and the two experiments may overlap. Do not pool results.

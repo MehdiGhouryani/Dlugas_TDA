@@ -130,6 +130,31 @@ class NotebookCore(unittest.TestCase):
         self.assertEqual(result['fold_checks'], 0)
         self.assertEqual(result['unavailable_N'], list(range(5,31)))
 
+    def test_filter_pairing_distinguishes_exclusions_from_changed_predictors(self):
+        compare = self.scope['filter_feature_grid']
+        rows = [dict(id=i, T=.1, A=.2 if i else .6, p=.5) for i in range(6)]
+        grid = compare(rows[::-1], .5, [.2, .7], [.3, .8], [.1]*6, [.6]*6, [.5]*6)
+        self.assertEqual(grid['5']['shared_cycles'], 4)
+        self.assertEqual(grid['5']['changed_selection'], 1)
+        self.assertEqual(grid['5']['changed_rows'], 1)
+        self.assertEqual(grid['5']['compared_values'], 38)
+        self.assertEqual(grid['6']['initial_only'], 1)
+        self.assertEqual(grid['6']['compared_values'], 0)
+        self.assertEqual(grid['7']['neither'], 1)
+        rows[0]['T'] = .7
+        same = compare(rows, .5, [.2, .7], [.3, .8], [.1]*6, [.6]*6, [.5]*6)
+        self.assertEqual(same['5']['changed_selection'], 0)
+        self.assertEqual(same['5']['changed_values'], 0)
+        self.assertEqual(same['6']['neither'], 1)
+        coverage = self.scope['stress_filter_counts'](rows, .5, .7)[1]
+        item = dict(coverage=coverage, pairs=same, rhythm='SA')
+        summarize = self.scope['summarize_filter_pairs']
+        report = summarize([item]*10)
+        self.assertEqual(report['by_raw_rhythm']['SA']['6']['strict_excluded'], 10)
+        coverage['5']['strict'] = 0
+        with self.assertRaises(self.scope['InputError']):
+            summarize([item]*10)
+
     def test_stress_thresholds_and_time_cut_after_rescue(self):
         count = self.scope['stress_filter_counts']
         rows = [dict(A=.5, T=.1)]*5

@@ -1,5 +1,11 @@
 # Current state — 2026-12-14
 
+**60% complete, 40% remaining** using the existing planning weights. TDA validation rises from 65% to 70% for the paired sensitivity checks. No full-cohort classification yet.
+
+[Paired amplitude comparison](../research/CHAPMAN_PAIRED_FILTERS.json) across N=5–30 found changed cycle selection and predictors in 112/190 paired stress rows (10,230/18,650 values). Another 70 rows passed only the initial author-inspired rule. At N=30 the strict rule excluded one AF, one SB and one SR record. Fresh and previously saved stress diagrams produced identical aggregate reports. The separate five-AFIB/five-SR pilot retained all rows under both rules but changed 53/260 rows (4,953/26,130 values). Selection therefore affects features even with identical membership. Neither pilot ranks classifier accuracy. Keep the profiles separate. 127 software tests passed.
+
+# Earlier state — 2026-12-14
+
 **59% complete, 41% remaining** using the prior planning weights. The TDA validation estimate rises from 60% to 65% for the stress experiment. Full-cohort feature extraction and classification remain pending.
 
 The [baseline stress experiment](../research/CHAPMAN_FILTER_STRESS.json) found a sample-selection risk. With fixed aligned DWT markers and ordered geometry, the strict amplitude filter retained enough cycles in 10/10 records for N=5, 9/10 for N=6, 8/10 for N=7–9 and 7/10 for N=10–30. The author-inspired initial threshold retained 10/10 at every N without adaptive relaxation. Thus the initial amplitude threshold alone accounts for the coverage difference in this sample. This deliberately enriched sample cannot estimate whole-cohort losses. All 60 targeted CBC boundary checks matched. The other boundaries were not independently checked.
