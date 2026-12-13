@@ -1,5 +1,11 @@
 # Current state — 2026-12-14
 
+**60% complete, 40% remaining** under the previous weights. The new diagnostic reuses the ten pilot records. Full-cohort classification remains pending.
+
+The [paired classifier probe](../research/CHAPMAN_FILTER_CV.json) ran twice from fresh ordered geometry with identical aggregate output. Each run fit 1,040 folds across four models, 26 values of N and two amplitude rules. Among 1,040 paired held-out decisions, 254 changed. Only the initial rule was correct in 162 and only the strict rule in 92. This is a sensitivity finding on ten selected ECGs, not evidence to promote a filter. The standalone notebook function was run locally. Notebook structure and all 128 software tests passed. Joblib used logical core counts after physical core detection failed.
+
+# Earlier state — 2026-12-14
+
 **60% complete, 40% remaining** using the existing planning weights. TDA validation rises from 65% to 70% for the paired sensitivity checks. No full-cohort classification yet.
 
 [Paired amplitude comparison](../research/CHAPMAN_PAIRED_FILTERS.json) across N=5–30 found changed cycle selection and predictors in 112/190 paired stress rows (10,230/18,650 values). Another 70 rows passed only the initial author-inspired rule. At N=30 the strict rule excluded one AF, one SB and one SR record. Fresh and previously saved stress diagrams produced identical aggregate reports. The separate five-AFIB/five-SR pilot retained all rows under both rules but changed 53/260 rows (4,953/26,130 values). Selection therefore affects features even with identical membership. Neither pilot ranks classifier accuracy. Keep the profiles separate. 127 software tests passed.

@@ -130,10 +130,28 @@ class NotebookCore(unittest.TestCase):
         self.assertEqual(result['fold_checks'], 0)
         self.assertEqual(result['unavailable_N'], list(range(5,31)))
 
+    def test_paired_oof_labels_are_matched_by_id_and_fold(self):
+        compare = self.scope['paired_oof_counts']
+        a = [dict(record_id=str(i), fold=i//2, y_true=i%2, y_pred=i%2) for i in range(10)]
+        b = [dict(x) for x in reversed(a)]
+        b[0]['y_pred'] = 0
+        a[0]['y_pred'] = 1
+        self.assertEqual(compare(a,b), dict(both_correct=8, both_wrong=0,
+                                          strict_correct_only=1, initial_correct_only=1))
+        with self.assertRaises(self.scope['InputError']):
+            compare(a, b[:-1]+[b[0]])
+        b[0]['fold'] = 0
+        with self.assertRaises(self.scope['InputError']):
+            compare(a, b)
+
     def test_filter_pairing_distinguishes_exclusions_from_changed_predictors(self):
         compare = self.scope['filter_feature_grid']
         rows = [dict(id=i, T=.1, A=.2 if i else .6, p=.5) for i in range(6)]
-        grid = compare(rows[::-1], .5, [.2, .7], [.3, .8], [.1]*6, [.6]*6, [.5]*6)
+        matrices = {}
+        grid = compare(rows[::-1], .5, [.2, .7], [.3, .8], [.1]*6, [.6]*6, [.5]*6, matrices)
+        self.assertEqual(set(matrices), {5})
+        self.assertEqual([len(x) for x in matrices[5]], [38, 38])
+        self.assertNotEqual(*matrices[5])
         self.assertEqual(grid['5']['shared_cycles'], 4)
         self.assertEqual(grid['5']['changed_selection'], 1)
         self.assertEqual(grid['5']['changed_rows'], 1)

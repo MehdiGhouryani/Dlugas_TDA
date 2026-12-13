@@ -133,3 +133,5 @@ Set `'pilot_ordered_backend': True` in PILOT_10 for a separate CBC and PH-tree c
 Set `'pilot_filter_stress': True` to measure coverage across N on a separate, deliberately selected ten-record sample. The aggregate filter_stress section reports strict, initial and adaptive eligibility. The stress subdirectory holds private per-record diagrams and centroids. Keep it outside Git. Only the aggregate is suitable for sharing.
 
 The filter_stress.paired_features report separates missing rows from changes within comparable rows. The by_n section uses record counts except for shared_cycles, changed_values and compared_values. The by_raw_rhythm section retains workbook codes. See [paired experiment](../research/EXPERIMENTS.md#e02c--paired-changes-under-two-amplitude-thresholds) for the balanced pilot check.
+
+For the balanced AFIB/SR diagnostic set `'pilot_filter_cv': True`. The filter_cv report gives paired held-out decision counts for four fixed estimators by N. It stops if either feature matrix loses a record. It does not alter production tables or choose a preferred policy.

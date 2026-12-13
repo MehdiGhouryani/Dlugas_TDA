@@ -232,3 +232,9 @@ python -m research.probe_pilot_filters "$manifest" "$work/balanced.json"
 ```
 
 For every N, classify membership as paired, strict only, initial only or neither. Cross-check the independent coverage calculation. Compare ordered diagram indices and count the set intersection only within the same record and diagram. Compare all 5N+13 model columns on paired records using absolute tolerance 1e-12. Require invariant RR statistics, R count, finite H1 count and global entropy. The initial rule changes the amplitude test only. No adaptive widening, classifier, imputation or author-specific schema is used. Report raw rhythm exclusions without merging AF and AFIB. N values share the same records and the two experiments may overlap. Do not pool results.
+
+## E02d — Paired held-out prediction sensitivity
+
+Set pilot_filter_cv=True in PILOT_10. Use the existing balanced manifest in its original order, AFIB positive and SR negative. Generate ordered geometry once per signal and require all 26 paired matrices with the same model columns. Fit the strict and initial thresholds separately using the same five stratified splits (shuffle, seed 1). Models are unpenalized logistic regression, Gaussian naive Bayes, standardized 3-NN and standardized linear SVM with C=1. Only training folds fit scaling. This diagnostic does not shrink or replace the main model grid. There is no threshold tuning or ranking.
+
+Count paired out-of-fold predictions by record ID after verifying the label and fold. Each model contributes ten held-out decisions per N. Sum the two discordant cells to count flips. The 26 N values and four classifiers reuse the same ten records. A flip can arise through training data changes even for a held-out signal whose own features did not change. Do not derive population accuracy or confidence intervals from pooled counts.
