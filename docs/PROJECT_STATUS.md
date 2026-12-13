@@ -1,5 +1,13 @@
 # Current state — 2026-12-14
 
+**56% complete, 44% remaining** on the prior planning weights. The TDA validation estimate moves from 40% to 50% for repeatable pilot construction. No full-cohort model results yet.
+
+The [ordered Alpha experiment](../research/CHAPMAN_CANONICAL_ALPHA.json) passed 20/20 independent payload comparisons excluding only the random file UUID. Across 30 fresh builds on 10 fixed pilot ECGs, none of 520 paired feature rows changed. Against the previous cached diagrams 92/260 rows differed. CBC confirmed centroid changes at all 11 flagged ranks. Deterministic tie handling does not establish General Position or the author's tie policy. The default remains unchanged. Next compare all selected representatives with CBC on these ordered diagrams and investigate target-domain timing independently.
+
+The [paired onset test](../research/CHAPMAN_CANONICAL_ONSETS.json) repeated twice with identical aggregate output. The 7 aligned records retained the 66 ms median absolute x shift and 15/210 next-beat changes. Local in-process notebook execution resumed ten records, with an IOPub cleanup warning after completion. 123 tests passed.
+
+# Earlier estimate — 2026-12-14
+
 **54% complete, 46% remaining** using the December 12 planning weights. Estimated workstream completion in the same order is 100%, 95%, 50%, 40%, 95%, 0%, 0%. The detector estimate credits the QTDB and Chapman screens and the substitution test. The TDA estimate credits real same-diagram parity and downstream sensitivity testing. Neither scientific gate has passed. This is a planning estimate, not a proportion of paper results reproduced or elapsed compute time.
 
 The [independent geometry rebuild](../research/CHAPMAN_GEOMETRY_FEATURES.json) failed on fixed signals and markers. Two comparisons against separate cached originals changed 46 and 94 of 260 model rows at absolute tolerance 1e-12, without changing H1 counts. CBC confirmed centroid changes at all 5 and 7 flagged ranks, with no same-diagram disagreement on those checks. Each perturbation changed all 260 rows. Do not attribute every difference to perturbation alone. The in-process notebook with pilot_geometry_probe enabled resumed 10 records and completed 390 diagnostic fold checks, then correctly returned PILOT_PARTIAL. A kernel IOPub cleanup warning followed. All 122 software tests passed.

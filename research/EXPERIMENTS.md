@@ -202,3 +202,11 @@ python -m research.probe_onset_features --manifest "$manifest" --cache "$cache" 
 ```
 
 Keep the original peaks, exact diagram and PH-tree backend. Compare only complete, aligned series and retain all other statuses. Within a diagram compare common pair indices, including whether strict subsequent onset selection moves to a different beat ordinal. A large x difference can reflect an interval switch. Neither the original nor the substituted annotations are independent reference labels.
+
+## E03b — Stable ordering of equal Alpha levels
+
+Enable `pilot_canonical_alpha` in PILOT_10. HomCloud 5.4.0 AlphaFiltration sorts by squared alpha and simplex size, preserving enumeration order within ties. On ten pilot signals two enumerations per signal gave the same set of (simplex, alpha) pairs but different orders. The research policy adds the original simplex vertex tuple as the final key, with no rounding or point displacement. It retains HomCloud's unsquared output and records the boundary map and PH-tree. The integration test reverses the input enumeration before sorting.
+
+For each record build three independent diagrams in temporary storage. Compare each of the two rebuilds with the first, including all serialized chunks and header metadata except the randomly assigned pdgm_id. Cache validation still hashes every byte. Also compare the complete cycle result and all raw-centroid model rows at absolute tolerance 1e-12. The contrast against a cached default diagram is separate. Recompute both representatives with CBC at ranks where the centroid or boundary count differs. This targeted check does not certify every PH-tree representative.
+
+For the paired onset experiment above add `--canonical` to use a fresh ordered diagram on every aligned record. Compare WQRS and DWT on the same diagram within each record. The pilot remains selected using DWT, so this cannot estimate population-level accuracy.

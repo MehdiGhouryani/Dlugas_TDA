@@ -1,0 +1,20 @@
+{
+  "binary_sha256": "5449194eccb557064c4e8ec73b642c27e2fa228c616bd561cdbefd43fdb34dd8",
+  "changed_next_beat_index": 15,
+  "changed_rows": 182,
+  "common_cycles": 210,
+  "comparable_rows": 182,
+  "compared": 7,
+  "geometry": "alpha_dimension_vertex_ids_v1",
+  "identical_order": 7,
+  "max_abs_x_shift_ms": 1453.9999999999998,
+  "median_abs_x_shift_ms": 65.99999999999983,
+  "promotion_decision": "none",
+  "records": 10,
+  "scope": "DWT-selected pilot, WQRS poly250 vs DWT, fixed NeuroKit peaks and PH-tree",
+  "wqrs_status": {
+    "aligned_150ms": 7,
+    "incomplete": 2,
+    "invalid_time": 1
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "pilot_status": "PILOT_COMPLETE",
+  "probe": {
+    "builds": 30,
+    "cbc_centroid_changes": 11,
+    "cbc_tree_disagreements": 0,
+    "changed_ranks": 11,
+    "identical_cycle_results": 20,
+    "identical_payloads_excluding_uuid": 20,
+    "independent_rebuilds": {
+      "changed_by_group": {
+        "count": 0,
+        "global_entropy": 0,
+        "rhythm": 0,
+        "selected": 0
+      },
+      "changed_rows": 0,
+      "h1_changed": 0,
+      "h1_delta_range": [
+        0,
+        0
+      ],
+      "max_abs": {
+        "count": 0.0,
+        "global_entropy": 0.0,
+        "rhythm": 0.0,
+        "selected": 0.0
+      },
+      "records": 20,
+      "rows": 520
+    },
+    "policy": "alpha_dimension_vertex_ids_v1",
+    "promotion_decision": "none",
+    "records": 10,
+    "repeatable": true,
+    "scope": "fixed DWT pilot, PH-tree raw_centroid_TA",
+    "versus_default": {
+      "changed_by_group": {
+        "count": 0,
+        "global_entropy": 0,
+        "rhythm": 0,
+        "selected": 92
+      },
+      "changed_rows": 92,
+      "h1_changed": 0,
+      "h1_delta_range": [
+        0,
+        0
+      ],
+      "max_abs": {
+        "count": 0.0,
+        "global_entropy": 8.881784197001252e-16,
+        "rhythm": 0.0,
+        "selected": 0.012686720469553325
+      },
+      "records": 10,
+      "rows": 260
+    }
+  },
+  "versions": {
+    "homcloud": "5.4.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "pulp": "2.9.0",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.0"
+  }
+}

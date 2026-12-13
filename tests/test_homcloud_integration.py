@@ -15,6 +15,26 @@ HAS_DEPS = all(importlib.util.find_spec(name) is not None for name in ("numpy", 
 
 @unittest.skipUnless(HAS_DEPS, "HomCloud and PuLP are required for the real PDGM integration test")
 class HomCloudPDGMIntegration(unittest.TestCase):
+    def test_canonical_alpha_ignores_simplex_enumeration_order(self):
+        from unittest.mock import patch
+        import homcloud.alpha_filtration as af
+        import numpy as np
+        from research.probe_chapman_timing import notebook_scope
+
+        ns = notebook_scope()
+        cloud, _ = ns['preprocess_ecg'](np.random.default_rng(42).normal(size=5000))
+        saved = cloud.copy()
+        pairs = af.compute_simplex_alpha_pairs(cloud, 2, False, None)
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp)/'a.pdgm', Path(tmp)/'b.pdgm'
+            with patch.object(af, 'compute_simplex_alpha_pairs',
+                              side_effect=[pairs.copy(), pairs[::-1]]):
+                ns['canonical_alpha_diagram'](cloud, a)
+                ns['canonical_alpha_diagram'](cloud, b)
+            self.assertGreater(a.stat().st_size, 0)
+            self.assertEqual(ns['alpha_payload_digest'](a), ns['alpha_payload_digest'](b))
+        np.testing.assert_array_equal(cloud, saved)
+
     def test_homcloud_bottleneck_and_wasserstein_diagram_distances(self):
         import homcloud.interface as hc
         import numpy as np

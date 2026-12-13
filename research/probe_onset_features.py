@@ -22,7 +22,7 @@ def compare_cycles(left, right, onsets_a, onsets_b):
     return shifts, switches, [c['index'] for c in a] == [c['index'] for c in b]
 
 
-def run(manifest, cache, binary, reader):
+def run(manifest, cache, binary, reader, canonical=False):
     ns = notebook_scope()
     rows, _, _ = ns['batch_rows'](manifest, 0, 10, return_metadata=True)
     ns['verify_official_ecg_archive'](rows[0]['signal_path'])
@@ -37,7 +37,12 @@ def run(manifest, cache, binary, reader):
             statuses[status] += 1
             if status not in ('aligned_150ms', 'aligned_long_gap'):
                 continue
-            path, baseline, _, _ = ns['cached_geometry'](raw, 500, cache)
+            if canonical:
+                cloud, baseline = ns['preprocess_ecg'](raw)
+                path = Path(tmp)/'canonical.pdgm'
+                ns['canonical_alpha_diagram'](cloud, path)
+            else:
+                path, baseline, _, _ = ns['cached_geometry'](raw, 500, cache)
             a, b = [ns['_tree_probe_cycles'](path, baseline, q) for q in (dwt, candidate)]
             delta, switches, identical = compare_cycles(a, b, dwt, candidate)
             switched += switches
@@ -52,6 +57,7 @@ def run(manifest, cache, binary, reader):
                 total += 1
                 changed += int(any(abs(x[k]-y[k]) > 1e-12 for k in x))
     return dict(scope='DWT-selected pilot, WQRS poly250 vs DWT, fixed NeuroKit peaks and PH-tree',
+                geometry='alpha_dimension_vertex_ids_v1' if canonical else 'default',
                 binary_sha256=hashlib.sha256(binary.read_bytes()).hexdigest(),
                 records=len(signals), wqrs_status=dict(statuses), compared=compared,
                 identical_order=same_order, common_cycles=len(shifts), changed_next_beat_index=switched,
@@ -64,6 +70,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ('manifest', 'cache', 'binary', 'reader', 'output'):
         parser.add_argument('--'+key, required=True, type=Path)
+    parser.add_argument('--canonical', action='store_true', help='Use fresh vertex-ordered diagrams')
     args = parser.parse_args()
-    result = run(args.manifest, args.cache, args.binary, args.reader)
+    result = run(args.manifest, args.cache, args.binary, args.reader, args.canonical)
     args.output.write_text(json.dumps(result, indent=2, sort_keys=True)+'\n')
