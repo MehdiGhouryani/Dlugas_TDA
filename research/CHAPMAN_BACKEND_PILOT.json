@@ -1,0 +1,43 @@
+{
+    "agreement_on_available_rows": true,
+    "count_mismatch_records": 1,
+    "examined_cbc": 94,
+    "examined_tree": 94,
+    "id_mismatches": 0,
+    "max_cycle_delta": 2.7755575615628914e-17,
+    "missing_onsets": 3,
+    "modes": {
+        "effective_xy": {
+            "invalid": {
+                "cycle_entropy_negative_component": 68
+            },
+            "max_abs_delta": 0.0,
+            "mismatched": 0,
+            "valid": 10,
+            "values": 480
+        },
+        "raw_centroid_TA": {
+            "invalid": {},
+            "max_abs_delta": 5.551115123125783e-17,
+            "mismatched": 0,
+            "valid": 78,
+            "values": 7839
+        }
+    },
+    "onsets": 29,
+    "peaks": 32,
+    "promotion_decision": "none",
+    "records": 3,
+    "scan_mismatches": 0,
+    "scope": "backend_probe_only_neurokit_dwt_finite_onsets_all_peaks",
+    "selected_cbc": 90,
+    "tolerance_abs": 1e-12,
+    "versions": {
+        "PyWavelets": "1.9.0",
+        "homcloud": "5.4.0",
+        "neurokit2": "0.2.12",
+        "numpy": "2.3.5",
+        "pulp": "2.9.0",
+        "scipy": "1.17.0"
+    }
+}

@@ -2,7 +2,7 @@
 
 بازتولید قابل‌ردیابی مقالهٔ Dlugas (2024)، با هدف اجرای تمام مراحل در **یک نوت‌بوک مستقل Python/Kaggle**.
 
-**وضعیت ۲۰۲۶/۱۲/۱۳** — آزمایش هندسی سه ECG واقعی در ۱۸ حالت تکمیل شد. [نتایج تجمیعی](research/CHAPMAN_GEOMETRY_AGGREGATE.json) نشان می‌دهد تغییر خط پایه روی تعداد چرخه‌ها اثر دارد. تأیید زمان شروع QRS و قله‌های R در Chapman، استخراج ویژگی‌های کل مجموعه و بازتولید جدول‌ها هنوز باقی است.
+**وضعیت ۲۰۲۶/۱۲/۱۳** — آزمایش هندسی سه ECG واقعی در ۱۸ حالت تکمیل شد. [نتایج تجمیعی](research/CHAPMAN_GEOMETRY_AGGREGATE.json) نشان می‌دهد تغییر خط پایه روی تعداد چرخه‌ها اثر دارد. در [آزمایش سه رکورد](research/CHAPMAN_BACKEND_PILOT.json)، دو روش CBC و PH-tree برای هر ۷۸ ردیف حالت آنتروپی با مختصات خام به توافق عددی رسیدند. تأیید زمان شروع QRS و قله‌های R در Chapman، استخراج ویژگی‌های کل مجموعه و بازتولید جدول‌ها هنوز باقی است.
 
 The uploaded audit bundle reports a successful 22-record TDA pilot, partial features at N≥12, and no real classification run. The old executable notebook and its original run artifact have **not** been supplied in this workspace. Their reported results are preserved as historical evidence, not presented as independently rerun results.
 

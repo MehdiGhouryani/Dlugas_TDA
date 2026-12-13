@@ -1,8 +1,8 @@
 # Current state — 2026-12-13
 
-The [three-record sensitivity run](GENERAL_POSITION_3RECORD_RUN.md) is complete. All 18 perturbations changed the finite H1 count. Keep the primary cloud unchanged and the geometry gate open. Same-diagram PH-tree and CBC boundaries agreed on 90 pre-filter pairs. Keep CBC until downstream parity is measured.
+The [three-record sensitivity run](GENERAL_POSITION_3RECORD_RUN.md) is complete. All 18 perturbations changed the finite H1 count. Keep the primary cloud unchanged and the geometry gate open. Same-diagram PH-tree and CBC boundaries agreed on 90 pre-filter pairs. The [downstream comparison](../research/CHAPMAN_BACKEND_PILOT.json) examined 94 candidates per backend and selected identical ordered indices for 90 cycles. All 78 raw-centroid rows agreed within 1e-12. Effective coordinates produced 10 comparable rows and 68 shared negative-component entropy failures. The pilot uses experimental NeuroKit DWT timing with 29 onsets for 32 peaks. It provides no marker accuracy estimate. CBC remains primary.
 
-The next experiment needs independently reviewed Chapman QRS onsets and R peaks. Compare eligibility, top-N indices, entropy status and 5N+13 features across N=5…30 on identical diagrams. No detector is approved. The 10,646-record working cohort still differs from the published 10,605. Full real classification remains pending. Local verification passed 101 tests including pinned HomCloud integration.
+The next experiment needs independently reviewed Chapman QRS onsets and R peaks. Repeat the [backend pilot](../notebooks/README.md#backend-pilot) with those markers, including high-baseline and insufficient-cycle cases. No detector is approved. The 10,646-record working cohort still differs from the published 10,605. Full real classification remains pending. Local verification passed 104 tests including pinned HomCloud integration.
 
 The dated snapshots below describe earlier work.
 

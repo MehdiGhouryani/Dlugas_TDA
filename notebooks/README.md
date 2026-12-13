@@ -98,3 +98,20 @@ Use [DLUGAS_COHORT_AUDIT_RUNNER.ipynb](DLUGAS_COHORT_AUDIT_RUNNER.ipynb) for the
 ## Latest full-cohort audit result (2026-12-12)
 
 The Kaggle runner completed a full physical Lead-II audit: 10,646/10,646 records returned `ok`, with 107 chunks, 68.0524 s elapsed, 156.438 records/s, and 3,509,689 audit-output bytes. This is evidence of the current physical QC policy only; it does not validate QRS/R-wave markers, TDA features, or classification. The paper's stated cohort size of 10,605 still differs by 41 records. Obtain the generated `cohort_audit_summary.json` (for exact source fingerprints and rhythm/status counts) and `cohort_audit.json` (for record-level membership reconciliation) from `/kaggle/working/dlugas_audit/` before claiming that discrepancy is resolved.
+
+## Backend pilot
+
+Use the existing notebook with its pinned TDA dependencies. For the exploratory timing fixture only, add NeuroKit2 0.2.12 and PyWavelets 1.9.0. Edit CONFIG before the entrypoint. Use one to ten private Lead-II CSVs with unique stems. Leave the production stages disabled.
+
+```python
+CONFIG.update(
+    run_backend_pilot=True,
+    backend_pilot_paths=CONFIG['general_position_paths'],  # set these paths first
+    cache_dir='./cache/general_position',
+    backend_export_path='./outputs/private/pilot_candidates.json',
+)
+```
+
+This fixture keeps all detected peaks and only finite DWT onsets. The export includes missing counts and uses CSV stems as record IDs. Keep the export private. Use it as the candidate file in the fiducial benchmark against independent reference annotations. To repeat the backend comparison on reviewed timings, set backend_export_path to None and backend_marker_path to a JSON file in the fiducial reference format with the exact same IDs. External input does not require NeuroKit. Replaying a candidate export tests reproducibility only.
+
+Both methods read the same PDGM. CBC reuses solver-bound representatives. The tree scan checks simplex identity, includes persistence ties at the cutoff, and applies the same amplitude and subsequent-onset rules. The comparison checks scan counts, selected indices, boundary sizes, coordinates, feature status and all available values for both entropy definitions across N=5…30. The absolute tolerance is 1e-12. Agreement on invalid statuses does not count as valid feature coverage. The aggregate report contains no IDs or marker arrays. The pilot never writes production feature matrices or changes the approved backend.

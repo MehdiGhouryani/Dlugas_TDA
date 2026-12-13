@@ -10,6 +10,52 @@ HAS_DEPS = all(importlib.util.find_spec(name) is not None for name in ('numpy', 
 
 @unittest.skipUnless(HAS_DEPS, 'notebook numerical dependencies are not installed')
 class NotebookCore(unittest.TestCase):
+    def test_backend_pilot_strict_selection_and_entropy(self):
+        import copy
+        row = dict(cycles=[dict(index=i, T=.1, A=.3, x=.4, y=.1, birth=.2,
+                                death=.7, p=.5, boundary_point_count=4) for i in range(30)],
+                   finite_h1_count=30, persistence_all=[.5]*30, candidates_examined=30)
+        other = copy.deepcopy(row)
+        compare = self.scope['compare_probe_features']
+        same = compare(row, other, [.1, .8, 1.5])
+        self.assertTrue(same['selected_ids_match'])
+        self.assertEqual(same['modes']['effective_xy']['values'], 2613)
+        other['cycles'][-1].update(index=50, y=-.1)
+        diff = compare(row, other, [.1, .8, 1.5])
+        self.assertFalse(diff['selected_ids_match'])
+        self.assertEqual(diff['modes']['effective_xy']['mismatched'], 1)
+        self.assertEqual(diff['modes']['raw_centroid_TA']['mismatched'], 1)
+        invalid = compare(other, other, [.1, .8, 1.5])
+        self.assertEqual(invalid['modes']['effective_xy']['invalid'],
+                         {'cycle_entropy_negative_component': 1})
+
+    def test_backend_pilot_input_guards(self):
+        pilot = self.scope['run_backend_pilot']
+        for paths in ([], 'a.csv', list(map(str, range(11))), ['a.csv', 'a.csv'], ['out']):
+            with self.assertRaises(self.scope['InputError']):
+                pilot(paths, 'cache', 'out')
+
+    def test_pilot_marker_export_replay_and_id_validation(self):
+        import tempfile
+        import numpy as np
+        from unittest.mock import patch
+        rows = self.scope['pilot_marker_rows']
+        markers = (np.array([.1, .8]), np.array([.15, .5, .85]), 1)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'markers.json'
+            with patch.dict(self.scope, exploratory_markers=lambda _: markers):
+                rows(['a.csv'], [None], export_path=path)
+            self.assertEqual(json.loads(path.read_text())['records'][0]['missing_onsets'], 1)
+            q, r, missing = rows(['a.csv'], [None], marker_path=path)[0]
+            np.testing.assert_array_equal(q, markers[0])
+            np.testing.assert_array_equal(r, markers[1])
+            self.assertIsNone(missing)
+            for names in (['b.csv'], ['a.csv', 'sub/a.csv']):
+                with self.assertRaises(self.scope['InputError']):
+                    rows(names, [None], marker_path=path)
+            with self.assertRaises(self.scope['InputError']):
+                rows(['a.csv'], [None], marker_path=path, export_path=path)
+
     @unittest.skipUnless(importlib.util.find_spec('homcloud'), 'HomCloud unavailable')
     def test_component_distances_match_homcloud(self):
         import homcloud.interface as hc
