@@ -10,6 +10,44 @@ HAS_DEPS = all(importlib.util.find_spec(name) is not None for name in ('numpy', 
 
 @unittest.skipUnless(HAS_DEPS, 'notebook numerical dependencies are not installed')
 class NotebookCore(unittest.TestCase):
+    def test_automatic_pilot_separates_custom_and_full_runs(self):
+        from unittest.mock import patch
+        config = dict(self.scope['CONFIG'], profile='PILOT_10')
+        with patch.dict(self.scope, run_official_pilot=lambda cfg: 'pilot'):
+            self.assertEqual(self.scope['main'](config), 'pilot')
+            for option in ('run_full_classification', 'run_tda', 'run_cohort_audit'):
+                with self.assertRaises(self.scope['InputError']):
+                    self.scope['main'](dict(config, **{option: True}))
+
+    def test_pilot_screening_counts_exclusions_and_never_fills_missing_markers(self):
+        from unittest.mock import patch
+        from contextlib import nullcontext
+        import numpy as np
+        rows = [dict(record_id=f'{code}-{i}', raw_rhythm=code, zip_member=i, status='ok')
+                for code in ('AFIB', 'SR') for i in range(8)]
+        def detect(index):
+            if index == 0:
+                raise self.scope['InputError']('alignment rejected')
+            return np.array([.4, .8]), np.array([.5, .9]), int(index == 1)
+        with patch.object(self.scope['zipfile'], 'ZipFile', return_value=nullcontext()), patch.dict(
+            self.scope, exploratory_markers=detect, load_lead_ii=lambda path, **kw: kw['zip_member']
+        ):
+            select = self.scope['select_pilot_markers']
+            markers, counts = select({'records': rows}, 'archive')
+            self.assertEqual(len(markers), 10)
+            for group in ('AFIB', 'SR'):
+                self.assertEqual(counts[group], dict(screened=7, alignment_rejected=1,
+                                                     incomplete=1, selected=5))
+                self.assertNotIn(group+'-1', markers)
+                self.assertNotIn(group+'-7', markers)
+            with self.assertRaises(self.scope['InputError']):
+                select({'records': rows[:8]}, 'archive')
+
+    def test_incomplete_pilot_matrices_are_never_scored(self):
+        result = self.scope['pilot_cv_checks']('missing', {n: {'model_ready':9} for n in range(5,31)})
+        self.assertEqual(result['fold_checks'], 0)
+        self.assertEqual(result['unavailable_N'], list(range(5,31)))
+
     def test_backend_pilot_strict_selection_and_entropy(self):
         import copy
         row = dict(cycles=[dict(index=i, T=.1, A=.3, x=.4, y=.1, birth=.2,
@@ -830,6 +868,20 @@ class NotebookCore(unittest.TestCase):
             }))
             out=tmp/'batch.json'
             joined=self.scope['build_batch_manifest'](merged, marker, archive, out, archive_fingerprint=fingerprint)
+            from unittest.mock import patch
+            with patch.dict(self.scope, verify_official_ecg_archive=lambda path, fp: fingerprint):
+                replay = self.scope['build_batch_manifest'](merged, marker, archive, out)
+                self.assertEqual(joined, replay)
+            # The stable receipt intentionally omits the local path.
+            self.assertNotIn('path', json.loads(out.read_text())['archive_fingerprint'])
+            cfg = dict(self.scope['CONFIG'], batch_manifest_path=str(out), run_mode='batch',
+                       record_limit=1, allow_unvalidated_fiducials_for_research=True,
+                       allow_general_position_violation_for_research=True)
+            with patch.dict(self.scope, _solver_fingerprint=lambda: (_ for _ in ()).throw(
+                    RuntimeError('solver reached'))), patch('importlib.metadata.version', return_value='1'):
+                with self.assertRaisesRegex(RuntimeError, 'solver reached'):
+                    self.scope['run_batch'](dict(cfg, features_dir=str(tmp/'features')))
+
             self.assertEqual((joined['ready'], joined['missing_markers']), (1,0))
             self.assertEqual(joined['eligible_records'], 1)
             self.assertEqual(joined['extra_marker_records'], 1)

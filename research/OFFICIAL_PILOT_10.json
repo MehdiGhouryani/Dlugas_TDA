@@ -1,0 +1,56 @@
+{
+    "backend": "CBC",
+    "cv": {
+        "fold_checks": 390,
+        "model": "logistic_regression",
+        "predictions": 780,
+        "tasks": {
+            "afib": 26,
+            "arrhythmia": 26,
+            "morphological_operational": 26
+        },
+        "unavailable_N": []
+    },
+    "dependencies": {
+        "homcloud": "5.4.0",
+        "numpy": "2.3.5",
+        "pandas": "2.2.3",
+        "pulp": "2.9.0",
+        "scikit-learn": "1.8.0",
+        "scipy": "1.17.0"
+    },
+    "detector": "NeuroKit2 0.2.12 DWT, unvalidated",
+    "entropy_mode": "raw_centroid_TA",
+    "feature_status": {
+        "ok": 260
+    },
+    "full_reproduction": false,
+    "limitations": [
+        "AFIB and SR only; task labels coincide on this subset",
+        "marker-screened sample; no accuracy inference or detector approval",
+        "unmodified baseline cloud violates General Position"
+    ],
+    "matrices": 26,
+    "physical_qc": {
+        "ok": 10646
+    },
+    "records": 10,
+    "resumed": 0,
+    "scanned": 10646,
+    "scope": "engineering_pilot_only",
+    "selection": {
+        "AFIB": {
+            "alignment_rejected": 6,
+            "incomplete": 11,
+            "screened": 22,
+            "selected": 5
+        },
+        "SR": {
+            "alignment_rejected": 1,
+            "incomplete": 0,
+            "screened": 6,
+            "selected": 5
+        }
+    },
+    "status": "PILOT_COMPLETE"
+}

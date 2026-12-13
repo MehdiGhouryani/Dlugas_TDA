@@ -17,3 +17,6 @@ __pycache__/
 *.xlsx
 *.whl
 *.zip
+**/official/
+**/autopilot/
+**/dlugas_pilot_summary.json
