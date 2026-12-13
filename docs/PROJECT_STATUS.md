@@ -1,4 +1,14 @@
-# Current state — 2026-12-13
+# Current state — 2026-12-14
+
+**54% complete, 46% remaining** using the December 12 planning weights. Estimated workstream completion in the same order is 100%, 95%, 50%, 40%, 95%, 0%, 0%. The detector estimate credits the QTDB and Chapman screens and the substitution test. The TDA estimate credits real same-diagram parity and downstream sensitivity testing. Neither scientific gate has passed. This is a planning estimate, not a proportion of paper results reproduced or elapsed compute time.
+
+The [independent geometry rebuild](../research/CHAPMAN_GEOMETRY_FEATURES.json) failed on fixed signals and markers. Two comparisons against separate cached originals changed 46 and 94 of 260 model rows at absolute tolerance 1e-12, without changing H1 counts. CBC confirmed centroid changes at all 5 and 7 flagged ranks, with no same-diagram disagreement on those checks. Each perturbation changed all 260 rows. Do not attribute every difference to perturbation alone. The in-process notebook with pilot_geometry_probe enabled resumed 10 records and completed 390 diagnostic fold checks, then correctly returned PILOT_PARTIAL. A kernel IOPub cleanup warning followed. All 122 software tests passed.
+
+[WQRS substitution](../research/CHAPMAN_ONSET_FEATURES.json) retained 7 aligned records of the original DWT pilot. Two were incomplete and one had invalid timing. Ordered cycles were unchanged on all seven shared diagrams, yet 182/182 comparable feature rows changed. The median absolute x shift was 66 ms. In 15/210 cycles the next beat ordinal changed. This selected sample cannot rank detector accuracy.
+
+Next isolate the source of boundary variation during Alpha reconstruction and test a deterministic, documented construction against the original. Retain independently reviewed Chapman timing as a separate requirement. No jitter, detector promotion, or full-cohort TDA authorized by these experiments.
+
+# Previous state — 2026-12-13
 
 The [full Chapman timing screen](../research/CHAPMAN_WQRS_COHORT.json) includes every record. WQRS 2010 at 250 Hz and NeuroKit peaks at 500 Hz aligned on 4,791/10,646. WQRS onset counts matched Diagnostics QRSCount on 8,116 records and NeuroKit peak counts on 6,331. This evidence does not establish beat-level accuracy. The notebook now compares NeuroKit counts after sampling without changing selection. Only 8 of the 10 aligned pilot records matched the workbook count exactly.
 

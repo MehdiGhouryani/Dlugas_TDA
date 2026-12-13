@@ -189,3 +189,16 @@ OPENBLAS_NUM_THREADS=1 python -m research.screen_chapman_wqrs \
 Workers process disjoint workbook rows. Each uses a private temporary WFDB record, the existing poly250 conversion and fixed 250 Hz annotation timebase without WQRS internal resampling. The 2024 seed subset reproduces the previous Python WFDB counts and alignment. We keep out-of-range detections in count comparisons and flag their records as invalid for alignment. All rows remain in the denominators.
 
 The [dataset paper, Table 3](https://doi.org/10.1038/s41597-020-0386-x) describes the diagnostic attributes. QRSCount is a record total. Exact count agreement is not a timing validation. WQRS matches this total more often, while NeuroKit has more records within one beat. Of 4,791 aligned records, 4,757 have every peak within 150 ms of the associated onset. No sample was dropped to improve these results. No classification labels, geometry or approval flags were changed.
+
+## E03 downstream control and E04 detector substitution
+
+Run PILOT_10 with pilot_geometry_probe=True. The ten DWT-screened AFIB/SR signals, marker arrays and ranks N=5…30 are fixed. Rebuild the unmodified cloud in a fresh directory per record. Compare model columns by rank with the existing absolute parity tolerance 1e-12 (a numerical check, not a scientific equivalence margin). Re-solve both sides of every changed PH-tree centroid or boundary count with CBC. The check compares outputs by rank across builds, without presuming that a diagram index is a stable pair identifier. Any control discrepancy yields PILOT_PARTIAL. For three Gaussian scales and seeds 7 and 11, perturb inserted baseline amplitudes only, using zero-based manifest order. These separate PH-tree caches cannot supply the primary tables. The selected group includes ranked cycle columns and their summaries. The 26 rows per signal are dependent. Differences in perturbed runs can include independent rebuild variability.
+
+For the detector-only comparison, use the WQRS and rdann builds above and the private ten-record pilot manifest.
+
+```bash
+python -m research.probe_onset_features --manifest "$manifest" --cache "$cache" \
+  --binary "$work/2010" --reader "$work/rdann" --output "$work/onsets.json"
+```
+
+Keep the original peaks, exact diagram and PH-tree backend. Compare only complete, aligned series and retain all other statuses. Within a diagram compare common pair indices, including whether strict subsequent onset selection moves to a different beat ordinal. A large x difference can reflect an interval switch. Neither the original nor the substituted annotations are independent reference labels.

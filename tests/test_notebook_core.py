@@ -130,6 +130,41 @@ class NotebookCore(unittest.TestCase):
         self.assertEqual(result['fold_checks'], 0)
         self.assertEqual(result['unavailable_N'], list(range(5,31)))
 
+    def test_geometry_probe_separates_global_and_rank_changes(self):
+        import copy
+        a = dict(cycles=[dict(T=.1, A=.3, x=.4, y=.1, birth=.2, death=.7, p=.5)
+                         for _ in range(30)], finite_h1_count=30, persistence_all=[.5]*30)
+        b = copy.deepcopy(a)
+        b['cycles'][-1]['x'] += .01
+        b['finite_h1_count'] += 1
+        b['persistence_all'].append(.25)
+        keys = ['count', 'selected', 'global_entropy', 'rhythm']
+        stats = dict(records=0, h1_changed=0, h1_delta=[], rows=0, changed_rows=0,
+                     max_abs=dict.fromkeys(keys, 0.), changed_by_group=dict.fromkeys(keys, 0))
+        update = self.scope['update_geometry_deltas']
+        update(stats, a, a, [.1, .8])
+        self.assertEqual(stats['changed_rows'], 0)
+        update(stats, a, b, [.1, .8])
+        self.assertEqual(stats['changed_by_group'], dict(count=26, selected=1, global_entropy=26, rhythm=0))
+        self.assertEqual(stats['h1_delta'], [0, 1])
+        b['cycles'].pop()
+        with self.assertRaises(self.scope['InputError']):
+            update(stats, a, b, [.1, .8])
+
+    def test_geometry_probe_enforces_pilot_limit(self):
+        for size in (0, 9, 11):
+            with self.assertRaises(self.scope['InputError']):
+                self.scope['pilot_geometry_sensitivity']([None]*size, [None]*size, None)
+
+    def test_onset_shift_uses_shared_pairs_and_strict_next_beat(self):
+        from research.probe_onset_features import compare_cycles
+        a = dict(cycles=[dict(index=1, T=.25, x=.5), dict(index=2, T=.1, x=.15)])
+        b = dict(cycles=[dict(index=2, T=.1, x=.16), dict(index=1, T=.25, x=.01)])
+        shifts, switches, same = compare_cycles(a, b, [.25, .75], [.26, .76])
+        self.assertFalse(same)
+        self.assertEqual(switches, 1)
+        self.assertAlmostEqual(max(shifts), 490.)
+
     def test_backend_pilot_strict_selection_and_entropy(self):
         import copy
         row = dict(cycles=[dict(index=i, T=.1, A=.3, x=.4, y=.1, birth=.2,

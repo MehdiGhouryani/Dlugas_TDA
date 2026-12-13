@@ -22,6 +22,23 @@ def classify(q, r):
     return 'aligned_150ms' if np.all(r-q <= .1500000001) else 'aligned_long_gap'
 
 
+def detect_onsets(raw, binary, reader, tmp):
+    mv, fs, _ = representation(raw, 'poly250')
+    data = np.rint(mv*1000)
+    if np.max(np.abs(data)) > 32767:
+        raise ValueError('Exceeds signed 16-bit range')
+    data.astype('<i2').tofile(Path(tmp)/'signal.dat')
+    (Path(tmp)/'signal.hea').write_text(
+        f'signal 1 {fs} {len(data)}\nsignal.dat 16 1000(0)/mV 16 0 {int(data[0])} {int(data.sum())%65536} 0 II\n')
+    (Path(tmp)/'signal.wqrs').unlink(missing_ok=True)
+    opts = dict(cwd=tmp, env=dict(os.environ, WFDB='.'), check=True,
+                capture_output=True, text=True, timeout=30)
+    subprocess.run([binary, '-r', 'signal', '-s', '0', '-p', '50', '-m', '100'], **opts)
+    result = subprocess.run([reader, '-r', 'signal', '-a', 'wqrs'], **opts)
+    q = np.asarray([int(line.split()[1]) for line in result.stdout.splitlines()])/fs
+    return q
+
+
 def chunk(job):
     import neurokit2 as nk
     archive, binary, reader, rows = job
@@ -32,19 +49,7 @@ def chunk(job):
             raw = ns['load_lead_ii'](archive, zip_member=member, zip_archive=z)
             clean = nk.ecg_clean(raw, sampling_rate=500, method='neurokit')
             r = np.asarray(nk.ecg_peaks(clean, sampling_rate=500, method='neurokit')[1]['ECG_R_Peaks'])/500
-            mv, fs, _ = representation(raw, 'poly250')
-            data = np.rint(mv*1000)
-            if np.max(np.abs(data)) > 32767:
-                raise ValueError('Exceeds signed 16-bit range')
-            data.astype('<i2').tofile(Path(tmp)/'signal.dat')
-            (Path(tmp)/'signal.hea').write_text(
-                f'signal 1 {fs} {len(data)}\nsignal.dat 16 1000(0)/mV 16 0 {int(data[0])} {int(data.sum())%65536} 0 II\n')
-            (Path(tmp)/'signal.wqrs').unlink(missing_ok=True)
-            opts = dict(cwd=tmp, env=dict(os.environ, WFDB='.'), check=True,
-                        capture_output=True, text=True, timeout=30)
-            subprocess.run([binary, '-r', 'signal', '-s', '0', '-p', '50', '-m', '100'], **opts)
-            result = subprocess.run([reader, '-r', 'signal', '-a', 'wqrs'], **opts)
-            q = np.asarray([int(line.split()[1]) for line in result.stdout.splitlines()])/fs
+            q = detect_onsets(raw, binary, reader, tmp)
             output.append((i, rhythm, classify(q,r), len(q), len(r), count))
     return output
 

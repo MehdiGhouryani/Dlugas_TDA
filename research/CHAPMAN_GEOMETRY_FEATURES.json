@@ -1,0 +1,372 @@
+{
+  "direct": {
+    "promotion_decision": "none",
+    "repeatable": false,
+    "scope": "PH-tree fixed pilot markers, raw_centroid_TA only",
+    "tolerance_abs": 1e-12,
+    "variants": [
+      {
+        "changed_by_group": {
+          "count": 0,
+          "global_entropy": 0,
+          "rhythm": 0,
+          "selected": 46
+        },
+        "changed_rows": 46,
+        "h1_changed": 0,
+        "h1_delta_range": [
+          0,
+          0
+        ],
+        "max_abs": {
+          "count": 0.0,
+          "global_entropy": 0.0,
+          "rhythm": 0.0,
+          "selected": 0.008021903624054305
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 0.0,
+        "seed": 0
+      },
+      {
+        "changed_by_group": {
+          "count": 260,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 173
+        },
+        "changed_rows": 260,
+        "h1_changed": 10,
+        "h1_delta_range": [
+          -11,
+          2
+        ],
+        "max_abs": {
+          "count": 11.0,
+          "global_entropy": 5.129017210947495e-10,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-12,
+        "seed": 7
+      },
+      {
+        "changed_by_group": {
+          "count": 234,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 203
+        },
+        "changed_rows": 260,
+        "h1_changed": 9,
+        "h1_delta_range": [
+          -10,
+          4
+        ],
+        "max_abs": {
+          "count": 10.0,
+          "global_entropy": 4.668416764275207e-10,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-12,
+        "seed": 11
+      },
+      {
+        "changed_by_group": {
+          "count": 260,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 210
+        },
+        "changed_rows": 260,
+        "h1_changed": 10,
+        "h1_delta_range": [
+          -11,
+          2
+        ],
+        "max_abs": {
+          "count": 11.0,
+          "global_entropy": 5.129352587118774e-08,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-10,
+        "seed": 7
+      },
+      {
+        "changed_by_group": {
+          "count": 234,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 229
+        },
+        "changed_rows": 260,
+        "h1_changed": 9,
+        "h1_delta_range": [
+          -10,
+          4
+        ],
+        "max_abs": {
+          "count": 10.0,
+          "global_entropy": 4.668755870795849e-08,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-10,
+        "seed": 11
+      },
+      {
+        "changed_by_group": {
+          "count": 260,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 210
+        },
+        "changed_rows": 260,
+        "h1_changed": 10,
+        "h1_delta_range": [
+          -11,
+          2
+        ],
+        "max_abs": {
+          "count": 11.0,
+          "global_entropy": 5.1291813374376716e-06,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-08,
+        "seed": 7
+      },
+      {
+        "changed_by_group": {
+          "count": 234,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 229
+        },
+        "changed_rows": 260,
+        "h1_changed": 9,
+        "h1_delta_range": [
+          -10,
+          4
+        ],
+        "max_abs": {
+          "count": 10.0,
+          "global_entropy": 4.668621405912177e-06,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-08,
+        "seed": 11
+      }
+    ],
+    "zero_control": {
+      "cbc_centroid_changes": 5,
+      "cbc_tree_disagreements": 0,
+      "changed_ranks": 5
+    }
+  },
+  "notebook": {
+    "promotion_decision": "none",
+    "repeatable": false,
+    "scope": "PH-tree fixed pilot markers, raw_centroid_TA only",
+    "tolerance_abs": 1e-12,
+    "variants": [
+      {
+        "changed_by_group": {
+          "count": 0,
+          "global_entropy": 0,
+          "rhythm": 0,
+          "selected": 94
+        },
+        "changed_rows": 94,
+        "h1_changed": 0,
+        "h1_delta_range": [
+          0,
+          0
+        ],
+        "max_abs": {
+          "count": 0.0,
+          "global_entropy": 0.0,
+          "rhythm": 0.0,
+          "selected": 0.0014457242200449638
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 0.0,
+        "seed": 0
+      },
+      {
+        "changed_by_group": {
+          "count": 260,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 173
+        },
+        "changed_rows": 260,
+        "h1_changed": 10,
+        "h1_delta_range": [
+          -11,
+          2
+        ],
+        "max_abs": {
+          "count": 11.0,
+          "global_entropy": 5.129017210947495e-10,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-12,
+        "seed": 7
+      },
+      {
+        "changed_by_group": {
+          "count": 234,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 203
+        },
+        "changed_rows": 260,
+        "h1_changed": 9,
+        "h1_delta_range": [
+          -10,
+          4
+        ],
+        "max_abs": {
+          "count": 10.0,
+          "global_entropy": 4.668416764275207e-10,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-12,
+        "seed": 11
+      },
+      {
+        "changed_by_group": {
+          "count": 260,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 210
+        },
+        "changed_rows": 260,
+        "h1_changed": 10,
+        "h1_delta_range": [
+          -11,
+          2
+        ],
+        "max_abs": {
+          "count": 11.0,
+          "global_entropy": 5.129352587118774e-08,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-10,
+        "seed": 7
+      },
+      {
+        "changed_by_group": {
+          "count": 234,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 229
+        },
+        "changed_rows": 260,
+        "h1_changed": 9,
+        "h1_delta_range": [
+          -10,
+          4
+        ],
+        "max_abs": {
+          "count": 10.0,
+          "global_entropy": 4.668755870795849e-08,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-10,
+        "seed": 11
+      },
+      {
+        "changed_by_group": {
+          "count": 260,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 210
+        },
+        "changed_rows": 260,
+        "h1_changed": 10,
+        "h1_delta_range": [
+          -11,
+          2
+        ],
+        "max_abs": {
+          "count": 11.0,
+          "global_entropy": 5.1291813374376716e-06,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-08,
+        "seed": 7
+      },
+      {
+        "changed_by_group": {
+          "count": 234,
+          "global_entropy": 260,
+          "rhythm": 0,
+          "selected": 229
+        },
+        "changed_rows": 260,
+        "h1_changed": 9,
+        "h1_delta_range": [
+          -10,
+          4
+        ],
+        "max_abs": {
+          "count": 10.0,
+          "global_entropy": 4.668621405912177e-06,
+          "rhythm": 0.0,
+          "selected": 0.12600000000000122
+        },
+        "records": 10,
+        "rows": 260,
+        "scale": 1e-08,
+        "seed": 11
+      }
+    ],
+    "zero_control": {
+      "cbc_centroid_changes": 7,
+      "cbc_tree_disagreements": 0,
+      "changed_ranks": 7
+    }
+  },
+  "packages": {
+    "homcloud": "5.4.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "pulp": "2.9.0",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.0"
+  }
+}
