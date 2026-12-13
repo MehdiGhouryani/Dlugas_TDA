@@ -157,3 +157,19 @@ done
 python research/probe_chapman_timing.py --official "$OFFICIAL" \
   --wqrs "$work/2010" --v2 "$work/v2" --v3 "$work/v3" --output "$work/timing.json"
 ```
+
+## Paired QTDB ten-second replay benchmark
+
+[Results](QTDB_REPLAY_10S.json) use all 105 [QTDB v1.0.0](https://physionet.org/content/qtdb/1.0.0/) records. The source ZIP SHA-256 was 5bba6543530b4ea9fe010802b6fa789a69e0f3c7ac280e3c668322457661dd3e. Build the two binaries as in the Chapman experiment above. Point QTDB at the extracted directory containing RECORDS and q1c files.
+
+```bash
+OPENBLAS_NUM_THREADS=1 python research/probe_qtdb_replay.py \
+  --qtdb "$QTDB" --wqrs "$work/2010" --v3 "$work/v3" \
+  --output "$work/qtdb_replay.json"
+```
+
+We retained same-channel q1c onset/beat pairs using the full benchmark parser. For each channel the short-window rule starts two seconds before the floored annotation time, clipped at zero, and keeps nonoverlapping ten-second windows with at least three annotations. The denominator covers 3,447 selected onsets in 415 windows. Sparse labeling precludes estimating precision or specificity. Window selection depends on reference times.
+
+The native input is 250 Hz. SciPy resample_poly creates 500 Hz and round-trip 500→250 Hz signals. These cannot restore native 500 Hz bandwidth. Both C detectors use 50 Hz mains, a 100 µV threshold, and 1000 ADU/mV. DWT uses automatically detected NeuroKit peaks at 500 Hz without reference assistance. Every distinct finite in-window onset is eligible for matching even if the whole window fails the Chapman completeness screen. For each inclusive tolerance, maximize one-to-one matches then minimize absolute error. Round signed differences to eight decimals in ms to stabilize boundary ties. Error quantiles are conditional on a match.
+
+At 50 ms, WQRS 2010 matched 3,404 native, 3,380 upsampled and 3,400 round-trip onsets. Replay v3 matched 2,896, 2,867 and 2,886 respectively. NeuroKit DWT matched 1,168 upsampled onsets. All five original configurations reproduced exactly when adding round-trip paths. The ranking concerns selected expert onsets only. Neither automatic R peaks nor Chapman feature accuracy were validated here.

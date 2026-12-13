@@ -10,6 +10,37 @@ HAS_DEPS = all(importlib.util.find_spec(name) is not None for name in ('numpy', 
 
 @unittest.skipUnless(HAS_DEPS, 'notebook numerical dependencies are not installed')
 class NotebookCore(unittest.TestCase):
+    def test_onset_benchmark_matches_notebook_on_ties_and_empty_inputs(self):
+        from research.probe_qtdb_replay import errors_ms
+        compare = self.scope['compare_fiducial_series']
+        for ref, pred, expected in [
+            ([1.], [1.05], [50.]), ([1.], [1.05001], []),
+            ([1., 1.06], [.95, 1.02], [-50., -40.]),
+            ([], [], []), ([], [1.], []), ([1.], [], []),
+            ([1., 1.03], [1.02], [-10.])
+        ]:
+            self.assertEqual(errors_ms(ref, pred, 50), expected)
+            report = compare(ref, pred, 50)
+            self.assertEqual(report['tp'], len(expected))
+            self.assertEqual(report['_timing_errors_seconds'], [e/1000 for e in expected])
+
+    def test_maximum_cardinality_beats_cheaper_partial_matching(self):
+        import numpy as np
+        ref = np.arange(100)*.05
+        pred = ref+.05
+        result = self.scope['compare_fiducial_series'](ref, pred, 50)
+        self.assertEqual(result['tp'], 100)
+        self.assertAlmostEqual(result['timing_mae_seconds'], .05)
+
+    def test_sparse_qtdb_failure_preserves_reference_denominator(self):
+        from research.probe_qtdb_replay import summarize
+        record = [(3, 'ValueError', {'DWT_500': {50: []}}),
+                  (3, None, {'DWT_500': {50: [-10., 20., 30.]}})]
+        result = summarize([record, []])
+        self.assertEqual(result['records_with_windows'], 1)
+        self.assertEqual(result['DWT_failed_windows'], {'ValueError': 1})
+        self.assertEqual(result['modes_by_tolerance_ms']['DWT_500']['50']['fraction'], .5)
+
     def test_equal_counts_do_not_allow_two_peaks_in_one_interval(self):
         with self.assertRaisesRegex(self.scope['InputError'], 'exactly one'):
             self.scope['validate_record_fiducials']([.1, .7], [.2, .4])

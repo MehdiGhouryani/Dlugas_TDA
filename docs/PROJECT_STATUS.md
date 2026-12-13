@@ -1,5 +1,7 @@
 # Current state — 2026-12-13
 
+The [ten-second QTDB comparison](../research/QTDB_REPLAY_10S.json) favors WQRS 2010 for the next independent Chapman annotation comparison. Within 50 ms it matched 3,404/3,447 expert onsets at native 250 Hz and 3,400 after a 250→500→250 Hz round trip. This cannot establish Chapman accuracy. The notebook retains DWT as an engineering fixture only. The reference matcher now prioritizes one-to-one match count before timing error and handles inclusive tolerance boundaries. The ten-record notebook rerun completed.
+
 The [paired WQRS probe](../research/CHAPMAN_TIMING_100.json) found an end-of-learning bug on ten-second signals. [Replay details](../research/EXPERIMENTS.md#chapman-paired-onset-coverage-on-ten-second-records) preserve v2 as a zero-output control. The best WQRS variant by overall alignment was replay at 250 Hz (42/100). The notebook retains DWT for the pilot and now reports the additional 150 ms sensitivity count. Equal-count marker arrays with duplicate interval ownership fail validation.
 
 The [automatic pilot](../research/OFFICIAL_PILOT_10.json) passed locally in an in-process Jupyter kernel and in a Python 3.12 venv after installing the pinned packages via the notebook bootstrap. Both runs reused ten verified record artifacts and produced identical aggregate reports. The host kernel logged an IOPub cleanup warning after execution. A hosted Kaggle session and a single cold run from download through fitting remain unverified.
@@ -10,7 +12,7 @@ The [automatic pilot](../research/OFFICIAL_PILOT_10.json) passed locally in an i
 
 The [three-record sensitivity run](GENERAL_POSITION_3RECORD_RUN.md) is complete. All 18 perturbations changed the finite H1 count. Keep the primary cloud unchanged and the geometry gate open. Same-diagram PH-tree and CBC boundaries agreed on 90 pre-filter pairs. The [downstream comparison](../research/CHAPMAN_BACKEND_PILOT.json) examined 94 candidates per backend and selected identical ordered indices for 90 cycles. All 78 raw-centroid rows agreed within 1e-12. Effective coordinates produced 10 comparable rows and 68 shared negative-component entropy failures. The pilot uses experimental NeuroKit DWT timing with 29 onsets for 32 peaks. It provides no marker accuracy estimate. CBC remains primary.
 
-The next experiment needs independently reviewed Chapman QRS onsets and R peaks. Repeat the [backend pilot](../notebooks/README.md#backend-pilot) with those markers, including high-baseline and insufficient-cycle cases. No detector is approved. The 10,646-record working cohort still differs from the published 10,605. Full real classification remains pending. Local verification passed 114 tests including pinned HomCloud integration.
+The next experiment needs independently reviewed Chapman QRS onsets and R peaks. Repeat the [backend pilot](../notebooks/README.md#backend-pilot) with those markers, including high-baseline and insufficient-cycle cases. No detector is approved. The 10,646-record working cohort still differs from the published 10,605. Full real classification remains pending. Local verification passed 117 tests including pinned HomCloud integration.
 
 The dated snapshots below describe earlier work.
 
