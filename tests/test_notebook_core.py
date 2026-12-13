@@ -130,6 +130,30 @@ class NotebookCore(unittest.TestCase):
         self.assertEqual(result['fold_checks'], 0)
         self.assertEqual(result['unavailable_N'], list(range(5,31)))
 
+    def test_stress_thresholds_and_time_cut_after_rescue(self):
+        count = self.scope['stress_filter_counts']
+        rows = [dict(A=.5, T=.1)]*5
+        total, grid = count(rows, 0., .2)
+        self.assertEqual(total, 5)
+        self.assertEqual(grid['5'], dict(strict=1, initial=0, adaptive=1, relaxed=1))
+        self.assertEqual(grid['6']['adaptive'], 0)
+        rows = [dict(A=.2, T=.2)]*5 + [dict(A=.9, T=.1)]*5
+        total, grid = count(rows, .5, .2)
+        self.assertEqual(total, 0)
+        self.assertEqual(grid['5'], dict(strict=0, initial=0, adaptive=0, relaxed=0))
+        self.assertEqual(grid['10']['relaxed'], 1)
+
+    def test_stress_does_not_fill_short_records(self):
+        count = self.scope['stress_filter_counts']
+        import numpy as np
+        total, grid = count([dict(A=.1, T=.1)]*9, .5, np.float64(.2))
+        json.dumps([total, grid])
+        self.assertEqual(len(grid), 26)
+        self.assertEqual(grid['9']['strict'], 1)
+        self.assertEqual(grid['10']['strict'], 0)
+        with self.assertRaises(self.scope['InputError']):
+            self.scope['summarize_stress']([], 61)
+
     def test_ordered_backend_requires_complete_boundary_and_feature_agreement(self):
         import copy
         summarize = self.scope['summarize_ordered_backend']

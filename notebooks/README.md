@@ -127,3 +127,7 @@ Set `'pilot_canonical_alpha': True` in CONFIG for a 30-build repeatability check
 ### Ordered backend comparison
 
 Set `'pilot_ordered_backend': True` in PILOT_10 for a separate CBC and PH-tree comparison. This option performs fresh solves, including candidates rejected before the top-30 cutoff, and can take several minutes. The ordered_backend section distinguishes selected_parity from prefix_parity. Timings cover selected boundary retrieval only. The default classifier inputs remain unchanged.
+
+### High-baseline coverage
+
+Set `'pilot_filter_stress': True` to measure coverage across N on a separate, deliberately selected ten-record sample. The aggregate filter_stress section reports strict, initial and adaptive eligibility. The stress subdirectory holds private per-record diagrams and centroids. Keep it outside Git. Only the aggregate is suitable for sharing.

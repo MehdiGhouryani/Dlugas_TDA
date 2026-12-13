@@ -1,5 +1,13 @@
 # Current state — 2026-12-14
 
+**59% complete, 41% remaining** using the prior planning weights. The TDA validation estimate rises from 60% to 65% for the stress experiment. Full-cohort feature extraction and classification remain pending.
+
+The [baseline stress experiment](../research/CHAPMAN_FILTER_STRESS.json) found a sample-selection risk. With fixed aligned DWT markers and ordered geometry, the strict amplitude filter retained enough cycles in 10/10 records for N=5, 9/10 for N=6, 8/10 for N=7–9 and 7/10 for N=10–30. The author-inspired initial threshold retained 10/10 at every N without adaptive relaxation. Thus the initial amplitude threshold alone accounts for the coverage difference in this sample. This deliberately enriched sample cannot estimate whole-cohort losses. All 60 targeted CBC boundary checks matched. The other boundaries were not independently checked.
+
+Keep the strict profile separate. Before interpreting scores, report paired cohort membership across N and rhythm-specific exclusions. Independent Chapman timing and a defensible policy for incomplete rows remain open.
+
+# Earlier state — 2026-12-14
+
 **58% complete, 42% remaining** using the same planning weights. TDA validation rises from 50% to 60% for complete pilot prefix parity. Full-cohort extraction and model evaluation are still pending.
 
 The [ordered backend comparison](../research/CHAPMAN_ORDERED_BACKEND.json) matched all 300 selected and 741 remaining candidate boundaries exactly on the ten fixed DWT pilot signals. No rejected candidate displaced a selected cycle. Two records accounted for 722 of the 741 remaining candidates. Raw-centroid features matched across 26,130 values within 1e-12. Effective coordinates still failed the entropy check on 234/260 rows. Selected boundary retrieval summed to 1.11 s for PH-tree and 126.79 s for CBC across five workers. This is not a pipeline speed estimate. All 124 tests passed.

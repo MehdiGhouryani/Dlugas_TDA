@@ -1,0 +1,181 @@
+{
+  "aligned": 61,
+  "candidates": 37878,
+  "checked": 60,
+  "coverage": {
+    "10": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "11": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "12": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "13": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "14": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "15": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "16": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "17": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "18": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "19": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "20": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "21": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "22": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "23": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "24": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "25": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "26": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "27": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "28": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "29": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "30": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 7
+    },
+    "5": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 10
+    },
+    "6": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 9
+    },
+    "7": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 8
+    },
+    "8": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 8
+    },
+    "9": {
+      "adaptive": 10,
+      "initial": 10,
+      "relaxed": 0,
+      "strict": 8
+    }
+  },
+  "mismatches": 0,
+  "promotion_decision": "none",
+  "records": 10,
+  "scope": "DWT aligned baseline stress pilot only, fixed ordered geometry",
+  "screened": 100,
+  "seed": 2024,
+  "strict_counts_sorted": [
+    5,
+    6,
+    9,
+    32,
+    66,
+    88,
+    693,
+    2078,
+    3247,
+    3451
+  ]
+}
