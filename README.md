@@ -1,5 +1,8 @@
 # Dlugas ECG / TDA reproduction
 
+
+[گزارش فارسی اجرای آزمایشی](docs/Dlugas_Pilot_FA.pdf) · [نوت‌بوک اجراشده با نمودار و خروجی](notebooks/runs/2026-12-14/DLUGAS_PILOT_EXECUTED.ipynb)
+
 بازتولید قابل‌ردیابی مقالهٔ Dlugas (2024)، با هدف اجرای تمام مراحل در **یک نوت‌بوک مستقل Python/Kaggle**.
 
 **آزمایش ترتیب ثابت** — با فعال‌کردن `pilot_canonical_alpha` در نوت‌بوک، [۲۰ بازسازی مستقل](research/CHAPMAN_CANONICAL_ALPHA.json) روی ۱۰ رکورد بدون اختلاف ویژگی انجام شد. این گزینه هنوز آزمایشی است.
