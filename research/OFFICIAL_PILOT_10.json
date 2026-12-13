@@ -116,7 +116,8 @@
     },
     "sample_size": 100,
     "scope": "timing_completeness_only_no_reference_labels",
-    "seed": 2024
+    "seed": 2024,
+    "within_150ms": 44
   },
   "matrices": 26,
   "physical_qc": {

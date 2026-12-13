@@ -1,0 +1,20 @@
+--- wqrs_paper_text_v2.c
++++ wqrs_paper_text_v3.c
+@@ -170 +170 @@
+-    int i, max, min, minutes = 0, timer, vflag = 0;
++    int i, max, min, minutes = 0, timer = 0, vflag = 0;
+@@ -371,3 +371,6 @@
+-    /* Main loop */
+-    for (t = from; t < to || (to == 0L && sample_valid()); t++) {
+-	static int learning = 1, T1;
++    /* v3 research change: permit one replay at exact end-of-learning
++       even when eye closing advances beyond the last input sample. */
++    {
++    int learning = 1, T1;
++    for (t = from; t < to || (to == 0L && sample_valid()) ||
++             (learning && to == t1 && t >= t1); t++) {
+@@ -376 +379 @@
+-	    if (t > t1) {
++	    if (t > t1 || (to == t1 && t >= t1)) {
+@@ -477,0 +481 @@
++    }

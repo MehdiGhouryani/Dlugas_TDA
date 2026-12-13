@@ -1,0 +1,521 @@
+{
+  "binary_sha256": {
+    "WQRS2010": "5449194eccb557064c4e8ec73b642c27e2fa228c616bd561cdbefd43fdb34dd8",
+    "paper_v2": "2e14ff6d7011aa635ca7279178accc032324582c3e5e5fe0df41f45710c763bb",
+    "replay_v3": "ae22c5ccbc3195f9ad03fa88c8e595b949b469a07e7d9c45585805fc3592065c"
+  },
+  "counts": {
+    "peaks": 1377,
+    "records": 100
+  },
+  "mains_hz": 50,
+  "minimum_threshold_uv": 100,
+  "modes": {
+    "DWT": {
+      "by_rhythm": {
+        "AF": {
+          "aligned": 4,
+          "incomplete": 2
+        },
+        "AFIB": {
+          "aligned": 3,
+          "incomplete": 17
+        },
+        "AT": {
+          "incomplete": 1
+        },
+        "SA": {
+          "aligned": 1,
+          "incomplete": 2
+        },
+        "SB": {
+          "aligned": 23,
+          "incomplete": 8
+        },
+        "SR": {
+          "aligned": 16,
+          "incomplete": 1
+        },
+        "ST": {
+          "aligned": 14,
+          "incomplete": 3
+        },
+        "SVT": {
+          "incomplete": 5
+        }
+      },
+      "onsets": 1181,
+      "paired": {
+        "both": 61,
+        "neither": 39
+      },
+      "status": {
+        "aligned": 61,
+        "incomplete": 39
+      },
+      "within_150ms": 44
+    },
+    "WQRS2010_interleaved1000": {
+      "by_rhythm": {
+        "AF": {
+          "aligned": 2,
+          "incomplete": 3,
+          "invalid_time": 1
+        },
+        "AFIB": {
+          "aligned": 6,
+          "incomplete": 12,
+          "invalid_time": 1,
+          "misaligned": 1
+        },
+        "AT": {
+          "misaligned": 1
+        },
+        "SA": {
+          "incomplete": 2,
+          "misaligned": 1
+        },
+        "SB": {
+          "aligned": 19,
+          "incomplete": 7,
+          "invalid_time": 3,
+          "misaligned": 2
+        },
+        "SR": {
+          "aligned": 6,
+          "incomplete": 11
+        },
+        "ST": {
+          "aligned": 4,
+          "incomplete": 11,
+          "misaligned": 2
+        },
+        "SVT": {
+          "aligned": 1,
+          "incomplete": 4
+        }
+      },
+      "onsets": 1469,
+      "paired": {
+        "DWT_only": 38,
+        "both": 23,
+        "candidate_only": 15,
+        "neither": 24
+      },
+      "status": {
+        "aligned": 38,
+        "incomplete": 50,
+        "invalid_time": 5,
+        "misaligned": 7
+      },
+      "within_150ms": 38
+    },
+    "WQRS2010_poly250": {
+      "by_rhythm": {
+        "AF": {
+          "aligned": 3,
+          "incomplete": 1,
+          "invalid_time": 2
+        },
+        "AFIB": {
+          "aligned": 7,
+          "incomplete": 9,
+          "invalid_time": 3,
+          "misaligned": 1
+        },
+        "AT": {
+          "aligned": 1
+        },
+        "SA": {
+          "incomplete": 2,
+          "misaligned": 1
+        },
+        "SB": {
+          "aligned": 17,
+          "incomplete": 10,
+          "invalid_time": 4
+        },
+        "SR": {
+          "aligned": 7,
+          "incomplete": 8,
+          "invalid_time": 2
+        },
+        "ST": {
+          "aligned": 5,
+          "incomplete": 10,
+          "invalid_time": 1,
+          "misaligned": 1
+        },
+        "SVT": {
+          "aligned": 1,
+          "incomplete": 3,
+          "invalid_time": 1
+        }
+      },
+      "onsets": 1458,
+      "paired": {
+        "DWT_only": 34,
+        "both": 27,
+        "candidate_only": 14,
+        "neither": 25
+      },
+      "status": {
+        "aligned": 41,
+        "incomplete": 43,
+        "invalid_time": 13,
+        "misaligned": 3
+      },
+      "within_150ms": 41
+    },
+    "WQRS2010_raw500": {
+      "by_rhythm": {
+        "AF": {
+          "aligned": 3,
+          "incomplete": 1,
+          "invalid_time": 2
+        },
+        "AFIB": {
+          "aligned": 7,
+          "incomplete": 9,
+          "invalid_time": 3,
+          "misaligned": 1
+        },
+        "AT": {
+          "aligned": 1
+        },
+        "SA": {
+          "incomplete": 2,
+          "misaligned": 1
+        },
+        "SB": {
+          "aligned": 18,
+          "incomplete": 9,
+          "invalid_time": 4
+        },
+        "SR": {
+          "aligned": 6,
+          "incomplete": 9,
+          "invalid_time": 2
+        },
+        "ST": {
+          "aligned": 5,
+          "incomplete": 10,
+          "invalid_time": 1,
+          "misaligned": 1
+        },
+        "SVT": {
+          "aligned": 1,
+          "incomplete": 4
+        }
+      },
+      "onsets": 1443,
+      "paired": {
+        "DWT_only": 35,
+        "both": 26,
+        "candidate_only": 15,
+        "neither": 24
+      },
+      "status": {
+        "aligned": 41,
+        "incomplete": 44,
+        "invalid_time": 12,
+        "misaligned": 3
+      },
+      "within_150ms": 41
+    },
+    "paper_v2_interleaved1000": {
+      "by_rhythm": {
+        "AF": {
+          "incomplete": 6
+        },
+        "AFIB": {
+          "incomplete": 20
+        },
+        "AT": {
+          "incomplete": 1
+        },
+        "SA": {
+          "incomplete": 3
+        },
+        "SB": {
+          "incomplete": 31
+        },
+        "SR": {
+          "incomplete": 17
+        },
+        "ST": {
+          "incomplete": 17
+        },
+        "SVT": {
+          "incomplete": 5
+        }
+      },
+      "onsets": 0,
+      "paired": {
+        "DWT_only": 61,
+        "neither": 39
+      },
+      "status": {
+        "incomplete": 100
+      },
+      "within_150ms": 0
+    },
+    "paper_v2_poly250": {
+      "by_rhythm": {
+        "AF": {
+          "incomplete": 6
+        },
+        "AFIB": {
+          "incomplete": 20
+        },
+        "AT": {
+          "incomplete": 1
+        },
+        "SA": {
+          "incomplete": 3
+        },
+        "SB": {
+          "incomplete": 31
+        },
+        "SR": {
+          "incomplete": 17
+        },
+        "ST": {
+          "incomplete": 17
+        },
+        "SVT": {
+          "incomplete": 5
+        }
+      },
+      "onsets": 0,
+      "paired": {
+        "DWT_only": 61,
+        "neither": 39
+      },
+      "status": {
+        "incomplete": 100
+      },
+      "within_150ms": 0
+    },
+    "paper_v2_raw500": {
+      "by_rhythm": {
+        "AF": {
+          "incomplete": 6
+        },
+        "AFIB": {
+          "incomplete": 20
+        },
+        "AT": {
+          "incomplete": 1
+        },
+        "SA": {
+          "incomplete": 3
+        },
+        "SB": {
+          "incomplete": 31
+        },
+        "SR": {
+          "incomplete": 17
+        },
+        "ST": {
+          "incomplete": 17
+        },
+        "SVT": {
+          "incomplete": 5
+        }
+      },
+      "onsets": 0,
+      "paired": {
+        "DWT_only": 61,
+        "neither": 39
+      },
+      "status": {
+        "incomplete": 100
+      },
+      "within_150ms": 0
+    },
+    "replay_v3_interleaved1000": {
+      "by_rhythm": {
+        "AF": {
+          "aligned": 2,
+          "incomplete": 2,
+          "invalid_time": 2
+        },
+        "AFIB": {
+          "aligned": 6,
+          "incomplete": 8,
+          "invalid_time": 5,
+          "misaligned": 1
+        },
+        "AT": {
+          "aligned": 1
+        },
+        "SA": {
+          "incomplete": 2,
+          "misaligned": 1
+        },
+        "SB": {
+          "aligned": 20,
+          "incomplete": 7,
+          "invalid_time": 4
+        },
+        "SR": {
+          "aligned": 6,
+          "incomplete": 7,
+          "invalid_time": 4
+        },
+        "ST": {
+          "aligned": 5,
+          "incomplete": 9,
+          "invalid_time": 2,
+          "misaligned": 1
+        },
+        "SVT": {
+          "aligned": 1,
+          "incomplete": 3,
+          "invalid_time": 1
+        }
+      },
+      "onsets": 1468,
+      "paired": {
+        "DWT_only": 36,
+        "both": 25,
+        "candidate_only": 16,
+        "neither": 23
+      },
+      "status": {
+        "aligned": 41,
+        "incomplete": 38,
+        "invalid_time": 18,
+        "misaligned": 3
+      },
+      "within_150ms": 41
+    },
+    "replay_v3_poly250": {
+      "by_rhythm": {
+        "AF": {
+          "aligned": 3,
+          "incomplete": 2,
+          "invalid_time": 1
+        },
+        "AFIB": {
+          "aligned": 7,
+          "incomplete": 9,
+          "invalid_time": 3,
+          "misaligned": 1
+        },
+        "AT": {
+          "aligned": 1
+        },
+        "SA": {
+          "incomplete": 2,
+          "misaligned": 1
+        },
+        "SB": {
+          "aligned": 18,
+          "incomplete": 10,
+          "invalid_time": 2,
+          "misaligned": 1
+        },
+        "SR": {
+          "aligned": 7,
+          "incomplete": 8,
+          "invalid_time": 2
+        },
+        "ST": {
+          "aligned": 5,
+          "incomplete": 11,
+          "misaligned": 1
+        },
+        "SVT": {
+          "aligned": 1,
+          "incomplete": 3,
+          "invalid_time": 1
+        }
+      },
+      "onsets": 1456,
+      "paired": {
+        "DWT_only": 34,
+        "both": 27,
+        "candidate_only": 15,
+        "neither": 24
+      },
+      "status": {
+        "aligned": 42,
+        "incomplete": 45,
+        "invalid_time": 9,
+        "misaligned": 4
+      },
+      "within_150ms": 41
+    },
+    "replay_v3_raw500": {
+      "by_rhythm": {
+        "AF": {
+          "aligned": 2,
+          "incomplete": 4
+        },
+        "AFIB": {
+          "aligned": 7,
+          "incomplete": 8,
+          "invalid_time": 4,
+          "misaligned": 1
+        },
+        "AT": {
+          "aligned": 1
+        },
+        "SA": {
+          "incomplete": 2,
+          "misaligned": 1
+        },
+        "SB": {
+          "aligned": 18,
+          "incomplete": 9,
+          "invalid_time": 3,
+          "misaligned": 1
+        },
+        "SR": {
+          "aligned": 6,
+          "incomplete": 9,
+          "invalid_time": 2
+        },
+        "ST": {
+          "aligned": 5,
+          "incomplete": 10,
+          "invalid_time": 1,
+          "misaligned": 1
+        },
+        "SVT": {
+          "aligned": 1,
+          "incomplete": 3,
+          "invalid_time": 1
+        }
+      },
+      "onsets": 1439,
+      "paired": {
+        "DWT_only": 36,
+        "both": 25,
+        "candidate_only": 15,
+        "neither": 24
+      },
+      "status": {
+        "aligned": 40,
+        "incomplete": 45,
+        "invalid_time": 11,
+        "misaligned": 4
+      },
+      "within_150ms": 40
+    }
+  },
+  "peak_source": "NeuroKit default Lead II raw 500 Hz, no correction",
+  "sampling": "100 workbook positions without replacement, all physical QC passed",
+  "scope": "engineering_alignment_only_no_expert_reference",
+  "seed": 2024,
+  "versions": {
+    "PyWavelets": "1.9.0",
+    "neurokit2": "0.2.12",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "wfdb": "6.2.0"
+  }
+}

@@ -133,3 +133,27 @@ Example in Kaggle:
 ```bash
 python research/probe_ecg_general_position.py /kaggle/input/<verified-source>/<record-a>.csv /kaggle/input/<verified-source>/<record-b>.csv /kaggle/input/<verified-source>/<record-c>.csv --scales 1e-12 1e-10 1e-8 --seeds 7 11 --max-pairs 5 --output /kaggle/working/GP_SENSITIVITY.json
 ```
+
+## Chapman paired onset coverage on ten-second records
+
+[Aggregate results](CHAPMAN_TIMING_100.json) use the notebook's 100 positions sampled without replacement (seed 2024) after all 10,646 Lead-II records passed QC. NeuroKit peaks remain fixed. This is neither an expert reference nor an independent validation cohort. A record passes if it has at least two events, strictly increasing in-range series, equal counts and exactly one peak per onset interval. The additional 150 ms sensitivity check applies to every onset-to-peak lag in that record. The paired table uses DWT as a comparator only. The CLI checks count before interval assignment, so rejected and incomplete subtotals can differ from the notebook even when total alignment agrees.
+
+The [PhysioNet dataset description](https://physionet.org/content/ecg-arrhythmia/1.0.0/) specifies microvolts. Convert raw Lead II to mV and encode at 1000 ADU/mV with nearest-integer rounding. Use 50 Hz mains and the 100 µV minimum threshold. The 250 Hz variant uses scipy.signal.resample_poly(1, 2) with default zero-phase FIR and constant boundary padding. The 1000 Hz variant preserves physical amplitudes while inserting median samples. Subtract 1 ms from interleaved annotation times because the first raw sample is at index 1. Preserve out-of-range detections as failures. No WQRS output enters TDA.
+
+V2 learns for ten seconds and waits until t > t1 before replay. On ten-second inputs its outer loop exits first. The versioned patch explicitly allows a single transition at that boundary, including eye-closing overshoot, and initializes the inactivity timer. V2 remains unchanged. A zero-output control and the patched replay were run together. On raw 500 Hz input replay produced 1,439 onsets and 40 aligned records. WQRS 2010 produced 41 aligned records and DWT 61. Among 20 AFIB records the corresponding counts were 7, 7 and 3. Retain experimental status for all methods. The next comparison needs independent beat-level timing annotations.
+
+Reproduce with Python 3.12, the pilot packages, wfdb 6.2.0 and WFDB C 10.7.0 installed under a private prefix. Use the pinned WFDB source checkout from the QTDB workflow. Set WFDB_SRC, PREFIX and OFFICIAL to the checkout, install prefix and verified input directory.
+
+```bash
+set -eu
+work=$(mktemp -d)
+git -C "$WFDB_SRC" show dab2ba403d46648fa314667c9b5400daa0d77ff4:app/wqrs.c > "$work/2010.c"
+cp research/wqrs_paper_text_v2.c "$work/v2.c"
+patch -s -o "$work/v3.c" "$work/v2.c" < research/wqrs_10s_replay.patch
+for name in 2010 v2 v3; do
+  gcc -std=gnu89 -O2 -I"$PREFIX/include" -o "$work/$name" "$work/$name.c" \
+    -L"$PREFIX/lib" -Wl,-rpath,"$PREFIX/lib" -lwfdb -lm
+done
+python research/probe_chapman_timing.py --official "$OFFICIAL" \
+  --wqrs "$work/2010" --v2 "$work/v2" --v3 "$work/v3" --output "$work/timing.json"
+```

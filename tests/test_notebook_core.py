@@ -10,6 +10,10 @@ HAS_DEPS = all(importlib.util.find_spec(name) is not None for name in ('numpy', 
 
 @unittest.skipUnless(HAS_DEPS, 'notebook numerical dependencies are not installed')
 class NotebookCore(unittest.TestCase):
+    def test_equal_counts_do_not_allow_two_peaks_in_one_interval(self):
+        with self.assertRaisesRegex(self.scope['InputError'], 'exactly one'):
+            self.scope['validate_record_fiducials']([.1, .7], [.2, .4])
+
     def test_official_pilot_requires_full_raw_parity(self):
         check = self.scope['pilot_is_complete']
         cv = dict(fold_checks=390, predictions=780)
