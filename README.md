@@ -4,7 +4,7 @@
 
 **اجرای آزمایشی با یک دستور** — [نوت‌بوک اصلی](notebooks/DLUGAS_UNIFIED.ipynb) را در کرنل تازهٔ Python 3.12 با اینترنت فعال باز کنید و Run All را بزنید. در اجرای اول حدود ۷۵۶ مگابایت دادهٔ رسمی و در صورت نیاز بسته‌های پایتون دریافت می‌شوند.
 
-[گزارش اجرای واقعی](research/OFFICIAL_PILOT_10.json) شامل بررسی ۱۰٬۶۴۶ رکورد، استخراج ویژگی برای ۱۰ رکورد و آزمون ۲۶ جدول است. وضعیت PILOT_COMPLETE فقط پایان این آزمایش را نشان می‌دهد. زمان‌های تشخیص‌داده‌شده هنوز اعتبارسنجی مستقل نشده‌اند. بازتولید کامل جدول‌ها و شکل‌های مقاله باقی است.
+[گزارش اجرای واقعی](research/OFFICIAL_PILOT_10.json) شامل بررسی ۱۰٬۶۴۶ رکورد، بررسی پوشش نشانه‌ها در ۱۰۰ رکورد تصادفی، مقایسهٔ CBC و PH-tree روی ۱۰ رکورد و آزمون ۲۶ جدول است. تنها ۶۱ رکورد از ۱۰۰ رکورد تصادفی شرط کامل‌بودن و هم‌ترازی نشانه‌ها را داشتند. وضعیت PILOT_COMPLETE فقط پایان این آزمایش را نشان می‌دهد. زمان‌های تشخیص‌داده‌شده هنوز اعتبارسنجی مستقل نشده‌اند. بازتولید کامل جدول‌ها و شکل‌های مقاله باقی است.
 
 The uploaded audit bundle reports a successful 22-record TDA pilot, partial features at N≥12, and no real classification run. The old executable notebook and its original run artifact have **not** been supplied in this workspace. Their reported results are preserved as historical evidence, not presented as independently rerun results.
 

@@ -10,6 +10,53 @@ HAS_DEPS = all(importlib.util.find_spec(name) is not None for name in ('numpy', 
 
 @unittest.skipUnless(HAS_DEPS, 'notebook numerical dependencies are not installed')
 class NotebookCore(unittest.TestCase):
+    def test_official_pilot_requires_full_raw_parity(self):
+        check = self.scope['pilot_is_complete']
+        cv = dict(fold_checks=390, predictions=780)
+        raw = dict(valid=260, values=26130, mismatched=0)
+        report = dict(agreement_on_available_rows=True, selected_cbc=300,
+                      modes={'raw_centroid_TA': raw})
+        self.assertTrue(check(cv, report))
+        self.assertFalse(check(cv, dict(report, selected_cbc=299)))
+        self.assertFalse(check(cv, dict(report, agreement_on_available_rows=False)))
+        self.assertFalse(check(dict(cv, predictions=779), report))
+        for key in raw:
+            raw[key] += 1
+            self.assertFalse(check(cv, report))
+            raw[key] -= 1
+
+    def test_random_marker_screen_accounts_for_all_draws(self):
+        from contextlib import nullcontext
+        from unittest.mock import patch
+        import numpy as np
+        rows = [dict(status='ok', zip_member=i, raw_rhythm='AFIB' if i%2 else 'SR')
+                for i in range(100)]
+        rows.append(dict(status='missing_file'))
+        def detect(i):
+            if i < 20:
+                raise self.scope['InputError']('misaligned')
+            return np.array([.1, .6]), np.array([.2, .7]), int(i < 40)
+        screen = self.scope['screen_marker_coverage']
+        with patch.object(self.scope['zipfile'], 'ZipFile', return_value=nullcontext()), patch.dict(
+                self.scope, exploratory_markers=detect, load_lead_ii=lambda path, **kw: kw['zip_member']):
+            result = screen(rows, 'archive')
+            self.assertEqual(result['counts'], dict(aligned=60, incomplete=20, alignment_rejected=20))
+            self.assertEqual(result['by_rhythm']['AFIB']['aligned'], 30)
+            self.assertEqual(screen(rows, 'archive', 25), screen(rows, 'archive', 25))
+            for size in (True, 0, 101):
+                with self.assertRaises(self.scope['InputError']):
+                    screen(rows, 'archive', size)
+            with self.assertRaises(self.scope['InputError']):
+                screen(rows[:50], 'archive')
+
+    def test_direct_comparison_requires_unique_paired_signals(self):
+        import numpy as np
+        signal = np.arange(5000, dtype=float)
+        for signals, markers in (([], []), ([signal], []), ([signal]*2, [None]*2),
+                                 ([signal]*11, [None]*11)):
+            with self.assertRaises(self.scope['InputError']):
+                self.scope['compare_backend_signals'](signals, markers, 'unused', {})
+
     def test_automatic_pilot_separates_custom_and_full_runs(self):
         from unittest.mock import patch
         config = dict(self.scope['CONFIG'], profile='PILOT_10')

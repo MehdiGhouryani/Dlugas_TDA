@@ -1,56 +1,144 @@
 {
-    "backend": "CBC",
-    "cv": {
-        "fold_checks": 390,
-        "model": "logistic_regression",
-        "predictions": 780,
-        "tasks": {
-            "afib": 26,
-            "arrhythmia": 26,
-            "morphological_operational": 26
+  "backend": "CBC",
+  "backend_comparison": {
+    "agreement_on_available_rows": true,
+    "count_mismatch_records": 0,
+    "examined_cbc": 1041,
+    "examined_tree": 1041,
+    "id_mismatches": 0,
+    "max_cycle_delta": 8.326672684688674e-17,
+    "missing_onsets": null,
+    "modes": {
+      "effective_xy": {
+        "invalid": {
+          "cycle_entropy_negative_component": 234
         },
-        "unavailable_N": []
+        "max_abs_delta": 0.0,
+        "mismatched": 0,
+        "valid": 26,
+        "values": 1648
+      },
+      "raw_centroid_TA": {
+        "invalid": {},
+        "max_abs_delta": 8.326672684688674e-17,
+        "mismatched": 0,
+        "valid": 260,
+        "values": 26130
+      }
     },
-    "dependencies": {
-        "homcloud": "5.4.0",
-        "numpy": "2.3.5",
-        "pandas": "2.2.3",
-        "pulp": "2.9.0",
-        "scikit-learn": "1.8.0",
-        "scipy": "1.17.0"
-    },
-    "detector": "NeuroKit2 0.2.12 DWT, unvalidated",
-    "entropy_mode": "raw_centroid_TA",
-    "feature_status": {
-        "ok": 260
-    },
-    "full_reproduction": false,
-    "limitations": [
-        "AFIB and SR only; task labels coincide on this subset",
-        "marker-screened sample; no accuracy inference or detector approval",
-        "unmodified baseline cloud violates General Position"
-    ],
-    "matrices": 26,
-    "physical_qc": {
-        "ok": 10646
-    },
+    "onsets": 123,
+    "peaks": 123,
+    "promotion_decision": "none",
     "records": 10,
-    "resumed": 0,
-    "scanned": 10646,
-    "scope": "engineering_pilot_only",
-    "selection": {
-        "AFIB": {
-            "alignment_rejected": 6,
-            "incomplete": 11,
-            "screened": 22,
-            "selected": 5
-        },
-        "SR": {
-            "alignment_rejected": 1,
-            "incomplete": 0,
-            "screened": 6,
-            "selected": 5
-        }
+    "scan_mismatches": 0,
+    "scope": "same_diagram_neurokit_pilot_only",
+    "selected_cbc": 300,
+    "tolerance_abs": 1e-12,
+    "versions": {
+      "homcloud": "5.4.0",
+      "numpy": "2.3.5",
+      "pandas": "2.2.3",
+      "pulp": "2.9.0",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.0"
+    }
+  },
+  "cv": {
+    "fold_checks": 390,
+    "model": "logistic_regression",
+    "predictions": 780,
+    "tasks": {
+      "afib": 26,
+      "arrhythmia": 26,
+      "morphological_operational": 26
     },
-    "status": "PILOT_COMPLETE"
+    "unavailable_N": []
+  },
+  "dependencies": {
+    "homcloud": "5.4.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "pulp": "2.9.0",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.17.0"
+  },
+  "detector": "NeuroKit2 0.2.12 DWT, unvalidated",
+  "entropy_mode": "raw_centroid_TA",
+  "feature_status": {
+    "ok": 260
+  },
+  "full_reproduction": false,
+  "limitations": [
+    "AFIB and SR only; task labels coincide on this subset",
+    "marker-screened sample; no accuracy inference or detector approval",
+    "unmodified baseline cloud violates General Position"
+  ],
+  "marker_screen": {
+    "by_rhythm": {
+      "AF": {
+        "aligned": 4,
+        "alignment_rejected": 2
+      },
+      "AFIB": {
+        "aligned": 3,
+        "alignment_rejected": 6,
+        "incomplete": 11
+      },
+      "AT": {
+        "incomplete": 1
+      },
+      "SA": {
+        "aligned": 1,
+        "incomplete": 2
+      },
+      "SB": {
+        "aligned": 23,
+        "alignment_rejected": 7,
+        "incomplete": 1
+      },
+      "SR": {
+        "aligned": 16,
+        "alignment_rejected": 1
+      },
+      "ST": {
+        "aligned": 14,
+        "incomplete": 3
+      },
+      "SVT": {
+        "alignment_rejected": 2,
+        "incomplete": 3
+      }
+    },
+    "counts": {
+      "aligned": 61,
+      "alignment_rejected": 18,
+      "incomplete": 21
+    },
+    "sample_size": 100,
+    "scope": "timing_completeness_only_no_reference_labels",
+    "seed": 2024
+  },
+  "matrices": 26,
+  "physical_qc": {
+    "ok": 10646
+  },
+  "records": 10,
+  "resumed": 10,
+  "scanned": 10646,
+  "scope": "engineering_pilot_only",
+  "selection": {
+    "AFIB": {
+      "alignment_rejected": 6,
+      "incomplete": 11,
+      "screened": 22,
+      "selected": 5
+    },
+    "SR": {
+      "alignment_rejected": 1,
+      "incomplete": 0,
+      "screened": 6,
+      "selected": 5
+    }
+  },
+  "status": "PILOT_COMPLETE"
 }
