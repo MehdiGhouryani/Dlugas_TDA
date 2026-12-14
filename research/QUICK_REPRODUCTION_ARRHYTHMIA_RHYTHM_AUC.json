@@ -1,0 +1,95 @@
+{
+  "N": 12,
+  "change_by_rhythm": {
+    "AF": {
+      "auc_vs_sr_change": -0.19001035196687377,
+      "contribution_to_pooled_auc_change": -0.06277194735965352,
+      "rhythm_weight_component": 0.005406096554897145,
+      "within_rhythm_component": -0.06817804391455068
+    },
+    "AFIB": {
+      "auc_vs_sr_change": -0.14821955538068066,
+      "contribution_to_pooled_auc_change": -0.039423621522572005,
+      "rhythm_weight_component": 0.003707701202189254,
+      "within_rhythm_component": -0.04313132272476128
+    },
+    "SB": {
+      "auc_vs_sr_change": -0.0771739130434782,
+      "contribution_to_pooled_auc_change": -0.036535065800433086,
+      "rhythm_weight_component": -0.009509411960686316,
+      "within_rhythm_component": -0.027025653839746776
+    }
+  },
+  "change_totals": {
+    "contribution_to_pooled_auc_change": -0.13873063468265862,
+    "rhythm_weight_component": -0.00039561420359991717,
+    "within_rhythm_component": -0.13833502047905874
+  },
+  "cohorts": {
+    "independent": {
+      "by_positive_rhythm": {
+        "AF": {
+          "auc_vs_sr": 0.7349896480331263,
+          "false_negatives": 4,
+          "positive_weight": 0.3620689655172414,
+          "records": 21,
+          "weighted_auc": 0.2661169415292354
+        },
+        "AFIB": {
+          "auc_vs_sr": 0.8056265984654731,
+          "false_negatives": 1,
+          "positive_weight": 0.29310344827586204,
+          "records": 17,
+          "weighted_auc": 0.2361319340329835
+        },
+        "SB": {
+          "auc_vs_sr": 0.8478260869565218,
+          "false_negatives": 1,
+          "positive_weight": 0.3448275862068966,
+          "records": 20,
+          "weighted_auc": 0.2923538230884558
+        }
+      },
+      "pooled_auc_from_groups": 0.7946026986506747,
+      "sr_false_positives": 10,
+      "sr_records": 23
+    },
+    "initial": {
+      "by_positive_rhythm": {
+        "AF": {
+          "auc_vs_sr": 0.925,
+          "false_negatives": 1,
+          "positive_weight": 0.35555555555555557,
+          "records": 16,
+          "weighted_auc": 0.3288888888888889
+        },
+        "AFIB": {
+          "auc_vs_sr": 0.9538461538461538,
+          "false_negatives": 0,
+          "positive_weight": 0.28888888888888886,
+          "records": 13,
+          "weighted_auc": 0.2755555555555555
+        },
+        "SB": {
+          "auc_vs_sr": 0.925,
+          "false_negatives": 2,
+          "positive_weight": 0.35555555555555557,
+          "records": 16,
+          "weighted_auc": 0.3288888888888889
+        }
+      },
+      "pooled_auc_from_groups": 0.9333333333333333,
+      "sr_false_positives": 6,
+      "sr_records": 15
+    }
+  },
+  "decomposition": "For each positive rhythm, compare its pooled OOF scores with SR scores from the same run. Pooled AUC is the positive-count-weighted average. Split the change symmetrically into AUC and weight components.",
+  "limitations": "The model was refit in each cohort. This is a descriptive ranking decomposition, not identification of a causal mechanism or external validation.",
+  "scope": "exploratory OOF ranking comparison between record-disjoint subsets of Chapman",
+  "task": "arrhythmia",
+  "notebook_commit": "8ec020c4f2b4976f28198fdd9a16f90d453ebf24",
+  "verification": {
+    "notebook_tests_passed": 73,
+    "cached_feature_and_original_model_outputs_matched": true
+  }
+}
