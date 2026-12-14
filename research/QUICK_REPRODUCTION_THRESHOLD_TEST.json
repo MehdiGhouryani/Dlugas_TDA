@@ -1,0 +1,208 @@
+{
+  "N": 12,
+  "baseline_threshold": 0.5,
+  "calibrated_threshold": 0.88,
+  "calibration": {
+    "records": 81,
+    "rhythm_counts": {
+      "AF": 21,
+      "AFIB": 17,
+      "SB": 20,
+      "SR": 23
+    },
+    "table_sha256": "078e6bb21100c99a4573793a5bfaa3ba85632435a3d9bc12079d99aaa9131364"
+  },
+  "calibration_metrics": {
+    "baseline": {
+      "accuracy": 0.8024691358024691,
+      "balanced_accuracy": 0.6784107946026987,
+      "f1": 0.875,
+      "fn": 2,
+      "fp": 14,
+      "npv": 0.8181818181818182,
+      "ppv": 0.8,
+      "sensitivity": 0.9655172413793104,
+      "specificity": 0.391304347826087,
+      "tn": 9,
+      "tp": 56
+    },
+    "calibrated": {
+      "accuracy": 0.7654320987654321,
+      "balanced_accuracy": 0.7312593703148426,
+      "f1": 0.831858407079646,
+      "fn": 11,
+      "fp": 8,
+      "npv": 0.5769230769230769,
+      "ppv": 0.8545454545454545,
+      "sensitivity": 0.8103448275862069,
+      "specificity": 0.6521739130434783,
+      "tn": 15,
+      "tp": 47
+    }
+  },
+  "feature_variant": [
+    "raw_centroid_TA",
+    "76320b4e6f0800d52c78f0b913e0e6e1319497c5b302aad18b7255b7e1969c57"
+  ],
+  "fits": 1,
+  "model": {
+    "model": "gradient_boosting",
+    "params": {
+      "max_depth": 3,
+      "n_estimators": 100
+    }
+  },
+  "overlapping_records": 0,
+  "scope": "exploratory_three_disjoint_chapman_samples",
+  "task": "arrhythmia",
+  "test": {
+    "records": 85,
+    "rhythm_counts": {
+      "AF": 22,
+      "AFIB": 20,
+      "SB": 24,
+      "SR": 19
+    },
+    "table_sha256": "0a5b1a2883d7ee90683608c90c9f16a800d76455fa2ef0ca548c2c035f1e57fa"
+  },
+  "test_auc_class_1": 0.6866028708133972,
+  "test_metrics": {
+    "baseline": {
+      "accuracy": 0.7529411764705882,
+      "balanced_accuracy": 0.5410685805422647,
+      "f1": 0.8531468531468531,
+      "false_negatives_by_rhythm": {
+        "AF": 1,
+        "AFIB": 0,
+        "SB": 4
+      },
+      "fn": 5,
+      "fp": 16,
+      "npv": 0.375,
+      "ppv": 0.7922077922077922,
+      "sensitivity": 0.9242424242424242,
+      "specificity": 0.15789473684210525,
+      "tn": 3,
+      "tp": 61
+    },
+    "calibrated": {
+      "accuracy": 0.6823529411764706,
+      "balanced_accuracy": 0.6080542264752791,
+      "f1": 0.784,
+      "false_negatives_by_rhythm": {
+        "AF": 7,
+        "AFIB": 0,
+        "SB": 10
+      },
+      "fn": 17,
+      "fp": 10,
+      "npv": 0.34615384615384615,
+      "ppv": 0.8305084745762712,
+      "sensitivity": 0.7424242424242424,
+      "specificity": 0.47368421052631576,
+      "tn": 9,
+      "tp": 49
+    }
+  },
+  "threshold_selection": "Calibration balanced accuracy on 0.01–0.99; ties nearest 0.50, then lower.",
+  "train": {
+    "records": 60,
+    "rhythm_counts": {
+      "AF": 16,
+      "AFIB": 13,
+      "SB": 16,
+      "SR": 15
+    },
+    "table_sha256": "7179ea7fd7432a8ef8ec011df60e58cdb44b80999f93ba6a3d699cb04a52b705"
+  },
+  "cohort_selection": {
+    "N": [
+      10,
+      12,
+      20
+    ],
+    "amplitude_filter": "strict",
+    "common_records": 85,
+    "detector": "unvalidated NeuroKit2 DWT",
+    "feature_code_sha256": "76320b4e6f0800d52c78f0b913e0e6e1319497c5b302aad18b7255b7e1969c57",
+    "feature_coverage_by_rhythm": {
+      "AF": {
+        "common_ready": 22,
+        "qc_eligible": 445,
+        "ready_by_N": {
+          "10": 24,
+          "12": 24,
+          "20": 22
+        }
+      },
+      "AFIB": {
+        "common_ready": 20,
+        "qc_eligible": 1780,
+        "ready_by_N": {
+          "10": 22,
+          "12": 21,
+          "20": 20
+        }
+      },
+      "SB": {
+        "common_ready": 24,
+        "qc_eligible": 3889,
+        "ready_by_N": {
+          "10": 24,
+          "12": 24,
+          "20": 24
+        }
+      },
+      "SR": {
+        "common_ready": 19,
+        "qc_eligible": 1826,
+        "ready_by_N": {
+          "10": 21,
+          "12": 20,
+          "20": 19
+        }
+      }
+    },
+    "features_extracted": 96,
+    "fold_fits": 0,
+    "geometry": "canonical_alpha_ordinal_ties",
+    "overlapping_original_records": 0,
+    "quota": 24,
+    "representatives": "PH-tree research only",
+    "scope": "disjoint_record_exploratory_replication",
+    "screening_limit": 600,
+    "seed": 2024,
+    "selection": {
+      "AF": {
+        "eligible": 445,
+        "screened": 206,
+        "selected": 24,
+        "skipped_original": 40
+      },
+      "AFIB": {
+        "eligible": 1780,
+        "screened": 281,
+        "selected": 24,
+        "skipped_original": 40
+      },
+      "SB": {
+        "eligible": 3889,
+        "screened": 87,
+        "selected": 24,
+        "skipped_original": 40
+      },
+      "SR": {
+        "eligible": 1826,
+        "screened": 74,
+        "selected": 24,
+        "skipped_original": 40
+      }
+    }
+  },
+  "notebook_commit": "cec918dc8a8482049a2228c563e0ecc9bbdbd479",
+  "verification": {
+    "notebook_tests_passed": 73,
+    "notebook_profile_reproduced_threshold_and_metrics": true
+  },
+  "interpretation": "Three marker-screened, record-disjoint samples from Chapman. The threshold was chosen by calibration balanced accuracy and kept fixed on the test set."
+}
