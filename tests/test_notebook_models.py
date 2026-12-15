@@ -16,7 +16,7 @@ class Models(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.scope={}
-        n=json.loads((ROOT/'notebooks/DLUGAS_UNIFIED.ipynb').read_text())
+        n=json.loads((ROOT/'notebooks/DLUGAS_ECG_TDA_REPRODUCTION.ipynb').read_text())
         for c in n['cells']:
             if c['cell_type']=='code':
                 src=''.join(c['source']).replace('\nmain(CONFIG)\n','\n')

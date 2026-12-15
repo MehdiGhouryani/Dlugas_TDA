@@ -339,7 +339,7 @@ class NotebookCore(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        nb = json.loads((ROOT / 'notebooks/DLUGAS_UNIFIED.ipynb').read_text())
+        nb = json.loads((ROOT / 'notebooks/DLUGAS_ECG_TDA_REPRODUCTION.ipynb').read_text())
         cls.scope = {}
         for cell in nb['cells']:
             if cell['cell_type'] == 'code':

@@ -1,4 +1,12 @@
-# Current state — 2026-12-14
+# Current project status
+
+The [canonical notebook](../notebooks/DLUGAS_ECG_TDA_REPRODUCTION.ipynb) reproduces the approximate workflow from official Chapman Lead-II ECG through TDA, classification and paper comparison. The 64-record exploratory profile completed on Kaggle with 60 common records and 15 fold fits. Its fold membership, metric values and ROC coordinates matched the original reference.
+
+- [Initial multirhythm result](../research/QUICK_REPRODUCTION_MULTIRHYTHM.json) and [disjoint replication](../research/QUICK_REPRODUCTION_INDEPENDENT.json)
+- [Rhythm-level AUC analysis](../research/QUICK_REPRODUCTION_ARRHYTHMIA_RHYTHM_AUC.json), [frozen holdout](../research/QUICK_REPRODUCTION_FROZEN_HOLDOUT.json), and [threshold test](../research/QUICK_REPRODUCTION_THRESHOLD_TEST.json)
+- Physical QC passed for 10,646 records. The paper reports 10,605. Marker validation, TDA over the complete cohort and the full model grid remain open.
+
+# Historical state — 2026-12-14
 
 **60% complete, 40% remaining** under the previous weights. The new diagnostic reuses the ten pilot records. Full-cohort classification remains pending.
 
@@ -83,7 +91,7 @@ Weighted estimate: 48.75%, rounded to 49%. The 10,646-record QC, MIT-BIH/QTDB de
 
 ## Notebook engineering update — 2026-12-12
 
-- `notebooks/DLUGAS_UNIFIED.ipynb` includes compact JSONL diagnostics, an atomic stage ledger, environment/resource preflight, sealed marker manifests and a sequential pipeline entrypoint.
+- `notebooks/DLUGAS_ECG_TDA_REPRODUCTION.ipynb` includes compact JSONL diagnostics, an atomic stage ledger, environment/resource preflight, sealed marker manifests and a sequential pipeline entrypoint.
 - TDA caching is split into Geometry/PDGM, per-pair Representative, QRS-dependent Candidate and downstream Feature artifacts. QRS changes reuse geometry and representative outputs.
 - `assemble_model_tables()` scans feature artifacts once to build all requested N matrices with audit, artifact-aggregate and table hashes. `run_full_classification()` validates these manifests and orchestrates the full task/N grid with resumable candidate checkpoints.
 - `run_batch()` now verifies the current ECG ZIP against the manifest receipt, uses a manifest/code/dependency/Solver-bound run identity, and writes atomic per-record completion/failure receipts. Disjoint chunks share the same ledger; cohort completion is aggregated across all records and verifies every feature-artifact hash. Corrupt artifacts are rebuilt using lower-level TDA caches where available.
@@ -105,7 +113,7 @@ Weighted estimate: 48.75%, rounded to 49%. The 10,646-record QC, MIT-BIH/QTDB de
 
 ## Newly archived user-provided evidence — 2026-12-12
 
-- The uploaded `dlugas-ecg-tda-full-reproduction.ipynb` has been preserved unchanged at `notebooks/runs/2026-12-12/DLUGAS_COHORT_AUDIT_RUNNER_EXECUTED.ipynb`. Its 21 cell source bodies match the clean `notebooks/DLUGAS_COHORT_AUDIT_RUNNER.ipynb`; the archived copy additionally retains Papermill execution metadata and the run output. Uploaded-file SHA-256: `6411070b7c53427eaa46de1fae2cf83b7382051b0d84ce7db1c9cd846803a402`.
+- The uploaded `dlugas-ecg-tda-full-reproduction.ipynb` is preserved in the [archived execution](https://github.com/MehdiGhouryani/Dlugas_TDA/blob/48d70a6427c4ef0899356b725ccb8bdff7712578/notebooks/runs/2026-12-12/DLUGAS_COHORT_AUDIT_RUNNER_EXECUTED.ipynb). Its 21 cell source bodies match the [historical clean runner](https://github.com/MehdiGhouryani/Dlugas_TDA/blob/48d70a6427c4ef0899356b725ccb8bdff7712578/notebooks/DLUGAS_COHORT_AUDIT_RUNNER.ipynb); the archived copy additionally retains Papermill execution metadata and the run output. Uploaded-file SHA-256: `6411070b7c53427eaa46de1fae2cf83b7382051b0d84ce7db1c9cd846803a402`.
 - The run metadata records Papermill 2.7.0, Python 3.13.16, start/end 03:16:28–03:17:56 UTC, duration 88.108 s and no exception. The output confirms 10,646/10,646 physical Lead-II QC records `ok`, 107 chunks, 0 reused chunks, 68.0524 s audit time, 156.438 records/s and 3,509,689 output bytes. This run is QC only; it does not run TDA or classification.
 - Kaggle metadata lists `nvidiaTeslaT4` as the accelerator but `isGpuEnabled=false`; do not describe this run as GPU-accelerated.
 - The uploaded Version 18 audit bundle is 124,011 bytes, SHA-256 `32eba5b6719ed59446b85d80e3bc56bc307e4971da0d855b83adcf5c8731790f`. Its five members and four declared SHA-256 checksums were independently checked; all four match. The archive receipt and integrity JSON are retained under `research/archive/version18/`.
@@ -223,7 +231,7 @@ WQRS 2010 is the strongest measured onset baseline on the independent QTDB q1c c
 - Recomputed median normalized Lead-II baselines match the Version 18 audit: AF 2.75e-9 absolute difference; SB sample 15 6.30e-9; SB sample 16 2.48e-9. The two SB records are exactly the historical marker-disagreement cases (11/20 and 10/15 QRS/R counts).
 - The audit ZIP passed CRC and all four listed SHA-256 checks. The Library notebook `dlugas-ecg-tda-full-reproduction.ipynb` is an Official Cohort Audit Runner, not the missing original v1.0.5 full-reproduction notebook; the original reproduction-artifact ZIP is not inside the five-file audit bundle.
 - A private Kaggle input bundle and run guide were prepared; raw CSVs are not committed. The saved audit-runner notebook records a complete 10,646/10,646 QC pass (107 chunks, all `ok`, 68.05 s), but only its notebook output is currently in Library; the row-level `cohort_audit.json` and `cohort_audit_summary.json` needed for downstream batch TDA were not found there and must be downloaded from `/kaggle/working/dlugas_audit/`.
-- The Library notebook `dlugas-ecg-tda-full-reproduction.ipynb` is an audit-only runner. The canonical notebook for the next geometry experiment is the repository's `notebooks/DLUGAS_UNIFIED.ipynb`. The current container lacks HomCloud/PuLP, so no real persistence-diagram sensitivity result is claimed. CI's pinned HomCloud integration is verified on Python 3.12; the saved Kaggle audit-runner output records Python 3.13.16, so runtime compatibility must pass preflight before running.
+- The Library notebook `dlugas-ecg-tda-full-reproduction.ipynb` is an audit-only runner. The canonical notebook for the next geometry experiment is the repository's `notebooks/DLUGAS_ECG_TDA_REPRODUCTION.ipynb`. The current container lacks HomCloud/PuLP, so no real persistence-diagram sensitivity result is claimed. CI's pinned HomCloud integration is verified on Python 3.12; the saved Kaggle audit-runner output records Python 3.13.16, so runtime compatibility must pass preflight before running.
 - Next: run the 3-record exploratory baseline-jitter sensitivity with the exact pinned environment, inspect persistence-diagram and representative stability, then make a documented scientific decision. Do not promote jitter to production from this probe alone.
 
 ## Split TDA geometry cache — implementation committed, runtime gate pending (2026-12-12)

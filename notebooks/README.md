@@ -1,6 +1,6 @@
 # Canonical notebook
 
-Open [DLUGAS_UNIFIED.ipynb](DLUGAS_UNIFIED.ipynb) in a fresh Python 3.12 Jupyter kernel with Internet enabled and run all cells. The default notebook profile PILOT_10 installs missing pinned packages in a temporary directory, checks official downloads, audits raw Lead II, checks marker coverage on 100 randomly sampled records, computes strict CBC features for the balanced 10-record pilot, compares them with PH-tree on identical diagrams and checks logistic regression across all 26 N values. The first run can take several minutes. The local official/ and autopilot/ directories are private. On Kaggle these are placed under /kaggle/temp/dlugas and can disappear when the session ends. Only share dlugas_pilot_summary.json.
+Open [DLUGAS_ECG_TDA_REPRODUCTION.ipynb](DLUGAS_ECG_TDA_REPRODUCTION.ipynb) and run all cells with Internet enabled. Kaggle starts with `MULTIRHYTHM_PILOT` and exports aggregate reports under `/kaggle/working/dlugas_reports/`. Outside Kaggle, the interactive default is the 10-record engineering profile `PILOT_10`. A direct Python execution defaults to `SMOKE`. Keep official data, features and per-record outputs private.
 
 For the independent rebuild check, set `pilot_geometry_probe` to `True` in CONFIG. This adds ten fresh unperturbed builds plus 60 cached perturbation trials. A failed zero-noise control returns PILOT_PARTIAL even when the cached tables pass. The default pilot measures same-diagram parity only. See [experiment details](../research/EXPERIMENTS.md#e03-downstream-control-and-e04-detector-substitution).
 
@@ -95,9 +95,9 @@ In a later Kaggle session, upload the ZIP and call import_checkpoint_bundle(bund
 
 The original ECG ZIP is not included unless explicitly selected; do not add it to routine checkpoint bundles. Bundles may contain record IDs, derived ECG features and other sensitive research data, so keep them private and outside public Git. Checksums detect accidental corruption, not malicious tampering by someone able to rewrite both the files and manifest.
 
-## Ready-to-run Kaggle cohort audit
+## Standalone cohort audit in the canonical notebook
 
-Use [DLUGAS_COHORT_AUDIT_RUNNER.ipynb](DLUGAS_COHORT_AUDIT_RUNNER.ipynb) for the next execution step. It is based on the canonical development notebook and defaults to downloading/verifying the official Diagnostics workbook and ECG archive, then running the resumable Lead-II cohort audit. Enable Kaggle Internet, keep at least 1.2 GB free under `/kaggle/working`, and run all cells. The runner does not claim to perform validated QRS/R detection, full TDA, or the complete model grid. After completion, download `cohort_audit_summary.json` from `/kaggle/working/dlugas_audit/` and share it for review.
+Set profile `SMOKE` and enable `run_cohort_audit` and `download_official_inputs`. To save its results on Kaggle, set `audit_output_dir` to `/kaggle/working/dlugas_audit`. See the [historical runner and snapshot](../docs/ARCHIVE.md).
 
 ## Latest full-cohort audit result (2026-12-12)
 

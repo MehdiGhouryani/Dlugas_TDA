@@ -42,7 +42,7 @@ def representation(raw_uv, mode):
 
 
 def notebook_scope():
-    nb = json.loads((Path(__file__).resolve().parents[1]/'notebooks/DLUGAS_UNIFIED.ipynb').read_text())
+    nb = json.loads((Path(__file__).resolve().parents[1]/'notebooks/DLUGAS_ECG_TDA_REPRODUCTION.ipynb').read_text())
     scope = {'__name__': 'research'}
     for cell in nb['cells']:
         if cell['cell_type'] == 'code':
