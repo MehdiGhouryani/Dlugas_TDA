@@ -162,7 +162,7 @@
     "required_action": "Re-download or provide the exact pinned ECGData.zip; compute size, MD5 and SHA-256 in one pass; verify the archive; rerun the complete Lead-II audit and retain the private record manifest plus aggregate receipt. Reconcile the 10,605 versus 10,646 cohort membership before any final model run."
   },
   "implementation_note": {
-    "archive_fingerprint": "notebooks/DLUGAS_UNIFIED.ipynb::fingerprint_file",
+    "archive_fingerprint": "notebooks/DLUGAS_ECG_TDA_REPRODUCTION.ipynb::fingerprint_file",
     "digest_strategy": "SHA-256 and MD5 streamed together in one read",
     "reuse": "in-kernel cache keyed by resolved path, size, mtime_ns, ctime_ns and inode; pass the same receipt to all audit chunks and manifest join",
     "trust_rule": "fingerprinted_unverified is not official verification; only verify_official_ecg_archive promotes it to verified",

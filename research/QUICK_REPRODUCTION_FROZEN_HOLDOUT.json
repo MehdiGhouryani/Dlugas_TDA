@@ -1,0 +1,150 @@
+{
+  "N": 12,
+  "feature_variant": [
+    "raw_centroid_TA",
+    "76320b4e6f0800d52c78f0b913e0e6e1319497c5b302aad18b7255b7e1969c57"
+  ],
+  "fits": 1,
+  "model": {
+    "model": "gradient_boosting",
+    "params": {
+      "max_depth": 3,
+      "n_estimators": 100
+    }
+  },
+  "overlapping_records": 0,
+  "scope": "exploratory_record_disjoint_frozen_holdout",
+  "task": "arrhythmia",
+  "test": {
+    "records": 81,
+    "rhythm_counts": {
+      "AF": 21,
+      "AFIB": 17,
+      "SB": 20,
+      "SR": 23
+    },
+    "table_sha256": "078e6bb21100c99a4573793a5bfaa3ba85632435a3d9bc12079d99aaa9131364"
+  },
+  "test_auc_class_1": 0.7436281859070466,
+  "test_metrics_by_positive_class": {
+    "0": {
+      "accuracy": 0.8024691358024691,
+      "f1": 0.5294117647058824,
+      "fn": 14,
+      "fp": 2,
+      "npv": 0.8,
+      "ppv": 0.8181818181818182,
+      "sensitivity": 0.391304347826087,
+      "specificity": 0.9655172413793104,
+      "tn": 56,
+      "tp": 9
+    },
+    "1": {
+      "accuracy": 0.8024691358024691,
+      "f1": 0.875,
+      "fn": 2,
+      "fp": 14,
+      "npv": 0.8181818181818182,
+      "ppv": 0.8,
+      "sensitivity": 0.9655172413793104,
+      "specificity": 0.391304347826087,
+      "tn": 9,
+      "tp": 56
+    }
+  },
+  "test_rhythm_auc_breakdown": {
+    "by_positive_rhythm": {
+      "AF": {
+        "auc_vs_sr": 0.7412008281573499,
+        "false_negatives": 1,
+        "positive_weight": 0.3620689655172414,
+        "records": 21,
+        "weighted_auc": 0.2683658170914543
+      },
+      "AFIB": {
+        "auc_vs_sr": 0.8414322250639388,
+        "false_negatives": 0,
+        "positive_weight": 0.29310344827586204,
+        "records": 17,
+        "weighted_auc": 0.2466266866566717
+      },
+      "SB": {
+        "auc_vs_sr": 0.6630434782608696,
+        "false_negatives": 1,
+        "positive_weight": 0.3448275862068966,
+        "records": 20,
+        "weighted_auc": 0.22863568215892058
+      }
+    },
+    "pooled_auc_from_groups": 0.7436281859070466,
+    "sr_false_positives": 14,
+    "sr_records": 23
+  },
+  "test_roc_class_1": {
+    "fpr": [
+      0,
+      0.043478260869565216,
+      0.043478260869565216,
+      0.08695652173913043,
+      0.08695652173913043,
+      0.13043478260869565,
+      0.13043478260869565,
+      0.17391304347826086,
+      0.17391304347826086,
+      0.2608695652173913,
+      0.2608695652173913,
+      0.34782608695652173,
+      0.34782608695652173,
+      0.391304347826087,
+      0.391304347826087,
+      0.5652173913043478,
+      0.5652173913043478,
+      0.6086956521739131,
+      0.6086956521739131,
+      0.6956521739130435,
+      0.6956521739130435,
+      1
+    ],
+    "tpr": [
+      0,
+      0,
+      0.08620689655172414,
+      0.08620689655172414,
+      0.3620689655172414,
+      0.3620689655172414,
+      0.39655172413793105,
+      0.39655172413793105,
+      0.4482758620689655,
+      0.4482758620689655,
+      0.6206896551724138,
+      0.6206896551724138,
+      0.8103448275862069,
+      0.8103448275862069,
+      0.8448275862068966,
+      0.8448275862068966,
+      0.9655172413793104,
+      0.9655172413793104,
+      0.9827586206896551,
+      0.9827586206896551,
+      1,
+      1
+    ]
+  },
+  "train": {
+    "records": 60,
+    "rhythm_counts": {
+      "AF": 16,
+      "AFIB": 13,
+      "SB": 16,
+      "SR": 15
+    },
+    "table_sha256": "7179ea7fd7432a8ef8ec011df60e58cdb44b80999f93ba6a3d699cb04a52b705"
+  },
+  "notebook_commit": "a4e7bbba5d3d3d78183122d0a9a801ddf436a83e",
+  "verification": {
+    "notebook_tests_passed": 73,
+    "overlap_rejected": true,
+    "independent_cross_validation_unchanged": true
+  },
+  "limitations": "The test records were excluded from fitting and come from a separate sample of the same source cohort. This is an exploratory holdout, not external validation."
+}

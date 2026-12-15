@@ -61,6 +61,7 @@
     "end_time_utc": "2026-12-12T03:17:56.42738+00:00",
     "duration_seconds": 88.108307,
     "exception": null,
-    "source_cells_match": "notebooks/DLUGAS_COHORT_AUDIT_RUNNER.ipynb"
+    "source_cells_match": "notebooks/DLUGAS_COHORT_AUDIT_RUNNER.ipynb",
+    "archive_commit": "48d70a6427c4ef0899356b725ccb8bdff7712578"
   }
 }

@@ -4,13 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "notebooks/DLUGAS_UNIFIED.ipynb"
+      - "notebooks/DLUGAS_ECG_TDA_REPRODUCTION.ipynb"
       - "tests/test_homcloud_integration.py"
       - "research/probe_ecg_general_position.py"
       - ".github/workflows/homcloud-integration.yml"
   pull_request:
     paths:
-      - "notebooks/DLUGAS_UNIFIED.ipynb"
+      - "notebooks/DLUGAS_ECG_TDA_REPRODUCTION.ipynb"
       - "tests/test_homcloud_integration.py"
       - "research/probe_ecg_general_position.py"
       - ".github/workflows/homcloud-integration.yml"

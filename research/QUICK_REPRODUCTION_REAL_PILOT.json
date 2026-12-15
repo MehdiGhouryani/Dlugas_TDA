@@ -1,0 +1,131 @@
+{
+  "source_notebook_commit": "d1bc3544b0e1f93f366a7437c765e82c48cc3028",
+  "scope": "official_data_engineering_pilot",
+  "official_input_size_and_md5_verified": true,
+  "physical_qc": {
+    "ok": 10646
+  },
+  "timing_screen": {
+    "aligned": 61,
+    "alignment_rejected": 18,
+    "incomplete": 21
+  },
+  "pilot_records": 10,
+  "rhythms": {
+    "AFIB": 5,
+    "SR": 5
+  },
+  "feature_status": {
+    "ok": 260
+  },
+  "matrices": 26,
+  "logistic_fold_checks": 390,
+  "gbm_afib": {
+    "N": 20,
+    "auc_class_1": {
+      "fold_mean": 0.5,
+      "fold_sd_sample": 0.0,
+      "pooled_oof": 0.5
+    },
+    "constant_score_folds": 5,
+    "fold_fits": 5,
+    "metrics_by_positive_class": {
+      "0": {
+        "accuracy": {
+          "mean": 0.5,
+          "sd_sample": 0.0
+        },
+        "f1": {
+          "mean": 0.5333333333333333,
+          "sd_sample": 0.2981423969999719
+        },
+        "npv": {
+          "mean": null,
+          "sd_sample": null
+        },
+        "ppv": {
+          "mean": null,
+          "sd_sample": null
+        },
+        "sensitivity": {
+          "mean": 0.8,
+          "sd_sample": 0.4472135954999579
+        },
+        "specificity": {
+          "mean": 0.2,
+          "sd_sample": 0.447213595499958
+        }
+      },
+      "1": {
+        "accuracy": {
+          "mean": 0.5,
+          "sd_sample": 0.0
+        },
+        "f1": {
+          "mean": 0.13333333333333333,
+          "sd_sample": 0.29814239699997197
+        },
+        "npv": {
+          "mean": null,
+          "sd_sample": null
+        },
+        "ppv": {
+          "mean": null,
+          "sd_sample": null
+        },
+        "sensitivity": {
+          "mean": 0.2,
+          "sd_sample": 0.447213595499958
+        },
+        "specificity": {
+          "mean": 0.8,
+          "sd_sample": 0.4472135954999579
+        }
+      }
+    },
+    "paper_reference": {
+      "N": 20,
+      "metrics": {
+        "accuracy": {
+          "mean": 0.946,
+          "sd": 0.006
+        },
+        "f1": {
+          "mean": 0.967,
+          "sd": 0.003
+        },
+        "npv": {
+          "mean": 0.813,
+          "sd": 0.018
+        },
+        "ppv": {
+          "mean": 0.975,
+          "sd": 0.004
+        },
+        "sensitivity": {
+          "mean": 0.959,
+          "sd": 0.004
+        },
+        "specificity": {
+          "mean": 0.88,
+          "sd": 0.019
+        }
+      }
+    },
+    "records": 10,
+    "scope": "ten screened AFIB/SR engineering records",
+    "spec": {
+      "model": "gradient_boosting",
+      "params": {
+        "max_depth": 3,
+        "n_estimators": 100
+      }
+    }
+  },
+  "limitations": [
+    "AFIB and SR only; task labels coincide on this subset",
+    "marker-screened sample; no accuracy inference or detector approval",
+    "unmodified baseline cloud violates General Position",
+    "Eight training records per fold cannot split with min_samples_leaf=10."
+  ]
+}

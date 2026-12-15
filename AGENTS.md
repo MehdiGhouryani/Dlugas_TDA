@@ -8,4 +8,4 @@ The previous notebook and original artifact are absent until explicitly supplied
 
 Run `python scripts/verify_evidence.py --bundle /private/path/audit_bundle.zip` when the local bundle is available and `python -m unittest discover -s tests -v` for changes to the research tooling. For numerical pipeline changes, use relevant parity and real-data checks; static compilation and smoke tests are not scientific validation. Preserve original policy identifiers and add new versioned cache dependencies when behavior changes.
 
-Current PH-tree result is synthetic feasibility only. Do not promote it to the production backend before comparing pair identity, representatives and downstream features on the same real ECG diagrams. Do not silently introduce jitter, adaptive rescue, imputation, a smaller model grid or a different estimator family.
+PH-tree has real-ECG pilot evidence and remains an explicitly exploratory backend. Production promotion requires independent marker and geometry validation. Do not silently introduce jitter, adaptive rescue, imputation, a smaller model grid or a different estimator family.
