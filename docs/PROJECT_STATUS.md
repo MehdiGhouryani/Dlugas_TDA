@@ -1,4 +1,53 @@
-# Current state — 2026-12-14
+# Current project state and handoff — 2026-12-16
+
+**Start here in a new conversation.** Main development notebook: [DLUGAS_UNIFIED.ipynb](../notebooks/DLUGAS_UNIFIED.ipynb). Read [AGENTS.md](../AGENTS.md), [DECISIONS.md](DECISIONS.md) and the relevant [experiments](../research/EXPERIMENTS.md) before editing.
+
+## Goal and working rules
+
+- Quickly obtain a defensible approximation of Dlugas (2024) using the official real ECG data, one standalone Python/Kaggle notebook, and compact diagnostic logs.
+- Keep working directly on `main` with small commits and tests. Report completed work, next step and approximate progress. Avoid expensive repeated full-cohort runs; recover private compatible checkpoints when possible.
+- Reproduction accuracy and engineering completion are separate. Rough engineering planning estimate: **80% done / 20% remaining** (not the historical weighted scientific estimate below, not a claim of paper results reproduced). Paper-level scientific validation and real model results remain open.
+
+## Current verified engineering baseline
+
+- Code baseline `fe5dcdd7426d8172ffb4296f06e317cb9edb707f`: both push workflows (Research tool tests and HomCloud PDGM integration) passed. Prior commit `4a4148e90e2b1b390ff85454bd9d17ddc3dd7d23` fixed verified local intake and assembled N=10,12,20 tables.
+- Default in notebooks is now `COHORT_RESEARCH` (not PILOT_10). It uses official-intake verification, physical QC, NeuroKit peaks with record-level DWT then CWT, canonical Alpha, experimental PH-tree, strict amplitude selection and raw-centroid T/A entropy. The research profile is deliberately separate from the approval-gated paper-text path. It is not an approved detector, geometry or production solver policy.
+- Kaggle executed the complete exploratory cohort scan. [Aggregate receipt](../research/COHORT_RESEARCH_KAGGLE_2026-12-16.json) preserves the final JSON from the user-supplied console output and its source-log SHA-256. The code baseline is consistent with the log but the exact notebook commit is not embedded in the log. No raw ECG, patient rows, private checkpoints or feature tables were supplied with the log or published. No independent rerun in this handoff.
+
+## Latest real-data run (Kaggle)
+
+Status `COHORT_RESEARCH_SCANNED`, `full_reproduction=false`. All 10,646 indexed/QC-eligible records accounted for; 0 remaining and 0 resumed. Internal reported elapsed time 7,658.888 s; Kaggle wall time 7,744.6 s (~2 h 9 min). GPU T4 x2 was listed by Kaggle, not proof of GPU acceleration.
+
+- Extracted feature artifacts: 7,355/10,646 (69.1%); DWT 6,821 and CWT 534.
+- Explicit marker unresolved 3,255; failed 36. Combined unresolved/missing 3,291. Do not double-count `method_unresolved` (already includes failures).
+
+| N | Model-ready | Coverage | Insufficient cycles | Global entropy negative component | Missing features |
+|---:|---:|---:|---:|---:|---:|
+| 10 | 6,969 | 65.46% | 322 | 64 | 3,291 |
+| 12 | 6,924 | 65.04% | 367 | 64 | 3,291 |
+| 20 | 6,775 | 63.64% | 517 | 63 | 3,291 |
+
+All three matrices are explicitly incomplete; each row of the table accounts for exactly 10,646 records. Coverage is strongly rhythm-dependent. N=20 examples (ready / cohort total): AFIB 367/1,780 (20.6%), AF 151/445 (33.9%), SVT 121/587 (20.6%), SB 2,899/3,889 (74.5%), SR 1,546/1,826 (84.7%), ST 1,324/1,568 (84.4%), SA 333/399 (83.5%), AT 28/121 (23.1%), AVNRT 1/16, AVRT 1/8, SAAWR 4/7. AFIB prevalence shifts from 16.7% in the eligible cohort to 5.4% in N=20 ready rows. Preserve raw labels and all denominators.
+
+**No real-cohort classification has run.** No measured paper-level F1, accuracy, ROC, tables or figures are available. The current optional GBDT diagnostic specifies AFIB N=20, arrhythmia N=12 and morphological_operational N=10 (48 total candidates, 16 per task); it is not the full 4,446-candidate / 22,230-fold grid. Its partial-matrix scores must not be presented as representative cohort performance or independent validation.
+
+## Next execution order (do not blindly rerun two hours)
+
+1. **Recover the prior Kaggle artifacts first.** If the old session still exists, copy the complete private `/kaggle/temp/dlugas/cohort_research` directory to durable private storage. Include audit, hashed run directories, records, features and tables/manifests; obtain the aggregate `dlugas_cohort_summary.json` separately. Restore via `cohort_research_dir`; keep the original source ZIP/workbook local or use verified intake. If only the pasted console log survives, record that limitation and do not claim resume is possible. The experimental path creates temporary PDGM files per record; it does **not** persist geometry for cross-policy reuse like the production-path cache.
+2. **Diagnose the coverage loss cheaply.** Read private per-record state reasons by rhythm and failure type. Start with a fixed small, rhythm-stratified sample, especially AFIB/SVT/AF/AT. Investigate the 36 exceptions and R peak failures separately from DWT/CWT onset failures; compare plausible candidate detectors, including the previously benchmarked WQRS 2010, without fabricating markers. Whole-record alignment currently requires complete finite onset arrays, equal counts, strict ordering and one peak per onset interval. Evaluate beat-level timing on independent annotations when available; completeness/count agreement alone is not validation.
+3. **Diagnose entropy and insufficient cycle cases.** Examine actual birth/death/persistence signs and scales on private diagnostics; distinguish floating-point effects from real invalid components and preserve invalid statuses. Do not clip negatives, silently impute, relax the strict amplitude threshold, add jitter or drop difficult records to force coverage. Separate any candidate method or author compatibility experiment under a versioned identity. Measure paired N-specific and rhythm-specific coverage and feature deltas; validate broader CBC/PH-tree representative parity and geometry limitations.
+4. **Run targeted classification only with explicit scope.** Once coverage is reviewed and private tables are restored, an optional selected-cohort GBDT diagnostic uses `cohort_run_target_gbdt=True` and `classification_diagnostic_acknowledged=True` in the same notebook. Leave both false for the default scan. Report class counts, exclusions, positive class, OOF metrics and signed deltas against the paper. If coverage remains biased, clearly label scores exploratory and do not optimize exclusions to obtain paper numbers.
+5. **Finish reproduction.** Improve defensible coverage, document remaining detector/geometry/entropy/cohort/SA-SI ambiguities, then execute the intended full candidate/grid and reconstruct paper tables/figures or explicitly report justified deviations. Compare with paper results using the declared task and metric contracts.
+
+## Important boundaries
+
+The source cohort has 10,646 records versus 10,605 in the paper; do not force a match by removing 41. Keep historical V18 and PILOT_10 receipts separate; original v1.0.5 executable and artifact remain unavailable. The 10-record same-diagram backend parity does not prove full-cohort correctness. No approval flags have changed. The public repository holds only source, tests, documents and aggregate evidence. Before engineering changes run `python -m unittest discover -s tests -v` and relevant pinned integration/parity checks. No model or numerical pipeline changes were made in this handoff.
+
+---
+
+# Historical status snapshots (not current)
+
+# State — 2026-12-14
 
 **60% complete, 40% remaining** under the previous weights. The new diagnostic reuses the ten pilot records. Full-cohort classification remains pending.
 
