@@ -1,0 +1,251 @@
+{
+  "provenance": {
+    "source": "User-supplied Kaggle console log; final JSON parsed verbatim (not independently rerun)",
+    "source_log_sha256": "b12c67f7231b39449a1f97b8fffe8f25e25654cb3436b7c246c8f476954649f4",
+    "review_date": "2026-12-16",
+    "notebook_reference": "fe5dcdd7426d8172ffb4296f06e317cb9edb707f",
+    "notebook_revision_verified_from_log": false,
+    "kaggle_reported_wall_seconds": 7744.6,
+    "private_artifacts_supplied": false
+  },
+  "summary": {
+    "scope": "unvalidated_cohort_research_v1",
+    "full_reproduction": false,
+    "status": "COHORT_RESEARCH_SCANNED",
+    "detector": "NeuroKit peaks; DWT then CWT; unvalidated",
+    "geometry": "canonical_alpha",
+    "backend": "PH-tree experimental",
+    "entropy_mode": "raw_centroid_TA",
+    "eligible": 10646,
+    "processed": 10646,
+    "resumed": 0,
+    "new_records": 10646,
+    "remaining": 0,
+    "expected_by_rhythm": {
+      "AFIB": 1780,
+      "SB": 3889,
+      "SA": 399,
+      "AF": 445,
+      "SR": 1826,
+      "ST": 1568,
+      "SVT": 587,
+      "AT": 121,
+      "AVNRT": 16,
+      "SAAWR": 7,
+      "AVRT": 8
+    },
+    "counts": {
+      "marker_unresolved": 3255,
+      "method_unresolved": 3291,
+      "features_extracted": 7355,
+      "method_dwt": 6821,
+      "method_cwt": 534,
+      "failed": 36
+    },
+    "by_rhythm": {
+      "AFIB": {
+        "marker_unresolved": 1324,
+        "method_unresolved": 1326,
+        "features_extracted": 454,
+        "method_dwt": 332,
+        "method_cwt": 122,
+        "failed": 2
+      },
+      "SB": {
+        "marker_unresolved": 715,
+        "method_unresolved": 715,
+        "features_extracted": 3174,
+        "method_dwt": 2996,
+        "method_cwt": 178
+      },
+      "SR": {
+        "features_extracted": 1655,
+        "method_dwt": 1623,
+        "marker_unresolved": 171,
+        "method_unresolved": 171,
+        "method_cwt": 32
+      },
+      "SVT": {
+        "marker_unresolved": 431,
+        "method_unresolved": 458,
+        "features_extracted": 129,
+        "method_cwt": 78,
+        "failed": 27,
+        "method_dwt": 51
+      },
+      "ST": {
+        "features_extracted": 1387,
+        "method_dwt": 1342,
+        "marker_unresolved": 177,
+        "method_unresolved": 181,
+        "method_cwt": 45,
+        "failed": 4
+      },
+      "AT": {
+        "marker_unresolved": 89,
+        "method_unresolved": 89,
+        "features_extracted": 32,
+        "method_cwt": 12,
+        "method_dwt": 20
+      },
+      "AF": {
+        "features_extracted": 175,
+        "method_dwt": 124,
+        "marker_unresolved": 267,
+        "method_unresolved": 270,
+        "method_cwt": 51,
+        "failed": 3
+      },
+      "SA": {
+        "marker_unresolved": 56,
+        "method_unresolved": 56,
+        "features_extracted": 343,
+        "method_cwt": 13,
+        "method_dwt": 330
+      },
+      "AVNRT": {
+        "marker_unresolved": 15,
+        "method_unresolved": 15,
+        "features_extracted": 1,
+        "method_cwt": 1
+      },
+      "SAAWR": {
+        "features_extracted": 4,
+        "method_dwt": 3,
+        "marker_unresolved": 3,
+        "method_unresolved": 3,
+        "method_cwt": 1
+      },
+      "AVRT": {
+        "marker_unresolved": 7,
+        "method_unresolved": 7,
+        "features_extracted": 1,
+        "method_cwt": 1
+      }
+    },
+    "model_ready_by_N_and_rhythm": {
+      "10": {
+        "SB": 2983,
+        "SR": 1587,
+        "ST": 1350,
+        "AFIB": 396,
+        "AF": 156,
+        "SVT": 126,
+        "SA": 335,
+        "AT": 30,
+        "SAAWR": 4,
+        "AVNRT": 1,
+        "AVRT": 1
+      },
+      "12": {
+        "SB": 2960,
+        "SR": 1576,
+        "ST": 1347,
+        "AFIB": 389,
+        "AF": 155,
+        "SVT": 126,
+        "SA": 335,
+        "AT": 30,
+        "SAAWR": 4,
+        "AVNRT": 1,
+        "AVRT": 1
+      },
+      "20": {
+        "SB": 2899,
+        "SR": 1546,
+        "ST": 1324,
+        "AFIB": 367,
+        "AF": 151,
+        "SVT": 121,
+        "SA": 333,
+        "AT": 28,
+        "SAAWR": 4,
+        "AVNRT": 1,
+        "AVRT": 1
+      }
+    },
+    "coverage_by_N_and_rhythm": {
+      "10": {
+        "AFIB": 0.22247191011235956,
+        "SB": 0.7670352275649267,
+        "SA": 0.8395989974937343,
+        "AF": 0.350561797752809,
+        "SR": 0.8691128148959474,
+        "ST": 0.860969387755102,
+        "SVT": 0.21465076660988075,
+        "AT": 0.24793388429752067,
+        "AVNRT": 0.0625,
+        "SAAWR": 0.5714285714285714,
+        "AVRT": 0.125
+      },
+      "12": {
+        "AFIB": 0.21853932584269664,
+        "SB": 0.761121110825405,
+        "SA": 0.8395989974937343,
+        "AF": 0.34831460674157305,
+        "SR": 0.8630887185104053,
+        "ST": 0.8590561224489796,
+        "SVT": 0.21465076660988075,
+        "AT": 0.24793388429752067,
+        "AVNRT": 0.0625,
+        "SAAWR": 0.5714285714285714,
+        "AVRT": 0.125
+      },
+      "20": {
+        "AFIB": 0.20617977528089887,
+        "SB": 0.7454358446901517,
+        "SA": 0.8345864661654135,
+        "AF": 0.3393258426966292,
+        "SR": 0.8466593647316539,
+        "ST": 0.8443877551020408,
+        "SVT": 0.2061328790459966,
+        "AT": 0.23140495867768596,
+        "AVNRT": 0.0625,
+        "SAAWR": 0.5714285714285714,
+        "AVRT": 0.125
+      }
+    },
+    "elapsed_seconds": 7658.888,
+    "limitations": [
+      "No beat-level reference validation",
+      "Missing records remain explicit; no imputation",
+      "PH-tree parity established only on ten pilot records",
+      "No classification until coverage is reviewed"
+    ],
+    "matrices": {
+      "10": {
+        "qc_eligible": 10646,
+        "model_ready": 6969,
+        "complete_for_N": false,
+        "status_counts": {
+          "ok": 6969,
+          "insufficient_cycles": 322,
+          "global_entropy_negative_component": 64,
+          "feature_missing": 3291
+        }
+      },
+      "12": {
+        "qc_eligible": 10646,
+        "model_ready": 6924,
+        "complete_for_N": false,
+        "status_counts": {
+          "ok": 6924,
+          "insufficient_cycles": 367,
+          "global_entropy_negative_component": 64,
+          "feature_missing": 3291
+        }
+      },
+      "20": {
+        "qc_eligible": 10646,
+        "model_ready": 6775,
+        "complete_for_N": false,
+        "status_counts": {
+          "ok": 6775,
+          "insufficient_cycles": 517,
+          "global_entropy_negative_component": 63,
+          "feature_missing": 3291
+        }
+      }
+    }
+  }
+}
