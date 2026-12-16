@@ -1,6 +1,37 @@
 # Canonical notebook
 
-Open [DLUGAS_UNIFIED.ipynb](DLUGAS_UNIFIED.ipynb) in a fresh Python 3.12 Jupyter kernel with Internet enabled and run all cells. The default notebook profile PILOT_10 installs missing pinned packages in a temporary directory, checks official downloads, audits raw Lead II, checks marker coverage on 100 randomly sampled records, computes strict CBC features for the balanced 10-record pilot, compares them with PH-tree on identical diagrams and checks logistic regression across all 26 N values. The first run can take several minutes. The local official/ and autopilot/ directories are private. On Kaggle these are placed under /kaggle/temp/dlugas and can disappear when the session ends. Only share dlugas_pilot_summary.json.
+Open [DLUGAS_UNIFIED.ipynb](DLUGAS_UNIFIED.ipynb) in a fresh Python/Kaggle kernel with Internet enabled (or provide verified local official inputs). Read [current project status](../docs/PROJECT_STATUS.md) before running. This is the only active full-reproduction notebook.
+
+## Current default: COHORT_RESEARCH
+
+In notebook kernels the default `CONFIG['profile']` is `COHORT_RESEARCH`. Run All performs verified official intake/QC, research-only NeuroKit peaks with DWT then CWT onset fallback, ordered Alpha, experimental PH-tree and strict raw-centroid features for N=10,12,20. The default soft time budget is 21,600 s; `cohort_record_limit` bounds new records, not resumed records. Seed 2024 fixes processing order. The latest Kaggle execution scanned all 10,646 records (~2 h 9 min wall time) with incomplete feature matrices and no classification. See [aggregate receipt](../research/COHORT_RESEARCH_KAGGLE_2026-12-16.json). Neither detector nor geometry nor PH-tree is scientifically approved; this path is separate from the gated paper-text pipeline.
+
+### Preserve results before stopping Kaggle
+
+The default `cohort_research_dir` is `/kaggle/temp/dlugas/cohort_research`. It contains audit, identity-hashed work directories and private record/feature/table artifacts. Copy the entire directory into private durable storage before ending the session; temporary and working files are not guaranteed to survive. For example, while the original session is alive:
+
+```python
+import shutil
+shutil.make_archive('/kaggle/working/dlugas_cohort_private', 'zip',
+                    '/kaggle/temp/dlugas', 'cohort_research')
+```
+
+Download the archive privately or store it as a restricted Kaggle dataset/output; never commit it. Save the separate `dlugas_cohort_summary.json` aggregate. In a new session restore the directory to a writable location and set `CONFIG['cohort_research_dir']` to it. Source digests, algorithm fingerprint and dependency versions must match for resume; changed behavior must create a distinct identity. In this research path PDGM files are temporary; the persistent geometry cache described under batch chunks is for the gated production path, not this scan. If the previous session and artifacts are gone, the aggregate log alone cannot restore features.
+
+### Optional diagnostic GBDT
+
+Only after reviewing N/rhythm coverage, and ideally after improving the coverage imbalance, enable both flags in the same CONFIG:
+```python
+CONFIG.update({
+    'cohort_run_target_gbdt': True,
+    'classification_diagnostic_acknowledged': True,
+})
+```
+The three targets are AFIB N20, arrhythmia N12 and morphological_operational N10 (48 candidates total). The available matrices and their manifests are verified; selected-cohort scores do not establish full-cohort accuracy or independent clinical validation. Both flags default to false. The paper grid is separate; no real classification has been measured yet.
+
+## Historical engineering pilot: PILOT_10
+
+To reproduce the ten-record pilot, explicitly set `CONFIG['profile'] = 'PILOT_10'`. Use Python 3.12 for the pinned integration environment. It installs missing pinned packages, checks official downloads and raw Lead-II QC, tests marker coverage on 100 random records, computes strict CBC features for the balanced ten-record pilot, compares with PH-tree on identical diagrams and checks logistic regression across 26 N values. A fresh run can take several minutes. The official/ and autopilot/ directories are private. Share only aggregate `dlugas_pilot_summary.json`.
 
 For the independent rebuild check, set `pilot_geometry_probe` to `True` in CONFIG. This adds ten fresh unperturbed builds plus 60 cached perturbation trials. A failed zero-noise control returns PILOT_PARTIAL even when the cached tables pass. The default pilot measures same-diagram parity only. See [experiment details](../research/EXPERIMENTS.md#e03-downstream-control-and-e04-detector-substitution).
 
@@ -34,7 +65,7 @@ CONFIG.update({
 })
 ```
 
-Set these options in CONFIG before running all cells. For verified local inputs, set `download_official_inputs=False` and provide both `diagnostics_path` and `ecg_archive_path`. Set `build_batch_manifest=True` only when an independently validated marker JSON is available; `require_complete_marker_coverage=True` blocks a partial marker join. The default remains preflight-only. TDA and classification stages enforce the configured package pins and record CPU, RAM and free-disk diagnostics. A stable `run_id` resumes the stage ledger; record-level caches and classification checkpoints remain the authoritative computational resume mechanism.
+Set these options in CONFIG before running all cells. For verified local inputs, set `download_official_inputs=False` and provide both `diagnostics_path` and `ecg_archive_path`. Set `build_batch_manifest=True` only when an independently validated marker JSON is available; `require_complete_marker_coverage=True` blocks a partial marker join. In SMOKE mode with no selected stages the run remains preflight-only. TDA and classification stages enforce the configured package pins and record CPU, RAM and free-disk diagnostics. A stable `run_id` resumes the stage ledger; record-level caches and classification checkpoints remain the authoritative computational resume mechanism.
 
 ## Fiducial reference benchmark
 
@@ -46,7 +77,7 @@ To run the real-ECG geometry sensitivity experiment, set `run_geometry_sensitivi
 
 ## Three-record General Position experiment
 
-Three private 5,000×12 Chapman CSVs have now been cross-checked against the Version 18 record audit: one AF contrast record and the two SB marker-disagreement records (samples 15 and 16). Their Lead-II values are finite and nonconstant, and recomputed normalized-median baselines agree with the historical audit to within 6.4e-9. The files are deliberately not committed to this repository. Use the private three-record input bundle and [the run guide](../docs/GENERAL_POSITION_3RECORD_RUN.md) to attach them to Kaggle and run only the exploratory sensitivity stage. The actual HomCloud sensitivity experiment is still pending.
+Three private 5,000×12 Chapman CSVs have now been cross-checked against the Version 18 record audit: one AF contrast record and the two SB marker-disagreement records (samples 15 and 16). Their Lead-II values are finite and nonconstant, and recomputed normalized-median baselines agree with the historical audit to within 6.4e-9. The files are deliberately not committed to this repository. Use the private three-record input bundle and [the run guide](../docs/GENERAL_POSITION_3RECORD_RUN.md) to attach them to Kaggle and run only the exploratory sensitivity stage. The subsequent [three-record sensitivity result](../docs/GENERAL_POSITION_3RECORD_RUN.md) is historical research evidence; the General Position approval gate remains open.
 
 ## Source-data quality audit
 
