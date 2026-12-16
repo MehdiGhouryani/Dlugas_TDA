@@ -1,24 +1,23 @@
 # Dlugas ECG / TDA reproduction
 
 
-[گزارش فارسی اجرای آزمایشی](docs/Dlugas_Pilot_FA.pdf) · [نوت‌بوک اجراشده با نمودار و خروجی](notebooks/runs/2026-12-14/DLUGAS_PILOT_EXECUTED.ipynb)
+**برای ادامه در چت جدید ابتدا [وضعیت پروژه و دستور ادامه](docs/PROJECT_STATUS.md) و [AGENTS.md](AGENTS.md) را بخوانید.**
 
-بازتولید قابل‌ردیابی مقالهٔ Dlugas (2024)، با هدف اجرای تمام مراحل در **یک نوت‌بوک مستقل Python/Kaggle**.
+هدف: بازتولید قابل‌ردیابی مقالهٔ Dlugas (2024) با **یک نوت‌بوک مستقل Python/Kaggle**.
 
-**آزمایش ترتیب ثابت** — با فعال‌کردن `pilot_canonical_alpha` در نوت‌بوک، [۲۰ بازسازی مستقل](research/CHAPMAN_CANONICAL_ALPHA.json) روی ۱۰ رکورد بدون اختلاف ویژگی انجام شد. این گزینه هنوز آزمایشی است.
+- [نوت‌بوک اصلی و فعال](notebooks/DLUGAS_UNIFIED.ipynb) — پروفایل پیش‌فرض داخل Jupyter/Kaggle: `COHORT_RESEARCH`؛ دانلود/ورودی رسمی، کنترل کیفیت و استخراج اکتشافی ویژگی‌ها.
+- [خلاصهٔ آخرین اجرای Kaggle](research/COHORT_RESEARCH_KAGGLE_2026-12-16.json) — بررسی ۱۰٬۶۴۶/۱۰٬۶۴۶ رکورد در حدود ۲ ساعت و ۹ دقیقه؛ ۷٬۳۵۵ رکورد با خروجی ویژگی؛ N=10: ۶٬۹۶۹، N=12: ۶٬۹۲۴، N=20: ۶٬۷۷۵ رکورد قابل مدل‌سازی. پوشش بین ریتم‌ها نامتوازن است؛ **طبقه‌بندی کامل انجام نشده است**.
+- [راهنمای اجرا و ذخیرهٔ خصوصی checkpoint](notebooks/README.md) — قبل از اجرای دوباره، خروجی اجرای قبلی را بازیابی کنید. اینترنت و دریافت حدود ۷۵۶ مگابایت دادهٔ رسمی برای اجرای تازه لازم است.
+- [گزارش فارسی اجرای آزمایشی](docs/Dlugas_Pilot_FA.pdf) · [نوت‌بوک آزمایشی اجراشده](notebooks/runs/2026-12-14/DLUGAS_PILOT_EXECUTED.ipynb) — شواهد تاریخی، نه نوت‌بوک فعال.
 
-**روش پیش‌فرض** — [آزمون بازسازی مستقل](docs/PROJECT_STATUS.md) نشان داد که حتی با ورودی ثابت، برخی ویژگی‌ها پس از ساخت دوبارهٔ نمودار تغییر می‌کنند. برای بررسی این مورد در پیکربندی نوت‌بوک مقدار `pilot_geometry_probe` را `True` بگذارید. اجرای آزمایشی با این کنترل به وضعیت `PILOT_PARTIAL` رسید.
-
-**اجرای آزمایشی با یک دستور** — [نوت‌بوک اصلی](notebooks/DLUGAS_UNIFIED.ipynb) را در کرنل تازهٔ Python 3.12 با اینترنت فعال باز کنید و Run All را بزنید. در اجرای اول حدود ۷۵۶ مگابایت دادهٔ رسمی و در صورت نیاز بسته‌های پایتون دریافت می‌شوند.
-
-[گزارش اجرای واقعی](research/OFFICIAL_PILOT_10.json) شامل بررسی ۱۰٬۶۴۶ رکورد، بررسی پوشش نشانه‌ها در ۱۰۰ رکورد تصادفی، مقایسهٔ CBC و PH-tree روی ۱۰ رکورد و آزمون ۲۶ جدول است. تنها ۶۱ رکورد از ۱۰۰ رکورد تصادفی شرط کامل‌بودن و هم‌ترازی نشانه‌ها را داشتند. وضعیت PILOT_COMPLETE فقط پایان این آزمایش را نشان می‌دهد. زمان‌های تشخیص‌داده‌شده هنوز اعتبارسنجی مستقل نشده‌اند. بازتولید کامل جدول‌ها و شکل‌های مقاله باقی است.
+پروفایل اکتشافی از NeuroKit DWT/CWT، Canonical Alpha و PH-tree استفاده می‌کند؛ هیچ‌یک به تأیید علمی مسیر اصلی ارتقا نیافته‌اند. `COHORT_RESEARCH_SCANNED` فقط تکمیل بررسی رکوردهاست، نه بازتولید مقاله. برای آزمایش قبلی ده‌رکوردی `PILOT_10` را انتخاب کنید.
 
 The uploaded audit bundle reports a successful 22-record TDA pilot, partial features at N≥12, and no real classification run. The old executable notebook and its original run artifact have **not** been supplied in this workspace. Their reported results are preserved as historical evidence, not presented as independently rerun results.
 
 ## Start here
 
-- [Development notebook](notebooks/DLUGAS_UNIFIED.ipynb) — current implementation for TDA, features, cache and diagnostic classification; see current limitations. Full-grid RF/GBM fits share exact seeded tree prefixes; the 4,446-candidate grid and 22,230 fold evaluations are unchanged.
-- [Official cohort audit runner](notebooks/DLUGAS_COHORT_AUDIT_RUNNER.ipynb) — dedicated Kaggle intake and physical Lead-II QC runner.
+- [Canonical development notebook](notebooks/DLUGAS_UNIFIED.ipynb) — current implementation for TDA, features, cache and diagnostic classification; see current limitations. Full-grid RF/GBM fits share exact seeded tree prefixes; the 4,446-candidate grid and 22,230 fold evaluations are unchanged.
+- [Official cohort audit runner](notebooks/DLUGAS_COHORT_AUDIT_RUNNER.ipynb) — retained as a historical/dedicated QC-only utility; not a second full-reproduction notebook.
 - [Executed cohort audit snapshot](notebooks/runs/2026-12-12/DLUGAS_COHORT_AUDIT_RUNNER_EXECUTED.ipynb) — the uploaded, output-bearing Kaggle notebook, preserved separately from the clean source.
 - [Version 18 audit archive receipt](research/archive/version18/README.md) — checksums, findings and public-repository handling.
 - [Cohort QC run summary](research/COHORT_AUDIT_RUN_2026-12-12.json) — aggregate execution metrics and provenance notes.
@@ -65,7 +64,7 @@ Paper: [Electrocardiogram arrhythmia detection with novel signal processing and 
 
 Author source: [hdlugas/ekg_tda_arrhythmia_detection](https://github.com/hdlugas/ekg_tda_arrhythmia_detection), reviewed at commit 53ba479bb3f677de6244d615a0e2f6dfcbbe5a77.
 
-Source data: official Figshare release metadata identifies 10,646 indexed records. The paper reports 10,605 non-empty Lead II signals. A historical aggregate QC file reports 10,646/10,646 passing, but it does not retain the archive digest receipt or record-level manifest; the source registry records the 754,581,129-byte ECGData.zip as not fully downloaded/MD5-verified. Treat both archive integrity and cohort membership as unresolved until the exact bytes and per-record manifest are revalidated. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
+Source data: official Figshare release metadata identifies 10,646 indexed records. The paper reports 10,605 non-empty Lead II signals. A historical aggregate QC file reports 10,646/10,646 passing, but it does not retain the archive digest receipt or record-level manifest; the source registry records the 754,581,129-byte ECGData.zip as not fully downloaded/MD5-verified. Later pilot/cohort research runs passed the notebook's pinned official-input checks, but the latest attached console summary does not supply exact archive receipts or per-record manifests. Keep the historical registry separate from those execution reports; paper cohort membership remains unresolved. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
 
 This repository is public. It stores code, method decisions, small aggregate evidence and non-sensitive execution snapshots. ECG archives, workbook patient metadata, record-level audit CSVs, runtime caches and large outputs stay outside Git. The Version 18 archive receipt and aggregate findings are committed; the per-record CSV remains local and is identified only by its SHA-256. No patient-level Diagnostics rows, ECG filenames, or private conversation transcript are committed.
 
