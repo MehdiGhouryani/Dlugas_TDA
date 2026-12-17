@@ -10,8 +10,6 @@ Run `python scripts/verify_evidence.py --bundle /private/path/audit_bundle.zip` 
 
 PH-tree has real same-diagram parity on ten selected pilot ECGs, not full-cohort validation. Do not promote it to the production backend before comparing pair identity, representatives and downstream features on the same real ECG diagrams. Do not silently introduce jitter, adaptive rescue, imputation, a smaller model grid or a different estimator family.
 
-## Current continuation (2026-12-16)
+## Current continuation (2026-12-18)
 
-The canonical notebook is `notebooks/DLUGAS_UNIFIED.ipynb`; its default notebook profile is `COHORT_RESEARCH`. The full exploratory 10,646-record scan was reported by the user in Kaggle, with incomplete and rhythm-biased N=10,12,20 matrices. Read `research/COHORT_RESEARCH_KAGGLE_2026-12-16.json`. No real-cohort classification has run. Do not start the same expensive scan again without checking for compatible private artifacts; the console aggregate cannot recover them. The exploratory profile is separate from the scientific approval-gated paper-text path and does not approve a detector, geometry policy or backend.
-
-First diagnose marker failure reasons and negative persistence entropy on a small rhythm-stratified sample, measure paired coverage and validate method changes. Preserve the baseline and all denominators. Only after reviewing coverage may opt-in diagnostic GBDT be run; it is not full reproduction. For the next session use the ordered action plan in PROJECT_STATUS.md. Keep the private cohort directory out of public Git.
+Read the PAPER_05 handoff first. Three fixed diagnostics are available from an external run. Its search is blocked and its source is missing. Keep the canonical notebook as the historical baseline until source reconciliation. Run python scripts/audit_paper05.py for aggregate checks. Never commit private exports.

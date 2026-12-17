@@ -1,3 +1,5 @@
+> **2026-12-18** · This is the earlier baseline. The external PAPER_05 run is documented in [the handoff](../docs/PROJECT_STATUS.md). Its source was not in the results ZIP.
+
 # Canonical notebook
 
 Open [DLUGAS_UNIFIED.ipynb](DLUGAS_UNIFIED.ipynb) in a fresh Python/Kaggle kernel with Internet enabled (or provide verified local official inputs). Read [current project status](../docs/PROJECT_STATUS.md) before running. This is the only active full-reproduction notebook.

@@ -105,3 +105,7 @@ The author feature export is 6N+14; model scripts remove per-cycle death columns
 The `COHORT_RESEARCH` implementation on main (code baseline `fe5dcdd7426d8172ffb4296f06e317cb9edb707f`) is an explicitly unvalidated research-only path, distinct from D033's approval-gated paper-text mode. The user-supplied Kaggle log records all 10,646 eligible records scanned; see [aggregate evidence](../research/COHORT_RESEARCH_KAGGLE_2026-12-16.json). No scientific approval is implied by scan completion. Keep strict paper amplitude selection, raw-centroid entropy definition, explicit missing states, original rhythm labels and coverage denominators. D006, D007, D010–D012, D023 and D033 remain open or in force as applicable.
 
 The optional targeted GBDT screen requires explicit coverage acknowledgment, verifies partial-matrix receipts, and remains selected-cohort diagnostic only. No real-cohort classifier result was produced by the supplied run. Prioritize private artifact recovery and paired coverage/error investigation before a repeat cohort scan; version any proposed detector or entropy change rather than silently replacing the baseline.
+
+## 2026-12-18 — PAPER_05
+
+Use the terminal BLOCKED status over the partial grid counter. Keep external fixed GBDT results separate from model selection. No winner, exact pooled confusion matrix or ROC trace is identifiable from these aggregates. Preserve both positive labels.

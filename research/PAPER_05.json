@@ -1,0 +1,553 @@
+{
+  "sha256": "0d39eaea59a35eee88ae95999ae14157fc5667a55660a09deb1b8b4f4a0f07cb",
+  "models": {
+    "afib": {
+      "N": 20,
+      "auc_oof": 0.9671447883506479,
+      "coverage_0_1": [
+        0.86476,
+        0.7427
+      ],
+      "excluded": 1657,
+      "majority_accuracy": 0.8529313605517855,
+      "positive": {
+        "0": {
+          "accuracy": 0.924798,
+          "delta_accuracy": -0.021202,
+          "delta_f1": -0.01131,
+          "f1": 0.95569,
+          "ppv": 0.96075,
+          "sensitivity": 0.950697,
+          "specificity": 0.774605
+        },
+        "1": {
+          "accuracy": 0.924798,
+          "delta_accuracy": -0.021202,
+          "delta_f1": -0.215398,
+          "f1": 0.751602,
+          "ppv": 0.730237,
+          "sensitivity": 0.774605,
+          "specificity": 0.950697
+        }
+      },
+      "ready": 8989,
+      "source_0_1": [
+        8866,
+        1780
+      ],
+      "status": "DIAGNOSTIC_ONLY",
+      "used_0_1": [
+        7667,
+        1322
+      ]
+    },
+    "arrhythmia": {
+      "N": 12,
+      "auc_oof": 0.9848131648917277,
+      "coverage_0_1": [
+        0.92333,
+        0.85193
+      ],
+      "excluded": 1446,
+      "majority_accuracy": 0.8167391304347826,
+      "positive": {
+        "0": {
+          "accuracy": 0.97413,
+          "delta_accuracy": 0.02813,
+          "delta_f1": 0.088888,
+          "f1": 0.927888,
+          "ppv": 0.948797,
+          "sensitivity": 0.908075,
+          "specificity": 0.988954
+        },
+        "1": {
+          "accuracy": 0.97413,
+          "delta_accuracy": 0.02813,
+          "delta_f1": 0.145238,
+          "f1": 0.984238,
+          "ppv": 0.979575,
+          "sensitivity": 0.988954,
+          "specificity": 0.908075
+        }
+      },
+      "ready": 9200,
+      "source_0_1": [
+        1826,
+        8820
+      ],
+      "status": "DIAGNOSTIC_ONLY",
+      "used_0_1": [
+        1686,
+        7514
+      ]
+    },
+    "morphological_operational": {
+      "N": 10,
+      "auc_oof": 0.9681241886281562,
+      "coverage_0_1": [
+        0.90128,
+        0.80077
+      ],
+      "excluded": 1389,
+      "majority_accuracy": 0.7090850167440855,
+      "positive": {
+        "0": {
+          "accuracy": 0.921464,
+          "delta_accuracy": 0.000464,
+          "delta_f1": 0.001517,
+          "f1": 0.944517,
+          "ppv": 0.946198,
+          "sensitivity": 0.942869,
+          "specificity": 0.869292
+        },
+        "1": {
+          "accuracy": 0.921464,
+          "delta_accuracy": 0.000464,
+          "delta_f1": -0.07738,
+          "f1": 0.86562,
+          "ppv": 0.862117,
+          "sensitivity": 0.869292,
+          "specificity": 0.942869
+        }
+      },
+      "ready": 9257,
+      "source_0_1": [
+        7283,
+        3363
+      ],
+      "status": "DIAGNOSTIC_ONLY",
+      "used_0_1": [
+        6564,
+        2693
+      ]
+    }
+  },
+  "final": {
+    "status": "COHORT_RESEARCH_SCANNED",
+    "one_pass_status": "DIAGNOSTIC_COMPLETE",
+    "grid_status": "BLOCKED",
+    "processed": 10646,
+    "resumed": 0,
+    "remaining": 0,
+    "counts": {
+      "features_extracted": 9790,
+      "method_observed_union": 958,
+      "method_hamilton_cwt": 1073,
+      "method_dwt": 6821,
+      "method_hamilton_observed_union": 362,
+      "method_cwt": 534,
+      "marker_unresolved": 856,
+      "method_unresolved": 856,
+      "method_hamilton_dwt": 42
+    },
+    "full_reproduction": false
+  },
+  "grid": {
+    "success": 1880,
+    "total": 4446,
+    "failed": 0,
+    "pending": 2566
+  },
+  "threshold_probe": {
+    "policy": "train_prevalence_v1",
+    "positive_1": {
+      "accuracy": 0.9227946961410781,
+      "f1": 0.7736277964066836,
+      "ppv": 0.6801639222291396,
+      "sensitivity": 0.8971440823327615,
+      "specificity": 0.9272197657616742
+    },
+    "thresholds": [
+      0.146989292170769,
+      0.146989292170769,
+      0.1471283548880545,
+      0.1471283548880545,
+      0.1471078976640712
+    ]
+  },
+  "versions": {
+    "PyWavelets": [
+      "1.9.0",
+      "1.8.0"
+    ],
+    "numpy": [
+      "2.3.5",
+      "2.1.3"
+    ]
+  },
+  "penalty_warnings": 750,
+  "reference": {
+    "afib": {
+      "N": 20,
+      "metrics": {
+        "f1": {
+          "mean": 0.967,
+          "sd": 0.003
+        },
+        "accuracy": {
+          "mean": 0.946,
+          "sd": 0.006
+        },
+        "sensitivity": {
+          "mean": 0.959,
+          "sd": 0.004
+        },
+        "specificity": {
+          "mean": 0.88,
+          "sd": 0.019
+        },
+        "ppv": {
+          "mean": 0.975,
+          "sd": 0.004
+        },
+        "npv": {
+          "mean": 0.813,
+          "sd": 0.018
+        }
+      }
+    },
+    "arrhythmia": {
+      "N": 12,
+      "metrics": {
+        "f1": {
+          "mean": 0.839,
+          "sd": 0.011
+        },
+        "accuracy": {
+          "mean": 0.946,
+          "sd": 0.003
+        },
+        "sensitivity": {
+          "mean": 0.815,
+          "sd": 0.019
+        },
+        "specificity": {
+          "mean": 0.974,
+          "sd": 0.002
+        },
+        "ppv": {
+          "mean": 0.866,
+          "sd": 0.009
+        },
+        "npv": {
+          "mean": 0.962,
+          "sd": 0.004
+        }
+      }
+    },
+    "morphological_operational": {
+      "N": 10,
+      "metrics": {
+        "f1": {
+          "mean": 0.943,
+          "sd": 0.004
+        },
+        "accuracy": {
+          "mean": 0.921,
+          "sd": 0.006
+        },
+        "sensitivity": {
+          "mean": 0.955,
+          "sd": 0.004
+        },
+        "specificity": {
+          "mean": 0.847,
+          "sd": 0.013
+        },
+        "ppv": {
+          "mean": 0.932,
+          "sd": 0.005
+        },
+        "npv": {
+          "mean": 0.896,
+          "sd": 0.009
+        }
+      }
+    }
+  },
+  "archive": {
+    "zip_sha256": "be5c89283d232b3f1ce289b091c7bf605f1fe4041ef105f5adbfe8a769757b8f",
+    "grid": {
+      "reason": "Result files differ in cohort, folds or implementation",
+      "status": "BLOCKED"
+    },
+    "partial": "PARTIAL",
+    "jobs": 78,
+    "common": {
+      "AF": 319,
+      "AFIB": 1280,
+      "AT": 85,
+      "AVNRT": 15,
+      "AVRT": 6,
+      "SA": 364,
+      "SAAWR": 6,
+      "SB": 3251,
+      "SR": 1624,
+      "ST": 1412,
+      "SVT": 453
+    },
+    "source": {
+      "AF": 445,
+      "AFIB": 1780,
+      "AT": 121,
+      "AVNRT": 16,
+      "AVRT": 8,
+      "SA": 399,
+      "SAAWR": 7,
+      "SB": 3889,
+      "SR": 1826,
+      "ST": 1568,
+      "SVT": 587
+    },
+    "fixed": {
+      "afib": {
+        "identity": {
+          "N": 20,
+          "algorithm": "2b1692fd30e8b82cc8bf02d99f7a1793c61f421dde88f4f3705a5c4a205fca1d",
+          "numpy": "2.1.3",
+          "scipy": "1.17.0",
+          "scope": "selected_cohort_fixed_gbdt_v1",
+          "seed": 1,
+          "sklearn": "1.8.0",
+          "spec": {
+            "model": "gradient_boosting",
+            "params": {
+              "max_depth": 5,
+              "n_estimators": 500
+            }
+          },
+          "table": "030e52583e1a9f9541455e06e1ea2bd100b977d48dd920c37fa90357f82181f4",
+          "task": "afib"
+        },
+        "fold_metrics": {
+          "0": {
+            "accuracy": {
+              "mean": 0.9247982207399182,
+              "sd_sample": 0.007494001548479971
+            },
+            "f1": {
+              "mean": 0.9556898110662868,
+              "sd_sample": 0.004352454185681888
+            },
+            "npv": {
+              "mean": 0.7302371948022173,
+              "sd_sample": 0.01984008088682852
+            },
+            "ppv": {
+              "mean": 0.9607496558499221,
+              "sd_sample": 0.006544862748948925
+            },
+            "sensitivity": {
+              "mean": 0.9506971783730549,
+              "sd_sample": 0.0035710326465434156
+            },
+            "specificity": {
+              "mean": 0.7746054888507719,
+              "sd_sample": 0.03847463807912248
+            }
+          },
+          "1": {
+            "accuracy": {
+              "mean": 0.9247982207399182,
+              "sd_sample": 0.007494001548479971
+            },
+            "f1": {
+              "mean": 0.7516023562857302,
+              "sd_sample": 0.02700940070779853
+            },
+            "npv": {
+              "mean": 0.9607496558499221,
+              "sd_sample": 0.006544862748948925
+            },
+            "ppv": {
+              "mean": 0.7302371948022173,
+              "sd_sample": 0.01984008088682852
+            },
+            "sensitivity": {
+              "mean": 0.7746054888507719,
+              "sd_sample": 0.03847463807912248
+            },
+            "specificity": {
+              "mean": 0.9506971783730549,
+              "sd_sample": 0.0035710326465434156
+            }
+          }
+        },
+        "auc": {
+          "fold_mean": 0.9672200639500801,
+          "fold_sd_sample": 0.002467127419261708,
+          "pooled_oof": 0.9671447883506479
+        }
+      },
+      "arrhythmia": {
+        "identity": {
+          "N": 12,
+          "algorithm": "2b1692fd30e8b82cc8bf02d99f7a1793c61f421dde88f4f3705a5c4a205fca1d",
+          "numpy": "2.1.3",
+          "scipy": "1.17.0",
+          "scope": "selected_cohort_fixed_gbdt_v1",
+          "seed": 1,
+          "sklearn": "1.8.0",
+          "spec": {
+            "model": "gradient_boosting",
+            "params": {
+              "max_depth": 5,
+              "n_estimators": 500
+            }
+          },
+          "table": "ae6086189a4352ec65956da6de73b4cc7a534d7f3768201ec64a7e0ee985236a",
+          "task": "arrhythmia"
+        },
+        "fold_metrics": {
+          "0": {
+            "accuracy": {
+              "mean": 0.9741304347826087,
+              "sd_sample": 0.0012511809166545114
+            },
+            "f1": {
+              "mean": 0.9278879676152112,
+              "sd_sample": 0.0031656651530896115
+            },
+            "npv": {
+              "mean": 0.9795753274113416,
+              "sd_sample": 0.0021410259050034454
+            },
+            "ppv": {
+              "mean": 0.9487974454543316,
+              "sd_sample": 0.012673452857533466
+            },
+            "sensitivity": {
+              "mean": 0.9080750794514776,
+              "sd_sample": 0.00994662854125895
+            },
+            "specificity": {
+              "mean": 0.9889543593682587,
+              "sd_sample": 0.0029591851330127263
+            }
+          },
+          "1": {
+            "accuracy": {
+              "mean": 0.9741304347826087,
+              "sd_sample": 0.0012511809166545114
+            },
+            "f1": {
+              "mean": 0.9842375978545757,
+              "sd_sample": 0.0007816281093637874
+            },
+            "npv": {
+              "mean": 0.9487974454543316,
+              "sd_sample": 0.012673452857533466
+            },
+            "ppv": {
+              "mean": 0.9795753274113416,
+              "sd_sample": 0.0021410259050034454
+            },
+            "sensitivity": {
+              "mean": 0.9889543593682587,
+              "sd_sample": 0.0029591851330127263
+            },
+            "specificity": {
+              "mean": 0.9080750794514776,
+              "sd_sample": 0.00994662854125895
+            }
+          }
+        },
+        "auc": {
+          "fold_mean": 0.9848315660590601,
+          "fold_sd_sample": 0.002460967886566245,
+          "pooled_oof": 0.9848131648917277
+        }
+      },
+      "morphological_operational": {
+        "identity": {
+          "N": 10,
+          "algorithm": "2b1692fd30e8b82cc8bf02d99f7a1793c61f421dde88f4f3705a5c4a205fca1d",
+          "numpy": "2.1.3",
+          "scipy": "1.17.0",
+          "scope": "selected_cohort_fixed_gbdt_v1",
+          "seed": 1,
+          "sklearn": "1.8.0",
+          "spec": {
+            "model": "gradient_boosting",
+            "params": {
+              "max_depth": 5,
+              "n_estimators": 500
+            }
+          },
+          "table": "ac006cad46fb084bc3f3d592317f4295ed26a974dbc00c1d65aa9a4dbbdcfea9",
+          "task": "morphological_operational"
+        },
+        "fold_metrics": {
+          "0": {
+            "accuracy": {
+              "mean": 0.9214642601687488,
+              "sd_sample": 0.0036107878776490687
+            },
+            "f1": {
+              "mean": 0.9445173465939514,
+              "sd_sample": 0.0027361806234215743
+            },
+            "npv": {
+              "mean": 0.8621171049061125,
+              "sd_sample": 0.012411925753912555
+            },
+            "ppv": {
+              "mean": 0.9461980496882184,
+              "sd_sample": 0.002518617244032247
+            },
+            "sensitivity": {
+              "mean": 0.9428688025932048,
+              "sd_sample": 0.006275757421949571
+            },
+            "specificity": {
+              "mean": 0.8692918870826466,
+              "sd_sample": 0.006988601965115485
+            }
+          },
+          "1": {
+            "accuracy": {
+              "mean": 0.9214642601687488,
+              "sd_sample": 0.0036107878776490687
+            },
+            "f1": {
+              "mean": 0.865619698772764,
+              "sd_sample": 0.005210933146566933
+            },
+            "npv": {
+              "mean": 0.9461980496882184,
+              "sd_sample": 0.002518617244032247
+            },
+            "ppv": {
+              "mean": 0.8621171049061125,
+              "sd_sample": 0.012411925753912555
+            },
+            "sensitivity": {
+              "mean": 0.8692918870826466,
+              "sd_sample": 0.006988601965115485
+            },
+            "specificity": {
+              "mean": 0.9428688025932048,
+              "sd_sample": 0.006275757421949571
+            }
+          }
+        },
+        "auc": {
+          "fold_mean": 0.9683722732737687,
+          "fold_sd_sample": 0.0041649234921216525,
+          "pooled_oof": 0.9681241886281562
+        }
+      }
+    },
+    "method": {
+      "backend": "PH-tree experimental",
+      "geometry": "canonical_alpha",
+      "detector": "observed_union_then_hamilton_v1",
+      "entropy_mode": "raw_centroid_TA",
+      "method_limits": [
+        "Official codebook and Diagnostics SA/SI mismatch unresolved",
+        "10646 indexed vs 10605 reported; no forced exclusions",
+        "Paired detector coverage does not validate timing"
+      ]
+    }
+  }
+}

@@ -1,12 +1,29 @@
 # Dlugas ECG / TDA reproduction
 
+## PAPER_05 · 2026-12-18
+
+[گزارش فارسی](docs/PAPER_05_FA.md) · [Aggregate results](research/PAPER_05.json)
+
+The latest external Kaggle run reports **three fixed GBDT diagnostics**. The checked-in notebook is the earlier COHORT_RESEARCH baseline and cannot regenerate PAPER_05. The external source and private feature tables were not supplied. The following baseline instructions apply only to that earlier notebook.
+
+| Task | N | Evaluated | Accuracy | OOF AUC |
+|---|---:|---:|---:|---:|
+| AFIB | 20 | 8,989 | 92.48% | 0.9671 |
+| Arrhythmia | 12 | 9,200 | 97.41% | 0.9848 |
+| Morphological (operational) | 10 | 9,257 | 92.15% | 0.9681 |
+
+The search on 8,815 common records is **BLOCKED**. Its partial counter (1,880 of 4,446) is not a ranking. No independent validation or full reproduction is claimed. Verify the aggregate offline with `python scripts/audit_paper05.py`. With the original private exports, append the pasted log path and results.zip in that order. No ECG processing required.
+
+## Historical baseline · 2026-12-16
+
+
 
 **برای ادامه در چت جدید ابتدا [وضعیت پروژه و دستور ادامه](docs/PROJECT_STATUS.md) و [AGENTS.md](AGENTS.md) را بخوانید.**
 
 هدف: بازتولید قابل‌ردیابی مقالهٔ Dlugas (2024) با **یک نوت‌بوک مستقل Python/Kaggle**.
 
 - [نوت‌بوک اصلی و فعال](notebooks/DLUGAS_UNIFIED.ipynb) — پروفایل پیش‌فرض داخل Jupyter/Kaggle: `COHORT_RESEARCH`؛ دانلود/ورودی رسمی، کنترل کیفیت و استخراج اکتشافی ویژگی‌ها.
-- [خلاصهٔ آخرین اجرای Kaggle](research/COHORT_RESEARCH_KAGGLE_2026-12-16.json) — بررسی ۱۰٬۶۴۶/۱۰٬۶۴۶ رکورد در حدود ۲ ساعت و ۹ دقیقه؛ ۷٬۳۵۵ رکورد با خروجی ویژگی؛ N=10: ۶٬۹۶۹، N=12: ۶٬۹۲۴، N=20: ۶٬۷۷۵ رکورد قابل مدل‌سازی. پوشش بین ریتم‌ها نامتوازن است؛ **طبقه‌بندی کامل انجام نشده است**.
+- [خلاصهٔ اجرای پایهٔ Kaggle](research/COHORT_RESEARCH_KAGGLE_2026-12-16.json) — بررسی ۱۰٬۶۴۶/۱۰٬۶۴۶ رکورد در حدود ۲ ساعت و ۹ دقیقه؛ ۷٬۳۵۵ رکورد با خروجی ویژگی؛ N=10: ۶٬۹۶۹، N=12: ۶٬۹۲۴، N=20: ۶٬۷۷۵ رکورد قابل مدل‌سازی. پوشش بین ریتم‌ها نامتوازن است؛ **طبقه‌بندی کامل انجام نشده است**.
 - [راهنمای اجرا و ذخیرهٔ خصوصی checkpoint](notebooks/README.md) — قبل از اجرای دوباره، خروجی اجرای قبلی را بازیابی کنید. اینترنت و دریافت حدود ۷۵۶ مگابایت دادهٔ رسمی برای اجرای تازه لازم است.
 - [گزارش فارسی اجرای آزمایشی](docs/Dlugas_Pilot_FA.pdf) · [نوت‌بوک آزمایشی اجراشده](notebooks/runs/2026-12-14/DLUGAS_PILOT_EXECUTED.ipynb) — شواهد تاریخی، نه نوت‌بوک فعال.
 
@@ -64,7 +81,7 @@ Paper: [Electrocardiogram arrhythmia detection with novel signal processing and 
 
 Author source: [hdlugas/ekg_tda_arrhythmia_detection](https://github.com/hdlugas/ekg_tda_arrhythmia_detection), reviewed at commit 53ba479bb3f677de6244d615a0e2f6dfcbbe5a77.
 
-Source data: official Figshare release metadata identifies 10,646 indexed records. The paper reports 10,605 non-empty Lead II signals. A historical aggregate QC file reports 10,646/10,646 passing, but it does not retain the archive digest receipt or record-level manifest; the source registry records the 754,581,129-byte ECGData.zip as not fully downloaded/MD5-verified. Later pilot/cohort research runs passed the notebook's pinned official-input checks, but the latest attached console summary does not supply exact archive receipts or per-record manifests. Keep the historical registry separate from those execution reports; paper cohort membership remains unresolved. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
+Source data: official Figshare release metadata identifies 10,646 indexed records. The paper reports 10,605 non-empty Lead II signals. A historical aggregate QC file reports 10,646/10,646 passing, but it does not retain the archive digest receipt or record-level manifest; the source registry records the 754,581,129-byte ECGData.zip as not fully downloaded/MD5-verified. Later pilot/cohort research runs passed the notebook's pinned official-input checks, but the 2026-12-16 console summary does not supply exact archive receipts or per-record manifests. Keep the historical registry separate from those execution reports; paper cohort membership remains unresolved. Preserve raw rhythm codes; the official SI / Diagnostics SA discrepancy is unresolved.
 
 This repository is public. It stores code, method decisions, small aggregate evidence and non-sensitive execution snapshots. ECG archives, workbook patient metadata, record-level audit CSVs, runtime caches and large outputs stay outside Git. The Version 18 archive receipt and aggregate findings are committed; the per-record CSV remains local and is identified only by its SHA-256. No patient-level Diagnostics rows, ECG filenames, or private conversation transcript are committed.
 
