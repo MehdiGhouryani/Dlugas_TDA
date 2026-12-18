@@ -10,6 +10,6 @@ Run `python scripts/verify_evidence.py --bundle /private/path/audit_bundle.zip` 
 
 PH-tree has real same-diagram parity on ten selected pilot ECGs, not full-cohort validation. Do not promote it to the production backend before comparing pair identity, representatives and downstream features on the same real ECG diagrams. Do not silently introduce jitter, adaptive rescue, imputation, a smaller model grid or a different estimator family.
 
-## Current continuation (2026-12-18)
+## Current continuation
 
-Read the PAPER_05 handoff first. Three fixed diagnostics are available from an external run. Its search is blocked and its source is missing. Keep the canonical notebook as the historical baseline until source reconciliation. Run python scripts/audit_paper05.py for aggregate checks. Never commit private exports.
+Read the PAPER_06 handoff. The source is recovered. Verify workflow 50189785844 before starting another scan. Never publish private checkpoints. Check both grid status and denominators before reporting results. Run python scripts/check_paper06.py for the synthetic classification checks.

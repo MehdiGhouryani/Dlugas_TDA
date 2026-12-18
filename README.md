@@ -1,10 +1,16 @@
 # Dlugas ECG / TDA reproduction
 
-## PAPER_05 · 2026-12-18
+## PAPER_06 · 2026-12-18
+
+[Canonical notebook](notebooks/DLUGAS_UNIFIED.ipynb) · [Run instructions](notebooks/README.md) · [Official-input workflow](https://github.com/MehdiGhouryani/Dlugas_TDA/actions/runs/50189785844)
+
+The user supplied the executed PAPER_05 source. PAPER_06 keeps the 26 N values, three tasks and 57 candidates per task and N. Use private Kaggle for resumable execution. The bounded GitHub CPU job uploads only aggregate outputs. Check the grid status and candidate counts separately from the workflow conclusion.
+
+## Historical PAPER_05 · 2026-12-18
 
 [گزارش فارسی](docs/PAPER_05_FA.md) · [Aggregate results](research/PAPER_05.json)
 
-The latest external Kaggle run reports **three fixed GBDT diagnostics**. The checked-in notebook is the earlier COHORT_RESEARCH baseline and cannot regenerate PAPER_05. The external source and private feature tables were not supplied. The following baseline instructions apply only to that earlier notebook.
+The latest external Kaggle run reports **three fixed GBDT diagnostics**. Its source was subsequently recovered. The private tables were absent. The following baseline instructions apply only to that earlier notebook.
 
 | Task | N | Evaluated | Accuracy | OOF AUC |
 |---|---:|---:|---:|---:|

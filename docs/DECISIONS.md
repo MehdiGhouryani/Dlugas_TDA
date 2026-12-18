@@ -109,3 +109,7 @@ The optional targeted GBDT screen requires explicit coverage acknowledgment, ver
 ## 2026-12-18 — PAPER_05
 
 Use the terminal BLOCKED status over the partial grid counter. Keep external fixed GBDT results separate from model selection. No winner, exact pooled confusion matrix or ROC trace is identifiable from these aggregates. Preserve both positive labels.
+
+## 2026-12-18 · PAPER_06
+
+Keep guards on dataset, algorithm and folds. Fail before foreign fits. Default to private Kaggle checkpoint export and exclude private artifacts from GitHub. Retain all 4,446 settings. Publish provisional results explicitly as partial. Preserve historical aggregate baselines separately.

@@ -1,8 +1,16 @@
+## 2026-12-18 · PAPER_06
+
+[Run guide](../notebooks/README.md) · [Workflow 50189785844](https://github.com/MehdiGhouryani/Dlugas_TDA/actions/runs/50189785844) on 53303fb. Inspect aggregate artifacts before quoting any new metrics. The historical PAPER_05 report below must not be relabelled.
+
+Recovered source SHA-256 97b1cfa37b4e9f107c99bd623426a75be9cf690aeb053c95ef2883c0e254cb14. The earlier cohort and search ZIP contained no candidate checkpoints. The original shared-field mismatch cannot be attributed to a specific field from the aggregates alone. PAPER_06 checks actual test-fold hashes and per-N matrix hashes before fitting, validates column identity and cohort membership, isolates search versions, compresses grid OOF payloads, and exports aggregate candidate scores and plots. No model grid reduction. Feature and classifier fingerprints changed. Never merge 05 and 06 candidates.
+
+Validation on 53303fb: 130 unittest cases, 7 skipped, no failures. Local synthetic checks covered 3 fixed screens, 50 non-tree fits across two Ns plus two tree configurations, both labels, mixed ID rejection, backup and restore. A separate simulation exercised 30 generated signals with fixture intake, HomCloud and all 26 N values, then restored 30/30 records without re-extraction. No clinical inference from synthetic checks.
+
 ## 2026-12-18 · PAPER_05 external run
 
 [گزارش فارسی](PAPER_05_FA.md) · [Aggregate results](../research/PAPER_05.json)
 
-The latest external Kaggle run reports **three fixed GBDT diagnostics**. The checked-in notebook is the earlier COHORT_RESEARCH baseline and cannot regenerate PAPER_05. The external source and private feature tables were not supplied. The following baseline instructions apply only to that earlier notebook.
+The latest external Kaggle run reports **three fixed GBDT diagnostics**. Its source was subsequently recovered. The private tables were absent. The following baseline instructions apply only to that earlier notebook.
 
 | Task | N | Evaluated | Accuracy | OOF AUC |
 |---|---:|---:|---:|---:|
@@ -13,7 +21,7 @@ The latest external Kaggle run reports **three fixed GBDT diagnostics**. The che
 
 The ZIP grid snapshot is PARTIAL (78 jobs, 1880 done, 0 failed, 2566 pending, empty reports). Final cohort summary is BLOCKED: “Result files differ in cohort, folds or implementation”. The exact mismatching component is unknown. A successful Kaggle process does not clear this check. Log confirms private_zip=False, cache absent, no resume. It also shows 750 penalty=None warnings and numpy/PyWavelets pin differences. No row-level predictions, per-candidate results or resume tables in the ZIP.
 
-Next recover the executed PAPER_05 source plus private candidate files if retained. Compare ordered record identities, fold assignments, feature and algorithm hashes and dependency versions before merging. Quarantine incompatible groups, test a small save/resume round trip and persist private outputs before any full rerun. Keep fixed-screen denominators separate from grid denominators. Do not infer pooled confusion counts or ROC curves from fold means. Confirm SA/SI mapping and the 10605 vs 10646 cohort discrepancy before claiming equivalence.
+Only recover historical private candidate files if retained. Compare ordered record identities, fold assignments, feature and algorithm hashes and dependency versions before merging. Quarantine incompatible groups, test a small save/resume round trip and persist private outputs before any full rerun. Keep fixed-screen denominators separate from grid denominators. Do not infer pooled confusion counts or ROC curves from fold means. Confirm SA/SI mapping and the 10605 vs 10646 cohort discrepancy before claiming equivalence.
 
 ## Historical baseline follows
 

@@ -1,10 +1,16 @@
-> **2026-12-18** · This is the earlier baseline. The external PAPER_05 run is documented in [the handoff](../docs/PROJECT_STATUS.md). Its source was not in the results ZIP.
+# PAPER_06 · execution
 
-# Canonical notebook
+1. Import [DLUGAS_UNIFIED.ipynb](DLUGAS_UNIFIED.ipynb) in a **private** Kaggle notebook. Enable Internet and use a fresh CPU session. Run All. Keep the notebook and outputs private. The default private ZIP contains record-level material.
+2. Expect DLUGAS_PAPER_06 pipeline. The soft search deadline is 30,600 seconds from scan start, checked between fits. A tree prefix group, summary and final export may run past it. Set a shorter budget for a shorter session.
+3. Save dlugas_private_v2.zip privately. For another session attach exactly one trusted latest archive as private input, retain the same source and environment, and verify cache=found and the resumed count. Never attach a public report as a substitute for private state. Incompatible identities stop reuse.
+4. Share only aggregate outputs after inspection. Use dlugas_review.json for coverage and dlugas_paper_results for fixed ROC/confusion plots, grid.json, candidate tables, feature importance and ROC comparisons. Partial CSVs are provisional. Read the grid status in dlugas_cohort_summary.json as well.
+5. Completion of model search requires 4,446 successful candidates, zero failures, zero pending, six summaries with ten families each and GRID_COMPLETE. Model selection uses the same validation folds. It cannot establish independent performance. The source codebook SI vs Diagnostics SA mismatch remains open.
 
-Open [DLUGAS_UNIFIED.ipynb](DLUGAS_UNIFIED.ipynb) in a fresh Python/Kaggle kernel with Internet enabled (or provide verified local official inputs). Read [current project status](../docs/PROJECT_STATUS.md) before running. This is the only active full-reproduction notebook.
+The private ZIP is intentionally excluded from GitHub Actions. Its 17,100-second CPU run is a bounded check, not a way to resume the full grid. Run `python scripts/check_paper06.py` from the repository root with the pinned packages for synthetic regression checks.
 
-## Current default: COHORT_RESEARCH
+## Historical COHORT_RESEARCH instructions
+
+
 
 In notebook kernels the default `CONFIG['profile']` is `COHORT_RESEARCH`. Run All performs verified official intake/QC, research-only NeuroKit peaks with DWT then CWT onset fallback, ordered Alpha, experimental PH-tree and strict raw-centroid features for N=10,12,20. The default soft time budget is 21,600 s; `cohort_record_limit` bounds new records, not resumed records. Seed 2024 fixes processing order. The latest Kaggle execution scanned all 10,646 records (~2 h 9 min wall time) with incomplete feature matrices and no classification. See [aggregate receipt](../research/COHORT_RESEARCH_KAGGLE_2026-12-16.json). Neither detector nor geometry nor PH-tree is scientifically approved; this path is separate from the gated paper-text pipeline.
 
