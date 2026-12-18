@@ -4,6 +4,8 @@
 
 [Canonical notebook](notebooks/DLUGAS_UNIFIED.ipynb) · [Run instructions](notebooks/README.md) · [Official-input workflow](https://github.com/MehdiGhouryani/Dlugas_TDA/actions/runs/50189785844)
 
+**PARTIAL · 701/4,446 (15.77%)** · [Verified aggregates](research/PAPER_06.json). The time-limited run processed all 10,646 records and extracted features for 9,790. The three fixed GBDT screens matched PAPER_05 exactly at reported precision. The separate search used 8,815 common records, with no failed candidates and 3,745 pending. Neither model selection nor paper reproduction is complete.
+
 The user supplied the executed PAPER_05 source. PAPER_06 keeps the 26 N values, three tasks and 57 candidates per task and N. Use private Kaggle for resumable execution. The bounded GitHub CPU job uploads only aggregate outputs. Check the grid status and candidate counts separately from the workflow conclusion.
 
 ## Historical PAPER_05 · 2026-12-18

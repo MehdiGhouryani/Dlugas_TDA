@@ -1,0 +1,260 @@
+{
+  "run": 50189785844,
+  "job": 154783852296,
+  "commit": "53303fb78e23025a498197879b176d463fec7552",
+  "artifact": 17196232723,
+  "sha256": "d6bcf31806d6426ba416cac1fba133693548b11990ced00edd47938323c51657",
+  "final": {
+    "status": "COHORT_RESEARCH_SCANNED",
+    "one_pass_status": "DIAGNOSTIC_COMPLETE",
+    "grid_status": "PARTIAL",
+    "processed": 10646,
+    "resumed": 0,
+    "remaining": 0,
+    "counts": {
+      "features_extracted": 9790,
+      "method_observed_union": 958,
+      "method_hamilton_cwt": 1073,
+      "method_dwt": 6821,
+      "method_hamilton_observed_union": 362,
+      "method_cwt": 534,
+      "marker_unresolved": 856,
+      "method_unresolved": 856,
+      "method_hamilton_dwt": 42
+    },
+    "full_reproduction": false
+  },
+  "grid": {
+    "common": 8815,
+    "completed": 701,
+    "errors": {},
+    "excluded": 1831,
+    "expected": 4446,
+    "failed": 0,
+    "pending": 3745,
+    "private_zip": false,
+    "status": "PARTIAL"
+  },
+  "tasks": {
+    "afib": {
+      "fixed": {
+        "N": 20,
+        "auc_oof": 0.9671447883506479,
+        "coverage_0_1": [
+          0.86476,
+          0.7427
+        ],
+        "excluded": 1657,
+        "majority_accuracy": 0.8529313605517855,
+        "positive": {
+          "0": {
+            "accuracy": 0.924798,
+            "delta_accuracy": -0.021202,
+            "delta_f1": -0.01131,
+            "f1": 0.95569,
+            "ppv": 0.96075,
+            "sensitivity": 0.950697,
+            "specificity": 0.774605
+          },
+          "1": {
+            "accuracy": 0.924798,
+            "delta_accuracy": -0.021202,
+            "delta_f1": -0.215398,
+            "f1": 0.751602,
+            "ppv": 0.730237,
+            "sensitivity": 0.774605,
+            "specificity": 0.950697
+          }
+        },
+        "ready": 8989,
+        "source_0_1": [
+          8866,
+          1780
+        ],
+        "status": "DIAGNOSTIC_ONLY",
+        "used_0_1": [
+          7667,
+          1322
+        ]
+      },
+      "confusion_true_by_pred_0_1": [
+        [
+          7289,
+          378
+        ],
+        [
+          298,
+          1024
+        ]
+      ],
+      "reference_accuracy": 0.946,
+      "grid_candidates": 247,
+      "common_gbdt": {
+        "N": 20,
+        "accuracy_mean": 0.9289846851956892,
+        "f1_mean": 0.7634196035491863,
+        "auc_oof": 0.9686635285335105,
+        "tn": 7179,
+        "fp": 356,
+        "fn": 270,
+        "tp": 1010
+      },
+      "provisional_highest_mean_f1_class_1": {
+        "model": "gradient_boosting",
+        "N": 20,
+        "accuracy_mean": 0.9289846851956892,
+        "f1_mean": 0.7634196035491863,
+        "auc_oof": 0.9686635285335105
+      }
+    },
+    "arrhythmia": {
+      "fixed": {
+        "N": 12,
+        "auc_oof": 0.9848131648917277,
+        "coverage_0_1": [
+          0.92333,
+          0.85193
+        ],
+        "excluded": 1446,
+        "majority_accuracy": 0.8167391304347826,
+        "positive": {
+          "0": {
+            "accuracy": 0.97413,
+            "delta_accuracy": 0.02813,
+            "delta_f1": 0.088888,
+            "f1": 0.927888,
+            "ppv": 0.948797,
+            "sensitivity": 0.908075,
+            "specificity": 0.988954
+          },
+          "1": {
+            "accuracy": 0.97413,
+            "delta_accuracy": 0.02813,
+            "delta_f1": 0.145238,
+            "f1": 0.984238,
+            "ppv": 0.979575,
+            "sensitivity": 0.988954,
+            "specificity": 0.908075
+          }
+        },
+        "ready": 9200,
+        "source_0_1": [
+          1826,
+          8820
+        ],
+        "status": "DIAGNOSTIC_ONLY",
+        "used_0_1": [
+          1686,
+          7514
+        ]
+      },
+      "confusion_true_by_pred_0_1": [
+        [
+          1531,
+          155
+        ],
+        [
+          83,
+          7431
+        ]
+      ],
+      "reference_accuracy": 0.946,
+      "grid_candidates": 227,
+      "common_gbdt": {
+        "N": 12,
+        "accuracy_mean": 0.9731140102098697,
+        "f1_mean": 0.9835948270928064,
+        "auc_oof": 0.9849180317761734,
+        "tn": 1474,
+        "fp": 150,
+        "fn": 87,
+        "tp": 7104
+      },
+      "provisional_highest_mean_f1_class_1": {
+        "model": "random_forest",
+        "N": 12,
+        "accuracy_mean": 0.9736812251843447,
+        "f1_mean": 0.9839780479179704,
+        "auc_oof": 0.9900695604727584
+      }
+    },
+    "morphological_operational": {
+      "fixed": {
+        "N": 10,
+        "auc_oof": 0.9681241886281562,
+        "coverage_0_1": [
+          0.90128,
+          0.80077
+        ],
+        "excluded": 1389,
+        "majority_accuracy": 0.7090850167440855,
+        "positive": {
+          "0": {
+            "accuracy": 0.921464,
+            "delta_accuracy": 0.000464,
+            "delta_f1": 0.001517,
+            "f1": 0.944517,
+            "ppv": 0.946198,
+            "sensitivity": 0.942869,
+            "specificity": 0.869292
+          },
+          "1": {
+            "accuracy": 0.921464,
+            "delta_accuracy": 0.000464,
+            "delta_f1": -0.07738,
+            "f1": 0.86562,
+            "ppv": 0.862117,
+            "sensitivity": 0.869292,
+            "specificity": 0.942869
+          }
+        },
+        "ready": 9257,
+        "source_0_1": [
+          7283,
+          3363
+        ],
+        "status": "DIAGNOSTIC_ONLY",
+        "used_0_1": [
+          6564,
+          2693
+        ]
+      },
+      "confusion_true_by_pred_0_1": [
+        [
+          6189,
+          375
+        ],
+        [
+          352,
+          2341
+        ]
+      ],
+      "reference_accuracy": 0.921,
+      "grid_candidates": 227,
+      "common_gbdt": {
+        "N": 10,
+        "accuracy_mean": 0.9229722064662508,
+        "f1_mean": 0.8663095243799657,
+        "auc_oof": 0.9695508287142648,
+        "tn": 5936,
+        "fp": 351,
+        "fn": 328,
+        "tp": 2200
+      },
+      "provisional_highest_mean_f1_class_1": {
+        "model": "gradient_boosting",
+        "N": 10,
+        "accuracy_mean": 0.9229722064662508,
+        "f1_mean": 0.8663095243799657,
+        "auc_oof": 0.9695508287142648
+      }
+    }
+  },
+  "version_conflicts": {
+    "PyWavelets": [
+      "1.9.0",
+      "1.8.0"
+    ]
+  },
+  "scope": "Fixed GBDT on selected rows. Separate partial common-cohort selection. No independent validation. Fixed counts transcribed from PNGs. No patient predictions in artifact."
+}
