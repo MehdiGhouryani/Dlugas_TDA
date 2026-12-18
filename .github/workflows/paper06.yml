@@ -1,0 +1,57 @@
+name: ECG reproduction (aggregate only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/paper06.yml']
+permissions:
+  contents: read
+jobs:
+  cohort:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run canonical notebook on verified official data
+        run: |
+          python -u - <<'PY'
+          import json, pathlib
+          cells=json.loads(pathlib.Path("notebooks/DLUGAS_UNIFIED.ipynb").read_text())["cells"]
+          scope={"__name__":"paper06"}
+          import ast, subprocess, sys
+          pins=next(ast.literal_eval(node.value) for node in ast.parse("".join(cells[2]["source"])).body
+                    if isinstance(node,ast.Assign) and getattr(node.targets[0],"id","")=="PILOT_PINS")
+          subprocess.run([sys.executable,"-m","pip","install","-q",*[f"{k}=={v}" for k,v in pins.items()]],check=True)
+          for cell in cells:
+              if cell["cell_type"]=="code":
+                  exec("".join(cell["source"]),scope)
+          from threadpoolctl import threadpool_limits
+          cfg=dict(scope["CONFIG"],profile="ONE_PASS",paper_search=True,
+                   classification_diagnostic_acknowledged=True,export_private_checkpoint=False,
+                   paper_session_seconds=17100,cohort_time_budget_seconds=15700)
+          with threadpool_limits(limits=1):
+              result=scope["main"](cfg)
+          print("Grid:",result.get("grid_status"))
+          if result.get("one_pass_status")!="DIAGNOSTIC_COMPLETE" or result.get("grid_status")=="BLOCKED":
+              raise SystemExit("Check aggregate diagnostics")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: paper06-aggregate
+          path: |
+            dlugas_review.json
+            dlugas_paper_results/*.csv
+            dlugas_paper_results/*.png
+            dlugas_paper_results/grid.json
+          if-no-files-found: warn
