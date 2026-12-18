@@ -12,7 +12,7 @@ The latest external Kaggle run reports **three fixed GBDT diagnostics**. The che
 | Arrhythmia | 12 | 9,200 | 97.41% | 0.9848 |
 | Morphological (operational) | 10 | 9,257 | 92.15% | 0.9681 |
 
-The search on 8,815 common records is **BLOCKED**. Its partial counter (1,880 of 4,446) is not a ranking. No independent validation or full reproduction is claimed. Verify the aggregate offline with `python scripts/audit_paper05.py`. With the original private exports, append the pasted log path and results.zip in that order. No ECG processing required.
+The search on 8,815 common records is **BLOCKED**. Its partial counter (1,880 of 4,446) is not a ranking. No independent validation or full reproduction is claimed. Verify the aggregate offline with `python scripts/audit_paper05.py`. With the original private exports, append the pasted log path and results.zip in that order. No ECG processing required. Run `python scripts/export_paper05.py` with Matplotlib 3.6+ to regenerate `outputs/Metrics.csv`, `outputs/GridCoverage.csv` and `outputs/Comparison.png`. Grid coverage is separate from task-specific coverage.
 
 ## Historical baseline · 2026-12-16
 
